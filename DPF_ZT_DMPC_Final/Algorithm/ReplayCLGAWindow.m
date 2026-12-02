@@ -259,9 +259,17 @@ end
 % 3. Deterministic Authorization Update (Eq. 39, enforcing one-sided compatibility)
 gateOpenCount = zeros(1, nIn);
 winOneSidedSign = zeros(1, nIn);
+trustSumVec = zeros(1, nIn);
+trustCntVec = zeros(1, nIn);
 for h = 1:H
     if validMask(h)
         gateOpenCount = gateOpenCount + (nom.stepRecs{h}.ref.gate > 0);
+        if nIn > 0 && isfield(nom.stepRecs{h}, 'trustStateOut') && isfield(nom.stepRecs{h}.trustStateOut, 'T_hist')
+            thRow = reshape(double(nom.stepRecs{h}.trustStateOut.T_hist), 1, nIn);
+            finM = isfinite(thRow);
+            trustSumVec(finM) = trustSumVec(finM) + thRow(finM);
+            trustCntVec(finM) = trustCntVec(finM) + 1;
+        end
         if ~isempty(nom.diffRecs{h}) && nIn > 0 && isfield(nom.diffRecs{h}, 'termOneSidedSign')
             sVec = nom.diffRecs{h}.termOneSidedSign;
             for m = 1:nIn
@@ -287,8 +295,10 @@ if ~nom.disturbanceVerified
         'updatedEdgeCount', 0, ...
         'frozenReason', repmat("pending_verification_unknown_disturbance", 1, nIn));
 elseif applyUpdate
+    trustMeanVec = trustSumVec ./ max(1, trustCntVec);
+    trustMeanVec(trustCntVec == 0) = NaN;
     [cNext, updateInfo] = compute_authorization_update( ...
-        c_eval, q_KKT, edgeValid, validSampleCount, gateOpenCount, winOneSidedSign, clgaOpts);
+        c_eval, q_KKT, edgeValid, validSampleCount, gateOpenCount, winOneSidedSign, clgaOpts, trustMeanVec);
 else
     cNext = c_eval;
     updateInfo = struct( ...
@@ -658,7 +668,10 @@ end
 % =========================================================================
 % Eq. (39): Deterministic Deadzone Projected Authorization Update
 % =========================================================================
-function [cNext, info] = compute_authorization_update(cCurr, qGrad, edgeValid, validCount, gateOpenCount, winOneSidedSign, clgaOpts)
+function [cNext, info] = compute_authorization_update(cCurr, qGrad, edgeValid, validCount, gateOpenCount, winOneSidedSign, clgaOpts, trustMeanVec)
+if nargin < 8
+    trustMeanVec = NaN(size(cCurr));
+end
 nIn = numel(cCurr);
 cNext = cCurr;
 qSoft = zeros(1, nIn);
@@ -669,7 +682,27 @@ frozenReason = repmat("", 1, nIn);
 if validCount < clgaOpts.minValidSamples
     frozenReason(:) = "insufficient_valid_samples";
     info = struct('applied', false, 'qSoft', qSoft, 'delta', delta, ...
-        'updatedEdgeMask', updatedMask, 'frozenReason', frozenReason);
+        'updatedEdgeMask', updatedMask, 'updatedEdgeCount', 0, 'frozenReason', frozenReason);
+    return
+end
+
+if isfield(clgaOpts, 'authorizationUpdateRule') && string(clgaOpts.authorizationUpdateRule) == "trust_heuristic"
+    for m = 1:nIn
+        if gateOpenCount(m) == 0
+            frozenReason(m) = "gate_closed_full_window";
+            continue
+        end
+        if ~isfinite(trustMeanVec(m))
+            frozenReason(m) = "trust_history_unavailable";
+            continue
+        end
+        rawStep = min(max(clgaOpts.chiCap * trustMeanVec(m), 0.0), clgaOpts.chiCap) - cCurr(m);
+        delta(m) = min(max(rawStep, -clgaOpts.deltaMax), clgaOpts.deltaMax);
+        cNext(m) = min(max(cCurr(m) + delta(m), 0.0), clgaOpts.chiCap);
+        updatedMask(m) = abs(cNext(m) - cCurr(m)) > 1e-12;
+    end
+    info = struct('applied', any(updatedMask), 'qSoft', qSoft, 'delta', delta, ...
+        'updatedEdgeMask', updatedMask, 'updatedEdgeCount', sum(updatedMask), 'frozenReason', frozenReason);
     return
 end
 

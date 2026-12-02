@@ -1738,3 +1738,31 @@ verifyFalse(testCase, any(d.edgeGradValid));
 verifyTrue(testCase, all(d.invalidReason == "main_dmpc_not_optimal"));
 verifyTrue(testCase, isfinite(d.ell));
 end
+
+function testNoDirGradHeuristicAndCLGAPlotEntry(testCase)
+% Verifies Method §12.5 trust_heuristic no-directional-gradient update rule
+% (online + ReplayCLGAWindow parity) and PlotFigures("clga", ...) export.
+tmpDir = tempname; mkdir(tmpDir);
+cleanupObj = onCleanup(@() rmdir(tmpDir, 's')); %#ok<NASGU>
+
+optsH = struct('enabled', true, 'enableUpdate', true, 'enableGradient', false, ...
+    'authorizationUpdateRule', "trust_heuristic", 'initialAuthorization', 0.5, ...
+    'chiCap', 1.0, 'deltaMax', 0.15, 'windowLength', 5, 'minValidSamples', 3, ...
+    'Num_step_override', 12);
+[~, matH] = SimulateTPF(struct('attack_type', "none"), tmpDir, 'trust_heur', ...
+    false, "proposed", true, testCase.TestData.paramFile, [], struct('tpf_reference_mode', "zheng"), optsH);
+SH = load(matH);
+w1 = SH.clga_results.window_records{3}{1};
+verifyGreaterThan(testCase, w1.cAfter(1), w1.cBefore(1) + 0.05);
+repH = ReplayCLGAWindow(w1.snapshot, w1.exogTape, w1.cBefore, SH.clga_options, ...
+    struct('computeFD', false, 'applyUpdate', true));
+verifyEqual(testCase, repH.cAfter, w1.cAfter, 'AbsTol', 1e-12);
+
+rowH = SummarizeCLGAExperimentMetrics(matH, 'trust_heur', 0);
+verifyTrue(testCase, isfinite(rowH.CommonTaskLoss_Fix20));
+
+figOut = PlotFigures("clga", matH, fullfile(tmpDir, 'figs'), 'Labels', "TrustHeuristic", 'Receiver', 3);
+verifyTrue(testCase, isfile(figOut.fig_file));
+verifyTrue(testCase, isfile(figOut.png_file));
+verifyTrue(testCase, isfile(figOut.pdf_file));
+end

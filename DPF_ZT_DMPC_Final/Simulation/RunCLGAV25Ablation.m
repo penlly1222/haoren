@@ -1,15 +1,19 @@
-function tbl = RunCLGAV25Ablation(topologyFilter, run_id)
-% RunCLGAV25Ablation Section 6 formal ablation suite under identical vehicle
-% parameters (PlatoonParameter_15veh_T18.mat) and frozen 15-veh repeated-attack
-% scenario (LoadTPFTPLF15VehMainComparisonScenario).
+function tbl = RunCLGAV25Ablation(topologyFilter, run_id, skipExisting)
+% RunCLGAV25Ablation Section 6 & Method §12.5 formal 15-vehicle ablation and
+% external baseline comparison under identical vehicle parameters
+% (PlatoonParameter_15veh_T18.mat) and frozen repeated-attack scenario
+% (LoadTPFTPLF15VehMainComparisonScenario).
 %
-% Variants compared per topology (TPF / TPLF):
-%   1) Legacy_DPF            : Original Proposed DPF-ZT-DMPC (clgaOptions=[])
-%   2) Fallback_Only         : CLGA V2.5 with c=0, enableUpdate=false
-%   3) DualChannel_Fixed     : CLGA V2.5 with c=0.5, enableUpdate=false (merged fixed-dose / update-off)
-%   4) RunningOnly_Update    : CLGA V2.5 authorizationMode="running_only", fixedTerminalAuth=1.0, enableUpdate=true
-%   5) DualChannel_Update    : CLGA V2.5 full dual-channel gradient update, enableUpdate=true
-%   6) DualChannel_NoTermGrad: CLGA V2.5 dual-channel update omitting terminal KKT direction (disableTerminalGrad=true)
+% Methods & variants compared per topology (TPF / TPLF):
+%   1) Original_DMPC         : Unprotected original DMPC baseline
+%   2) Zhang_2025            : Literature trust-guided DMPC baseline [Zhang et al.]
+%   3) Legacy_DPF            : Original Proposed DPF-ZT-DMPC (clgaOptions=[])
+%   4) Fallback_Only         : CLGA V2.5 c=0, enableUpdate=false (with degraded_communication CTH h=0.8s)
+%   5) DualChannel_Fixed     : CLGA V2.5 c=0.5, enableUpdate=false (fixed-dose / update-off)
+%   6) RunningOnly_Update    : CLGA V2.5 authorizationMode="running_only", fixedTerminalAuth=1.0
+%   7) DualChannel_NoTermGrad: CLGA V2.5 dual-channel omitting terminal KKT direction (disableTerminalGrad=true)
+%   8) DualChannel_NoDirGrad : CLGA V2.5 no-directional-gradient trust heuristic update (Method §12.5)
+%   9) DualChannel_Update    : Full proposed CLGA V2.5 dual-channel closed-loop KKT gradient update
 %
 % Pass topologyFilter = "TPF", "TPLF", or "ALL" (default "ALL").
 
@@ -27,6 +31,11 @@ if nargin < 2 || isempty(run_id)
 else
     run_id = char(run_id);
 end
+if nargin < 3 || isempty(skipExisting)
+    skipExisting = false;
+else
+    skipExisting = logical(skipExisting);
+end
 
 outDir = fullfile(projectRoot, 'results_clga_v25', run_id);
 if ~exist(outDir, 'dir')
@@ -40,8 +49,9 @@ legacyDiag = struct('enable_terminal_specific_admission', true, ...
                     'terminal_admission_mode', "direct_evidence");
 tpfLegacyDiag = legacyDiag;
 tpfLegacyDiag.tpf_reference_mode = "zheng";
+tpfOrigDiag = struct('tpf_reference_mode', "zheng");
 
-% Common CLGA V2.5 formal ablation hyperparameters (saved in every MAT)
+% Unified CLGA V2.5 formal hyperparameters (including verified Round 10 degraded-comm CTH)
 baseV25 = struct( ...
     'enabled', true, ...
     'initialAuthorization', 0.5, ...
@@ -52,18 +62,26 @@ baseV25 = struct( ...
     'tauQ', 1e-3, ...
     'deltaMax', 0.15, ...
     'rhoSens', 1.0, ...
+    'fallbackTimeHeadway', 0.8, ...
+    'fallbackNominalSpeed', 20.0, ...
+    'fallbackCTHActivationMode', "degraded_communication", ...
+    'fallbackCTHRampTime', 0.8, ...
     'dMin', 5.0, ...
     'safetyHorizon', 5, ...
     'leadWorstBrake', -6.0, ...
+    'v0WorstBrake', -6.0, ...
     'radarSeed', 202601);
 
 variants = { ...
+    'Original_DMPC',          "original_dmpc"; ...
+    'Zhang_2025',             "zhang_2025"; ...
     'Legacy_DPF',             []; ...
     'Fallback_Only',          merge_opts(baseV25, struct('initialAuthorization', 0.0, 'enableUpdate', false, 'enableGradient', false)); ...
     'DualChannel_Fixed',      merge_opts(baseV25, struct('initialAuthorization', 0.5, 'enableUpdate', false)); ...
     'RunningOnly_Update',     merge_opts(baseV25, struct('authorizationMode', "running_only", 'fixedTerminalAuth', 1.0, 'enableUpdate', true)); ...
-    'DualChannel_Update',     merge_opts(baseV25, struct('authorizationMode', "dual_channel", 'enableUpdate', true)); ...
-    'DualChannel_NoTermGrad', merge_opts(baseV25, struct('authorizationMode', "dual_channel", 'disableTerminalGrad', true, 'enableUpdate', true))};
+    'DualChannel_NoTermGrad', merge_opts(baseV25, struct('authorizationMode', "dual_channel", 'disableTerminalGrad', true, 'enableUpdate', true)); ...
+    'DualChannel_NoDirGrad',  merge_opts(baseV25, struct('authorizationMode', "dual_channel", 'authorizationUpdateRule', "trust_heuristic", 'enableGradient', false, 'enableUpdate', true)); ...
+    'DualChannel_Update',     merge_opts(baseV25, struct('authorizationMode', "dual_channel", 'enableUpdate', true))};
 
 if topologyFilter == "ALL"
     topos = ["TPF", "TPLF"];
@@ -78,16 +96,40 @@ for tt = 1:numel(topos)
         vName = variants{vv, 1};
         vOpts = variants{vv, 2};
         tag = sprintf('%s_%s', char(topo), vName);
-        fprintf('\n--- Running Ablation: %s ---\n', tag);
-        tStart = tic;
-        if topo == "TPF"
-            [~, matFile] = SimulateTPF(scenario, outDir, tag, false, "proposed", true, ...
-                parameterFile, [], tpfLegacyDiag, vOpts);
+        expectedMat = fullfile(outDir, [tag, '.mat']);
+        if skipExisting && isfile(expectedMat)
+            fprintf('\n--- Reusing existing Ablation MAT: %s ---\n', tag);
+            matFile = expectedMat;
+            wSec = NaN;
         else
-            [~, matFile] = SimulateTPLFProposed(scenario, outDir, tag, false, true, ...
-                parameterFile, [], legacyDiag, vOpts);
+            fprintf('\n--- Running Ablation: %s ---\n', tag);
+            tStart = tic;
+            if isstring(vOpts) && vOpts == "original_dmpc"
+                if topo == "TPF"
+                    [~, matFile] = SimulateTPF(scenario, outDir, tag, false, "original", true, ...
+                        parameterFile, [], tpfOrigDiag);
+                else
+                    [~, matFile] = SimulateTPLFOriginal(scenario, outDir, tag, false, ...
+                        parameterFile, struct());
+                end
+            elseif isstring(vOpts) && vOpts == "zhang_2025"
+                if isfile(expectedMat)
+                    delete(expectedMat);
+                end
+                scenZ = scenario;
+                scenZ.case_name = string(tag);
+                [~, matFile] = SimulateZhang(topo, scenZ, outDir, tag, false, parameterFile);
+            else
+                if topo == "TPF"
+                    [~, matFile] = SimulateTPF(scenario, outDir, tag, false, "proposed", true, ...
+                        parameterFile, [], tpfLegacyDiag, vOpts);
+                else
+                    [~, matFile] = SimulateTPLFProposed(scenario, outDir, tag, false, true, ...
+                        parameterFile, [], legacyDiag, vOpts);
+                end
+            end
+            wSec = toc(tStart);
         end
-        wSec = toc(tStart);
         row = SummarizeCLGAExperimentMetrics(matFile, tag, wSec);
         if isempty(rows)
             rows = row;

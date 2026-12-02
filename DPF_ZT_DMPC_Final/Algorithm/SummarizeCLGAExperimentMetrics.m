@@ -14,11 +14,13 @@ function row = SummarizeCLGAExperimentMetrics(matFile, label, wallTimeSec)
 %     alarm = lambda_run < 0.90 || gate == 0), split by observable vs unobservable.
 
 S = load(matFile);
-P = S.Position;
+if isfield(S, 'Position')
+    P = S.Position;
+else
+    P = S.Postion;
+end
 V = S.Velocity;
 U = S.U;
-se = S.spacing_error;
-ve = S.velocity_error;
 Num_step = size(P, 1);
 Num_veh  = size(P, 2);
 Ts = S.Ts;
@@ -26,8 +28,29 @@ ctrlIdx = 2:Num_step;
 
 % Inter-vehicle physical gaps
 gaps = [S.x0(:) - P(:, 1), P(:, 1:end-1) - P(:, 2:end)];
+if isfield(S, 'spacing_error')
+    se = S.spacing_error;
+else
+    se = gaps - S.d;
+end
+if isfield(S, 'velocity_error')
+    ve = S.velocity_error;
+else
+    ve = V - S.v0(:);
+end
 minSpacing = min(gaps, [], 'all', 'omitnan');
 collision = any(gaps <= 0, 'all');
+
+% Universal common external fixed-20m closed-loop task loss (comparable across ALL methods)
+vLeadMat = [S.v0(ctrlIdx), V(ctrlIdx, 1:end-1)];
+eD_ext = gaps(ctrlIdx, :) - S.d;
+eV_ext = vLeadMat - V(ctrlIdx, :);
+if isfield(S, 'Torque')
+    du_ext = [U(2, :) - S.Torque(1, :); diff(U(ctrlIdx, :), 1, 1)];
+else
+    du_ext = [zeros(1, Num_veh); diff(U(ctrlIdx, :), 1, 1)];
+end
+commonTaskLossFix20 = mean(1.0 * (eD_ext / 20.0).^2 + 1.0 * (eV_ext / 5.0).^2 + 0.1 * (du_ext / 1000.0).^2, 'all', 'omitnan');
 
 % Spacing & velocity RMS and Peak (platoon-wide and per-vehicle)
 edRms = sqrt(mean(se(ctrlIdx, :).^2, 'all', 'omitnan'));
@@ -48,10 +71,32 @@ duRms = sqrt(mean(duMat.^2, 'all', 'omitnan'));
 duPeak = max(abs(duMat), [], 'all', 'omitnan');
 
 % Solver / fallback / projection / timing
-solverFail = sum(~S.solver_hist.solver_solution_ok(ctrlIdx, :), 'all');
-fallbackCnt = sum(S.fallback_used(ctrlIdx, :), 'all');
-projCnt = sum(S.terminal_projection_used_history(ctrlIdx, :), 'all');
-stepWall = S.wall_clock_time_per_control_step(ctrlIdx);
+if isfield(S, 'solver_hist') && isfield(S.solver_hist, 'solver_solution_ok')
+    solverFail = sum(~S.solver_hist.solver_solution_ok(ctrlIdx, :), 'all');
+elseif isfield(S, 'Exitflg')
+    solverFail = sum(S.Exitflg(ctrlIdx, :) <= 0, 'all');
+else
+    solverFail = 0;
+end
+if isfield(S, 'fallback_used')
+    fallbackCnt = sum(S.fallback_used(ctrlIdx, :), 'all');
+elseif isfield(S, 'fallback_history')
+    fallbackCnt = sum(S.fallback_history(ctrlIdx, :), 'all');
+else
+    fallbackCnt = 0;
+end
+if isfield(S, 'terminal_projection_used_history')
+    projCnt = sum(S.terminal_projection_used_history(ctrlIdx, :), 'all');
+else
+    projCnt = 0;
+end
+if isfield(S, 'wall_clock_time_per_control_step')
+    stepWall = S.wall_clock_time_per_control_step(ctrlIdx);
+elseif isfield(S, 'solve_time_history')
+    stepWall = sum(S.solve_time_history(ctrlIdx, :), 2, 'omitnan');
+else
+    stepWall = NaN(numel(ctrlIdx), 1);
+end
 stepWallMed = median(stepWall, 'omitnan');
 stepWallP95 = simple_pct(stepWall, 95);
 stepWallMax = max(stepWall, [], 'omitnan');
@@ -223,10 +268,16 @@ else
     gradValidRate = NaN;
     kktFactTotal = 0;
     extraTermTotal = 0;
-    vehTimes = S.solver_hist.solve_time(ctrlIdx, :);
+    if isfield(S, 'solver_hist') && isfield(S.solver_hist, 'solve_time')
+        vehTimes = S.solver_hist.solve_time(ctrlIdx, :);
+    elseif isfield(S, 'solve_time_history')
+        vehTimes = S.solve_time_history(ctrlIdx, :);
+    else
+        vehTimes = NaN(numel(ctrlIdx), Num_veh);
+    end
     vehMed = median(vehTimes, 'all', 'omitnan');
     vehP95 = simple_pct(vehTimes(:), 95);
-    vehMax = max(vehTimes, [], 'omitnan');
+    vehMax = max(vehTimes, [], 'all', 'omitnan');
     vehExceedTs = sum(vehTimes > Ts, 'all');
     meanTaskLoss = NaN;
     refP95 = NaN; projP95 = NaN; projMax = NaN;
@@ -263,6 +314,7 @@ row = struct( ...
     'MinSpacing_m', minSpacing, ...
     'Collision', collision, ...
     'MeanTaskLoss', meanTaskLoss, ...
+    'CommonTaskLoss_Fix20', commonTaskLossFix20, ...
     'SolverFail', solverFail, ...
     'FallbackCnt', fallbackCnt, ...
     'ProjCnt', projCnt, ...
@@ -359,15 +411,22 @@ alarm = false(nS, nE);
 isObs = false(nS, nE);
 for ee = 1:nE
     i = edges(ee, 1); j = edges(ee, 2);
-    lamR = S.lambda_run_history(ctrlIdx, i, j);
     if isCLGA
+        lamR = S.lambda_run_history(ctrlIdx, i, j);
         gVal = S.clga_results.gate_hist(ctrlIdx, i, j);
         isObs(:, ee) = logical(S.clga_results.obs_available_hist(ctrlIdx, i, j));
         alarm(:, ee) = (lamR < 0.90) | (gVal == 0);
-    else
+    elseif isfield(S, 'lambda_run_history')
+        lamR = S.lambda_run_history(ctrlIdx, i, j);
         isObs(:, ee) = (j == i - 1);
         pktRx = S.packet_received_history(ctrlIdx, i, j);
         alarm(:, ee) = (lamR < 0.90) | (pktRx == 0);
+    elseif isfield(S, 'gamma_total_history')
+        gam = S.gamma_total_history(ctrlIdx, i, j);
+        isObs(:, ee) = (j == i - 1);
+        alarm(:, ee) = (gam < 0.90);
+    else
+        return
     end
 end
 

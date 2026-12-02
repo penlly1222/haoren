@@ -50,9 +50,17 @@ source_parameter_file = string(srcFile);
 vehicle_16_to_20_provenance = "cyclic_reuse_of_vehicles_1_to_5_from_PlatoonParameter_15veh_T18.mat";
 
 paramPath = fullfile(outputDir, 'PlatoonParameter_20veh_T18_Constructed.mat');
-save(paramPath, 'Num_veh', 'Num_step', 'Tim_step', 'Time_sim', ...
-    'Mass', 'R', 'g', 'f', 'Eta', 'Ca', 'Tao', 'Torquebound', 'AccMin', 'AccMax', 'seed', ...
-    'is_constructed_platoon', 'source_parameter_file', 'source_vehicle_map', 'vehicle_16_to_20_provenance');
+if ~isfile(paramPath)
+    tmpPath = [paramPath, '.', char(java.util.UUID.randomUUID()), '.tmp.mat'];
+    save(tmpPath, 'Num_veh', 'Num_step', 'Tim_step', 'Time_sim', ...
+        'Mass', 'R', 'g', 'f', 'Eta', 'Ca', 'Tao', 'Torquebound', 'AccMin', 'AccMax', 'seed', ...
+        'is_constructed_platoon', 'source_parameter_file', 'source_vehicle_map', 'vehicle_16_to_20_provenance');
+    if ~isfile(paramPath)
+        movefile(tmpPath, paramPath, 'f');
+    elseif isfile(tmpPath)
+        delete(tmpPath);
+    end
+end
 
 meta = struct( ...
     'paramPath', string(paramPath), ...

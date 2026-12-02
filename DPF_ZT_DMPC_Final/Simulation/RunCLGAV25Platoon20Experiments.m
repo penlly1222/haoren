@@ -1,15 +1,16 @@
-function tbl = RunCLGAV25Platoon20Experiments(topologyFilter, run_id)
+function tbl = RunCLGAV25Platoon20Experiments(topologyFilter, run_id, skipExisting, caseFilter)
 % RunCLGAV25Platoon20Experiments Section 6 N=20 extended platoon experiments
 % for both TPF and TPLF topologies.
 %
 % Constructs a documented 20-vehicle parameter file (via BuildCLGA20VehParameters,
 % preserving the original 15-vehicle MAT and assertions) and evaluates:
 %   1) NoAttack_V25            : Nominal 20-veh CLGA V2.5 (enableUpdate=true)
-%   2) NoAttack_FallbackOnly   : Zero-dose c=0 Fallback-only stability check
+%   2) NoAttack_FallbackOnly   : Zero-dose c=0 Fallback-only stability check (degraded_communication CTH h=0.8s)
 %   3) Formal_FDI_Mixed        : Exact 5-edge repeated mixed attack from MainComparison_Manifest_20veh.mat (incl. 19<-18)
 %   4) PacketLoss              : Multi-edge intermittent packet loss (observable & unobservable edges)
-%   5) SlowDrift_Combined      : Slow drift on unobservable edges + packet loss + FDI
-%   6) Occlusion_Brake_Disturb : Radar occlusion + hard braking leader + mild plant disturbance
+%   5) SlowDrift_Combined      : Slow drift on unobservable edges + packet loss + FDI (proposed KKT gradient)
+%   6) SlowDrift_NoDirGrad     : Same SlowDrift_Combined under no-directional-gradient trust heuristic (Method §12.5)
+%   7) Occlusion_Brake_Disturb : Radar occlusion + hard braking leader + mild plant disturbance
 %
 % Also runs an optional Eq. (29) counterfactual V_ij diagnostic sample on
 % Formal_FDI_Mixed (offline diagnosis only; never enters online updates).
@@ -27,6 +28,16 @@ if nargin < 2 || isempty(run_id)
     run_id = 'platoon_20veh_formal';
 else
     run_id = char(run_id);
+end
+if nargin < 3 || isempty(skipExisting)
+    skipExisting = false;
+else
+    skipExisting = logical(skipExisting);
+end
+if nargin < 4 || isempty(caseFilter)
+    caseFilter = strings(0, 1);
+else
+    caseFilter = string(caseFilter(:));
 end
 
 outDir = fullfile(projectRoot, 'results_clga_v25', run_id);
@@ -70,7 +81,7 @@ scenSlowComb = struct( ...
         struct('start_time', [8.5, 14.0], 'end_time', [10.5, 15.5], 'data_scale', [1.0,1.0], 'physics_scale', [1.0,1.0], 'attack_type', ["mixed","mixed"])], ...
     'half_open_attack_intervals', true);
 
-% Base CLGA V2.5 formal config
+% Base CLGA V2.5 formal config (including verified Round 10 degraded-comm CTH)
 baseV25 = struct( ...
     'enabled', true, ...
     'enableUpdate', true, ...
@@ -82,9 +93,14 @@ baseV25 = struct( ...
     'tauQ', 1e-3, ...
     'deltaMax', 0.15, ...
     'rhoSens', 1.0, ...
+    'fallbackTimeHeadway', 0.8, ...
+    'fallbackNominalSpeed', 20.0, ...
+    'fallbackCTHActivationMode', "degraded_communication", ...
+    'fallbackCTHRampTime', 0.8, ...
     'dMin', 5.0, ...
     'safetyHorizon', 5, ...
     'leadWorstBrake', -6.0, ...
+    'v0WorstBrake', -6.0, ...
     'radarSeed', 202601);
 
 % Occlusion + hard braking + mild plant disturbance (on steps 60..80)
@@ -96,12 +112,17 @@ optsOccBrake.occlusionSchedule = [ ...
     struct('receiver', 8, 'sender', 7, 't_start', 3.5, 't_end', 4.5); ...
     struct('receiver', 16, 'sender', 15, 't_start', 8.0, 't_end', 9.0)];
 optsOccBrake.plantDisturbAccel = disturbVec;
-optsOccBrake.egoDisturbAccelMax = max(disturbVec);
+optsOccBrake.egoDisturbAccelMax = 0.06;
 
 optsFallback = baseV25;
 optsFallback.initialAuthorization = 0.0;
 optsFallback.enableUpdate = false;
 optsFallback.enableGradient = false;
+
+optsNoDirGrad = baseV25;
+optsNoDirGrad.authorizationUpdateRule = "trust_heuristic";
+optsNoDirGrad.enableGradient = false;
+optsNoDirGrad.enableUpdate = true;
 
 cases = { ...
     'NoAttack_V25',            scenNoAttack, baseV25; ...
@@ -109,6 +130,7 @@ cases = { ...
     'Formal_FDI_Mixed',        scenFormal20, baseV25; ...
     'PacketLoss',              scenPktLoss,  baseV25; ...
     'SlowDrift_Combined',      scenSlowComb, baseV25; ...
+    'SlowDrift_NoDirGrad',     scenSlowComb, optsNoDirGrad; ...
     'Occlusion_Brake_Disturb', scenNoAttack, optsOccBrake};
 
 if topologyFilter == "ALL"
@@ -129,19 +151,29 @@ for tt = 1:numel(topos)
     topo = topos(tt);
     for cc = 1:size(cases, 1)
         cName = cases{cc, 1};
+        if ~isempty(caseFilter) && ~any(strcmpi(string(cName), caseFilter))
+            continue
+        end
         cScen = cases{cc, 2};
         cOpts = cases{cc, 3};
         tag = sprintf('N20_%s_%s', char(topo), cName);
-        fprintf('\n--- Running N=20 Experiment: %s ---\n', tag);
-        tStart = tic;
-        if topo == "TPF"
-            [~, matFile] = SimulateTPF(cScen, outDir, tag, false, "proposed", true, ...
-                param20File, [], tpfLegacyDiag, cOpts);
+        expectedMat = fullfile(outDir, [tag, '.mat']);
+        if skipExisting && isfile(expectedMat)
+            fprintf('\n--- Reusing existing N=20 MAT: %s ---\n', tag);
+            matFile = expectedMat;
+            wSec = NaN;
         else
-            [~, matFile] = SimulateTPLFProposed(cScen, outDir, tag, false, true, ...
-                param20File, [], legacyDiag, cOpts);
+            fprintf('\n--- Running N=20 Experiment: %s ---\n', tag);
+            tStart = tic;
+            if topo == "TPF"
+                [~, matFile] = SimulateTPF(cScen, outDir, tag, false, "proposed", true, ...
+                    param20File, [], tpfLegacyDiag, cOpts);
+            else
+                [~, matFile] = SimulateTPLFProposed(cScen, outDir, tag, false, true, ...
+                    param20File, [], legacyDiag, cOpts);
+            end
+            wSec = toc(tStart);
         end
-        wSec = toc(tStart);
         row = SummarizeCLGAExperimentMetrics(matFile, tag, wSec);
         if isempty(rows)
             rows = row;
@@ -173,9 +205,11 @@ for tt = 1:numel(topos)
 end
 
 tbl = struct2table(rows);
-csvFile = fullfile(outDir, sprintf('Platoon20_Metrics_%s.csv', char(topologyFilter)));
-matOut  = fullfile(outDir, sprintf('Platoon20_Summary_%s.mat', char(topologyFilter)));
-writetable(tbl, csvFile);
-save(matOut, 'rows', 'tbl', 'paramMeta', 'counterfactualSamples');
-fprintf('\nN=20 Experiments (%s) saved to: %s\n', char(topologyFilter), csvFile);
+if isempty(caseFilter)
+    csvFile = fullfile(outDir, sprintf('Platoon20_Metrics_%s.csv', char(topologyFilter)));
+    matOut  = fullfile(outDir, sprintf('Platoon20_Summary_%s.mat', char(topologyFilter)));
+    writetable(tbl, csvFile);
+    save(matOut, 'rows', 'tbl', 'paramMeta', 'counterfactualSamples');
+    fprintf('\nN=20 Experiments (%s) saved to: %s\n', char(topologyFilter), csvFile);
+end
 end

@@ -822,6 +822,7 @@ for step = 2:Num_step
         winState{veh}.lossValid(idxW) = task_loss_valid_hist(step, veh);
         if nIn > 0
             winState{veh}.gateMat(idxW, :) = st.ref.gate;
+            winState{veh}.THistMat(idxW, :) = st.trustStateOut.T_hist;
         end
         if ~isempty(dOut) && nIn > 0
             winState{veh}.D_ell_mat(idxW, :) = dOut.D_ell;
@@ -1377,6 +1378,7 @@ ws = struct( ...
     'ell_hist', zeros(1, 0), ...
     'lossValid', false(1, 0), ...
     'gateMat', zeros(0, nIn), ...
+    'THistMat', zeros(0, nIn), ...
     'D_ell_mat', zeros(0, nIn), ...
     'edgeGradValidMat', false(0, nIn), ...
     'invalidReasonMat', repmat("", 0, nIn), ...
@@ -1446,6 +1448,22 @@ if ~clgaOpts.enableUpdate
     frozenReason(:) = "update_disabled";
 elseif validCount < clgaOpts.minValidSamples
     frozenReason(:) = "insufficient_valid_samples";
+elseif isfield(clgaOpts, 'authorizationUpdateRule') && string(clgaOpts.authorizationUpdateRule) == "trust_heuristic"
+    for m = 1:nIn
+        if gateOpenCount(m) == 0
+            frozenReason(m) = "gate_closed_full_window";
+            continue
+        end
+        tMean = mean(ws.THistMat(validMask, m), 'omitnan');
+        if ~isfinite(tMean)
+            frozenReason(m) = "trust_history_unavailable";
+            continue
+        end
+        rawStep = min(max(clgaOpts.chiCap * tMean, 0.0), clgaOpts.chiCap) - cBefore(m);
+        delta(m) = min(max(rawStep, -clgaOpts.deltaMax), clgaOpts.deltaMax);
+        cNext(m) = min(max(cBefore(m) + delta(m), 0.0), clgaOpts.chiCap);
+        updatedMask(m) = abs(cNext(m) - cBefore(m)) > 1e-12;
+    end
 else
     for m = 1:nIn
         if gateOpenCount(m) == 0

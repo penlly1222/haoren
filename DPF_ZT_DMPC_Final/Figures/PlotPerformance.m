@@ -407,3 +407,165 @@ savefig(fig,fullfile(figureDir,'Fig4_WholePlatoonSpacing_15veh.fig'));
 close(fig);
 end
 
+function out = plot_clga_results(matFiles, outputDir, varargin)
+% plot_clga_results Direct CLGA V2.5 plotting entry called by PlotFigures("clga", ...).
+%
+% Supports:
+%   1) PlotFigures("clga") or PlotFigures("clga", "paper", outputDir)
+%      -> Generates the full 7-figure CLGA V2.5 publication suite via PlotCLGAV25Paper.
+%   2) PlotFigures("clga", matFiles, outputDir, 'Labels', labels, 'Receiver', vehIdx)
+%      -> Exports comparative platoon tracking + receiver dual-channel & safety
+%         diagnostic figures (.fig, 300-DPI .png, vector .pdf) from arbitrary MATs.
+
+expDir = fileparts(mfilename('fullpath'));
+projectRoot = fileparts(expDir);
+
+if nargin < 1 || isempty(matFiles) || ( (ischar(matFiles) || isstring(matFiles)) && ...
+        isscalar(string(matFiles)) && strcmpi(string(matFiles), "paper") )
+    if nargin < 2 || isempty(outputDir)
+        outputDir = fullfile(projectRoot, 'results_clga_v25', 'paper_unified_20261202', 'figures');
+    end
+    out = PlotCLGAV25Paper([], [], outputDir);
+    return
+end
+
+if ischar(matFiles)
+    matList = cellstr(matFiles); % handles 1xL char path cleanly
+elseif isstring(matFiles)
+    matList = cellstr(matFiles(:));
+elseif iscell(matFiles)
+    matList = cellfun(@char, matFiles(:), 'UniformOutput', false);
+else
+    error('Figures:InvalidCLGAMatInput', 'matFiles must be a file path, string array, or cell array.');
+end
+nRuns = numel(matList);
+for k = 1:nRuns
+    assert(isfile(matList{k}), 'Figures:MissingCLGAMat', 'MAT file not found: %s', matList{k});
+end
+
+if nargin < 2 || isempty(outputDir)
+    outputDir = fullfile(fileparts(matList{1}), 'figures_clga');
+end
+if ~exist(outputDir, 'dir')
+    mkdir(outputDir);
+end
+
+p = inputParser;
+addParameter(p, 'Labels', strings(0, 1));
+addParameter(p, 'Receiver', []);
+parse(p, varargin{:});
+userLabels = string(p.Results.Labels(:));
+rxVeh = p.Results.Receiver;
+
+D = cell(nRuns, 1);
+labels = strings(nRuns, 1);
+for k = 1:nRuns
+    D{k} = load(matList{k});
+    if numel(userLabels) >= k && strlength(userLabels(k)) > 0
+        labels(k) = userLabels(k);
+    else
+        [~, baseName] = fileparts(matList{k});
+        labels(k) = string(strrep(baseName, '_', '\_'));
+    end
+end
+
+if isempty(rxVeh)
+    S1 = D{1};
+    if isfield(S1, 'scenario') && isfield(S1.scenario, 'attack_edges') && ~isempty(S1.scenario.attack_edges)
+        rxVeh = S1.scenario.attack_edges(1, 1);
+    else
+        rxVeh = min(3, size(D{1}.Velocity, 2));
+    end
+end
+
+palette = [0.10 0.36 0.68; 0.84 0.32 0.12; 0.14 0.58 0.34; 0.52 0.24 0.64; 0.78 0.56 0.08; 0.20 0.20 0.20];
+fig1 = figure('Visible', 'off', 'Units', 'centimeters', 'Position', [2 2 22 14], 'Color', 'w');
+tl1 = tiledlayout(fig1, 2, 2, 'TileSpacing', 'compact', 'Padding', 'compact');
+
+% Panel 1: Max abs spacing error envelope
+ax1 = nexttile(tl1, 1); hold(ax1, 'on'); grid(ax1, 'on');
+for k = 1:nRuns
+    Sk = D{k};
+    Pk = get_pos_field(Sk);
+    gaps = [Sk.x0(:) - Pk(:, 1), Pk(:, 1:end-1) - Pk(:, 2:end)];
+    edMax = max(abs(gaps - Sk.d), [], 2);
+    c = palette(mod(k-1, size(palette,1)) + 1, :);
+    plot(ax1, Sk.time(:), edMax, 'LineWidth', 1.8, 'Color', c, 'DisplayName', labels(k));
+end
+xlabel(ax1, 'Time (s)'); ylabel(ax1, 'Max |e_d| (m)');
+title(ax1, '(a) Platoon Peak Spacing Error');
+legend(ax1, 'Location', 'best', 'Box', 'off');
+
+% Panel 2: Max abs velocity error envelope
+ax2 = nexttile(tl1, 2); hold(ax2, 'on'); grid(ax2, 'on');
+for k = 1:nRuns
+    Sk = D{k};
+    evMax = max(abs(Sk.Velocity - Sk.v0(:)), [], 2);
+    c = palette(mod(k-1, size(palette,1)) + 1, :);
+    plot(ax2, Sk.time(:), evMax, 'LineWidth', 1.8, 'Color', c, 'DisplayName', labels(k));
+end
+xlabel(ax2, 'Time (s)'); ylabel(ax2, 'Max |e_v| (m/s)');
+title(ax2, '(b) Platoon Peak Velocity Error');
+
+% Panel 3: Minimum inter-vehicle gap
+ax3 = nexttile(tl1, 3); hold(ax3, 'on'); grid(ax3, 'on');
+for k = 1:nRuns
+    Sk = D{k};
+    Pk = get_pos_field(Sk);
+    gaps = [Sk.x0(:) - Pk(:, 1), Pk(:, 1:end-1) - Pk(:, 2:end)];
+    minG = min(gaps, [], 2);
+    c = palette(mod(k-1, size(palette,1)) + 1, :);
+    plot(ax3, Sk.time(:), minG, 'LineWidth', 1.8, 'Color', c, 'DisplayName', labels(k));
+end
+yline(ax3, 5.0, '--r', 'd_{min}=5 m', 'LineWidth', 1.2, 'HandleVisibility', 'off');
+xlabel(ax3, 'Time (s)'); ylabel(ax3, 'Min gap (m)');
+title(ax3, '(c) Minimum Inter-Vehicle Gap');
+
+% Panel 4: Receiver authorization / admission & executed torque
+ax4 = nexttile(tl1, 4); hold(ax4, 'on'); grid(ax4, 'on');
+for k = 1:nRuns
+    Sk = D{k};
+    rv = min(rxVeh, size(Sk.U, 2));
+    c = palette(mod(k-1, size(palette,1)) + 1, :);
+    if isfield(Sk, 'clga_results') && rv >= 2
+        nbrs = find(any(isfinite(squeeze(Sk.clga_results.c_hist(2:end, rv, :))), 1));
+        for m = 1:numel(nbrs)
+            ls = '-'; if m > 1, ls = '--'; end
+            plot(ax4, Sk.time(:), Sk.clga_results.c_hist(:, rv, nbrs(m)), ls, ...
+                'LineWidth', 1.8, 'Color', c, ...
+                'DisplayName', sprintf('%s: c_{%d,%d}', labels(k), rv, nbrs(m)));
+        end
+    elseif isfield(Sk, 'lambda_run_history') && rv >= 2
+        plot(ax4, Sk.time(:), Sk.lambda_run_history(:, rv, rv-1), '-', ...
+            'LineWidth', 1.6, 'Color', c, 'DisplayName', sprintf('%s: \\lambda_{%d,%d}', labels(k), rv, rv-1));
+    end
+end
+ylim(ax4, [-0.05, 1.05]);
+xlabel(ax4, 'Time (s)'); ylabel(ax4, sprintf('V%d Auth / Admission', rxVeh));
+title(ax4, sprintf('(d) Receiver V%d Edge Authorization', rxVeh));
+legend(ax4, 'Location', 'best', 'Box', 'off');
+
+set(findall(fig1, '-property', 'FontName'), 'FontName', 'Times New Roman');
+baseOut = fullfile(outputDir, 'CLGA_Summary_Overview');
+savefig(fig1, [baseOut, '.fig']);
+exportgraphics(fig1, [baseOut, '.png'], 'Resolution', 300);
+exportgraphics(fig1, [baseOut, '.pdf'], 'ContentType', 'vector');
+close(fig1);
+
+out = struct( ...
+    'output_dir', string(outputDir), ...
+    'receiver', rxVeh, ...
+    'mat_files', {matList}, ...
+    'fig_file', string([baseOut, '.fig']), ...
+    'png_file', string([baseOut, '.png']), ...
+    'pdf_file', string([baseOut, '.pdf']));
+end
+
+function P = get_pos_field(S)
+if isfield(S, 'Position')
+    P = S.Position;
+else
+    P = S.Postion;
+end
+end
+

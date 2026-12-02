@@ -13,7 +13,13 @@ expDir = fileparts(mfilename('fullpath'));
 if strcmpi(string(kind), "clga")
     % Resolve relative data and output paths in the caller's directory.
     addpath(expDir,'-begin');
+    SetupPaths();
     [varargout{1:nargout}] = PlotPerformance("clga",varargin{:});
+    return
+elseif strcmpi(string(kind), "clga_paper")
+    addpath(expDir,'-begin');
+    SetupPaths();
+    [varargout{1:nargout}] = PlotCLGAV25Paper(varargin{:});
     return
 end
 originalDir = pwd;
