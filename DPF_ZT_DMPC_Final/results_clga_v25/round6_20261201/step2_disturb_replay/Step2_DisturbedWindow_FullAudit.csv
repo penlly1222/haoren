@@ -1,0 +1,10 @@
+Archive,WindowRole,Veh,WinIdx,StartStep,EndStep,DisturbMin_mps2,DisturbMax_mps2,RecoverySource,VerificationStatus,MaxDiff_uApplied_Nm,MaxDiff_Pos_m,MaxDiff_Vel_mps,MaxDiff_yStarT_m,MaxDiff_StepLoss,Diff_CondLoss,MaxDiff_rPred_mps,OnlineRPredMax_mps,ReplayRPredMax_mps,StepGradMaskExactMatch,WinEdgeGradValidExactMatch,OnlineWinGradValid_AllEdges,ReplayWinGradValid_AllEdges,FD_MaxRelErr_1e4
+R5_LegacyArchive,ZeroDisturb_W02_12_21,2,2,12,21,0,0,recovered_from_clgaOpts_vector_by_abs_step,verified,0,0,0,0,0,0,0,0,0,1,1,1,1,3.33171382308036e-05
+R5_LegacyArchive,DisturbEntry_W06_52_61,2,6,52,61,0,0.05,recovered_from_clgaOpts_vector_by_abs_step,verified,0,0,0,0,0,0,0,0.00500000000000078,0.00500000000000078,1,1,0,0,NaN
+R5_LegacyArchive,DisturbActive_W07_62_71,2,7,62,71,0.05,0.05,recovered_from_clgaOpts_vector_by_abs_step,verified,0,0,0,0,0,0,0,0.00500000000000078,0.00500000000000078,1,1,0,0,NaN
+R5_LegacyArchive,DisturbExit_W08_72_81,2,8,72,81,0,0.05,recovered_from_clgaOpts_vector_by_abs_step,verified,0,0,0,0,0,0,0,0.00500000000000078,0.00500000000000078,1,1,0,0,NaN
+R5_LegacyStrippedUnknown,UnknownDisturb_PendingCheck,2,7,62,71,0,0,unverified_missing_disturbance_record,pending_verification_unknown_disturbance,39.0982261639057,0.0166608154012096,0.0249475285066705,0,0.000624052610764997,0.000533485576822272,0.00500000000000078,0.00500000000000078,0,0,0,0,1,NaN
+R6_OnlineExogTape,ZeroDisturb_W02_12_21,2,2,12,21,0,0,online_exog_tape,verified,0,0,0,0,0,0,0,0,0,1,1,1,1,3.33171382308036e-05
+R6_OnlineExogTape,DisturbEntry_W06_52_61,2,6,52,61,0,0.05,online_exog_tape,verified,0,0,0,0,0,0,0,0.00500000000000078,0.00500000000000078,1,1,0,0,NaN
+R6_OnlineExogTape,DisturbActive_W07_62_71,2,7,62,71,0.05,0.05,online_exog_tape,verified,0,0,0,0,0,0,0,0.00500000000000078,0.00500000000000078,1,1,0,0,NaN
+R6_OnlineExogTape,DisturbExit_W08_72_81,2,8,72,81,0,0.05,online_exog_tape,verified,0,0,0,0,0,0,0,0.00500000000000078,0.00500000000000078,1,1,0,0,NaN

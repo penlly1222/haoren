@@ -1,0 +1,8 @@
+DPF-ZT-DMPC source paths initialized: C:\Users\penlly\Desktop\DMPCzt2\DPF_ZT_DMPC_Final
+DPF-ZT-DMPC source paths initialized: C:\Users\penlly\Desktop\DMPCzt2\DPF_ZT_DMPC_Final
+
+--- Running N=20 Experiment: N20_TPF_Occlusion_Brake_Disturb ---
+DPF-ZT-DMPC source paths initialized: C:\Users\penlly\Desktop\DMPCzt2\DPF_ZT_DMPC_Final
+CLGA V2.5 TPF completed: C:\Users\penlly\Desktop\DMPCzt2\DPF_ZT_DMPC_Final\results_clga_v25\round8_20261202_validation\formal20_TPF_parallel\Occlusion_Brake_Disturb\N20_TPF_Occlusion_Brake_Disturb.mat; failures=10; fallbacks=10; proj=1072; safety_int=0
+
+N=20 Experiments (TPF) saved to: C:\Users\penlly\Desktop\DMPCzt2\DPF_ZT_DMPC_Final\results_clga_v25\round8_20261202_validation\formal20_TPF_parallel\Occlusion_Brake_Disturb\Platoon20_Metrics_TPF.csv

@@ -1,0 +1,7 @@
+Stage,FilePath,Bytes,LastModified,SHA256
+Step3_PatchLock,C:\Users\penlly\Desktop\DMPCzt2\DPF_ZT_DMPC_Final\Algorithm\CLGADefaultOptions.m,18422,01-12月-2026 21:03:10,76b7385003147bb3fafd5ab260efd2efc63000dc21a4f9f18b2f316dab3f90c8
+Step3_PatchLock,C:\Users\penlly\Desktop\DMPCzt2\DPF_ZT_DMPC_Final\Algorithm\FilterCLGAInput.m,22997,01-12月-2026 21:04:55,4daa15b2f80d1cb796215d2c2074b1f36c0401540c078cad25b259fcc20fb126
+Step3_PatchLock,C:\Users\penlly\Desktop\DMPCzt2\DPF_ZT_DMPC_Final\Algorithm\ReplayCLGAWindow.m,31670,01-12月-2026 21:06:14,33edf576c6a8c3366633589bafff098fb8754170210232cb1c49fe7f920eaf5d
+Step3_PatchLock,C:\Users\penlly\Desktop\DMPCzt2\DPF_ZT_DMPC_Final\Simulation\SimulateCLGAPlatoonCore.m,68906,01-12月-2026 21:03:12,1fbc1256893b144395fc33d1e2d815030f632e04aab453567e4551a85402a68c
+Step3_PatchLock,C:\Users\penlly\Desktop\DMPCzt2\DPF_ZT_DMPC_Final\tests\clga_v25\TestCLGAV25Round2Regressions.m,77686,01-12月-2026 21:15:10,aada8bab73082d2ba5b07ea64b298469a0f339a4dda029b9d2180a8591210134
+Step3_PatchLock,C:\Users\penlly\Desktop\DMPCzt2\DPF_ZT_DMPC_Final\Simulation\RunCLGAV25Round2Experiments.m,178077,02-12月-2026 09:31:23,a2a6a2cf61d5cf2182f6feff7f0dd1fd294f7a743579054a48db856975faf6b9

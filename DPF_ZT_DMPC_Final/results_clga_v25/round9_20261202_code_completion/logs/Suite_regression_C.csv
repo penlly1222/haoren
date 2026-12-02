@@ -1,0 +1,4 @@
+Test,Passed,Failed,Incomplete,Duration_s
+TestCLGAV25Round2Regressions/testRound8LocalReferenceDirections,1,0,0,16.6056771
+TestCLGAV25Round2Regressions/testRound9AutomaticHeadwayAndBranchReplay,1,0,0,5.0608043
+TestCLGAV25Round2Regressions/testRound7TerminalBlendGradientAndReplay,1,0,0,89.5596109

@@ -1,0 +1,38 @@
+DPF-ZT-DMPC source paths initialized: C:\Users\penlly\Desktop\DMPCzt2\DPF_ZT_DMPC_Final
+正在运行 TestCLGAV25Section3Acceptance
+DPF-ZT-DMPC source paths initialized: C:\Users\penlly\Desktop\DMPCzt2\DPF_ZT_DMPC_Final
+DPF-ZT-DMPC source paths initialized: C:\Users\penlly\Desktop\DMPCzt2\DPF_ZT_DMPC_Final
+CLGA V2.5 TPF completed: C:\Users\penlly\AppData\Local\Temp\tp916be0bb_64d0_48ce_a8da_676c7e6186f2\s1_tpf.mat; failures=0; fallbacks=0; proj=5; safety_int=0
+DPF-ZT-DMPC source paths initialized: C:\Users\penlly\Desktop\DMPCzt2\DPF_ZT_DMPC_Final
+CLGA V2.5 TPLF completed: C:\Users\penlly\AppData\Local\Temp\tp916be0bb_64d0_48ce_a8da_676c7e6186f2\s1_tplf.mat; failures=0; fallbacks=0; proj=5; safety_int=0
+.DPF-ZT-DMPC source paths initialized: C:\Users\penlly\Desktop\DMPCzt2\DPF_ZT_DMPC_Final
+CLGA V2.5 TPF completed: C:\Users\penlly\AppData\Local\Temp\tp83f270e7_702a_498d_8891_5262934da2dc\s2_tpf.mat; failures=0; fallbacks=0; proj=1; safety_int=5
+DPF-ZT-DMPC source paths initialized: C:\Users\penlly\Desktop\DMPCzt2\DPF_ZT_DMPC_Final
+CLGA V2.5 TPLF completed: C:\Users\penlly\AppData\Local\Temp\tp83f270e7_702a_498d_8891_5262934da2dc\s2_tplf.mat; failures=0; fallbacks=0; proj=2; safety_int=4
+.DPF-ZT-DMPC source paths initialized: C:\Users\penlly\Desktop\DMPCzt2\DPF_ZT_DMPC_Final
+CLGA V2.5 TPF completed: C:\Users\penlly\AppData\Local\Temp\tp372b104a_846a_4649_b712_c965070259a8\s3_tpf.mat; failures=0; fallbacks=0; proj=0; safety_int=0
+DPF-ZT-DMPC source paths initialized: C:\Users\penlly\Desktop\DMPCzt2\DPF_ZT_DMPC_Final
+CLGA V2.5 TPLF completed: C:\Users\penlly\AppData\Local\Temp\tp372b104a_846a_4649_b712_c965070259a8\s3_tplf.mat; failures=0; fallbacks=0; proj=0; safety_int=0
+.DPF-ZT-DMPC source paths initialized: C:\Users\penlly\Desktop\DMPCzt2\DPF_ZT_DMPC_Final
+CLGA V2.5 TPF completed: C:\Users\penlly\AppData\Local\Temp\tpb25a73be_4596_4272_af58_37ddd041aa03\s4a.mat; failures=0; fallbacks=0; proj=0; safety_int=0
+DPF-ZT-DMPC source paths initialized: C:\Users\penlly\Desktop\DMPCzt2\DPF_ZT_DMPC_Final
+CLGA V2.5 TPF completed: C:\Users\penlly\AppData\Local\Temp\tpb25a73be_4596_4272_af58_37ddd041aa03\s4b.mat; failures=0; fallbacks=0; proj=0; safety_int=0
+DPF-ZT-DMPC source paths initialized: C:\Users\penlly\Desktop\DMPCzt2\DPF_ZT_DMPC_Final
+CLGA V2.5 TPF completed: C:\Users\penlly\AppData\Local\Temp\tpb25a73be_4596_4272_af58_37ddd041aa03\s4c.mat; failures=0; fallbacks=0; proj=0; safety_int=0
+DPF-ZT-DMPC source paths initialized: C:\Users\penlly\Desktop\DMPCzt2\DPF_ZT_DMPC_Final
+CLGA V2.5 TPF completed: C:\Users\penlly\AppData\Local\Temp\tpb25a73be_4596_4272_af58_37ddd041aa03\s4d.mat; failures=0; fallbacks=0; proj=0; safety_int=0
+DPF-ZT-DMPC source paths initialized: C:\Users\penlly\Desktop\DMPCzt2\DPF_ZT_DMPC_Final
+CLGA V2.5 TPF completed: C:\Users\penlly\AppData\Local\Temp\tpb25a73be_4596_4272_af58_37ddd041aa03\s4e.mat; failures=3; fallbacks=3; proj=2; safety_int=0
+.
+已完成 TestCLGAV25Section3Acceptance
+__________
+
+                                            Test                                            Passed    Failed    Incomplete    Duration_s
+    ____________________________________________________________________________________    ______    ______    __________    __________
+
+    "TestCLGAV25Section3Acceptance/testS1ActiveProjectionMultiEpsBothTopologies"            true      false       false         102.06  
+    "TestCLGAV25Section3Acceptance/testS2ActiveSafetyInterventionMultiEpsBothTopologies"    true      false       false          52.38  
+    "TestCLGAV25Section3Acceptance/testS3EnableUpdateAndNextWindowPropagation"              true      false       false         31.605  
+    "TestCLGAV25Section3Acceptance/testS4FreezeRecoveryAndBroadcastOutageReopen"            true      false       false         38.185  
+
+SUITE_R9 4/4 passed

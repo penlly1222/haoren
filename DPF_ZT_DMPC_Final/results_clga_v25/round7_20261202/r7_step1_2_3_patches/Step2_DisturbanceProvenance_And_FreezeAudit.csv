@@ -1,0 +1,9 @@
+Case,DisturbanceVerificationStatus,SourceCategory,RecoverySource,DiagnosticCondLoss,EdgeGradValid,cBefore,BeforeFix_cAfter,AfterFix_cAfter,MaxAbsAuthChange,UpdatedEdgeCount,FrozenReason
+1_Counterexample_R6_Veh3Win1_Stripped,pending_verification_unknown_disturbance,unknown,unknown_default_zero,0.00212599718404185,[0 0],[0.5 0.5],[0.493121 0.499379],[0.5 0.5],0,0,pending_verification_unknown_disturbance|pending_verification_unknown_disturbance
+2a_OldArchiveMissing_CallerOmittedEmptyOpts,pending_verification_unknown_disturbance,unknown,unknown_default_zero,0.00212599718404185,[0 0],[0.5 0.5],[0.493121 0.499379],[0.5 0.5],0,0,pending_verification_unknown_disturbance|pending_verification_unknown_disturbance
+2b_OldArchiveMissing_CallerPartialOptsNoDisturb,pending_verification_unknown_disturbance,unknown,unknown_default_zero,0.00212599718404185,[0 0],[0.5 0.5],[0.493121 0.499379],[0.5 0.5],0,0,pending_verification_unknown_disturbance|pending_verification_unknown_disturbance
+3_ExplicitZeroDisturb_SavedConfigScalar,verified,legacy_saved_config,recovered_from_clgaOpts_scalar,0.00212599718404185,[1 1],[0.5 0.5],[0.493121 0.499379],[0.493121 0.499383],0.00687944406032248,2,|
+4_R6NewArchive_DirectPerStepExogTape_Veh3Win1,verified,exog_tape,online_exog_tape,0.00212599718404185,[1 1],[0.5 0.5],[0.493121 0.499379],[0.493121 0.499383],0.00687944406032248,2,|
+5a_R5LegacyArchive_ConfigVector_W02_Zero,verified,legacy_saved_config,recovered_from_clgaOpts_vector_by_abs_step,0.00572383511989001,1,0.5,0.477632,0.477632,0.0223684313523043,1,
+5b_R5LegacyArchive_ConfigVector_W07_Step62,verified,legacy_saved_config,recovered_from_clgaOpts_vector_by_abs_step,0.0044259828135385,0,0.469557,0.469557,0.469557,0,0,edge_gradient_invalid
+6_R6NewArchive_DirectPerStepExogTape_W07_Step62,verified,exog_tape,online_exog_tape,0.0044259828135385,0,0.469557,0.469557,0.469557,0,0,edge_gradient_invalid

@@ -1,0 +1,15 @@
+FAIL step=110 veh=10 reason=main_dmpc_failed_witness_plan_used type=clga_verified_witness_plan targetValid=1 scaled=1 attempts=4
+  ATTEMPT exit=-2 eq=1.06996e-06 bound=0 scaled=0
+  ATTEMPT exit=-2 eq=8.07177e-07 bound=0 scaled=0
+  ATTEMPT exit=-2 eq=6.33566e-07 bound=0 scaled=0
+  ATTEMPT exit=-2 eq=4.49543e-09 bound=0 scaled=1
+FAIL step=147 veh=16 reason=main_dmpc_failed_witness_plan_used type=clga_verified_witness_plan targetValid=1 scaled=1 attempts=4
+  ATTEMPT exit=-2 eq=1.16818e-06 bound=0 scaled=0
+  ATTEMPT exit=-2 eq=1.15926e-06 bound=0 scaled=0
+  ATTEMPT exit=-2 eq=1.18885e-06 bound=0 scaled=0
+  ATTEMPT exit=-2 eq=1.64903e-08 bound=0 scaled=1
+FAIL step=160 veh=17 reason=main_dmpc_failed_witness_plan_used type=clga_verified_witness_plan targetValid=1 scaled=1 attempts=4
+  ATTEMPT exit=-2 eq=8.72423e-07 bound=0 scaled=0
+  ATTEMPT exit=-2 eq=8.72064e-07 bound=0 scaled=0
+  ATTEMPT exit=-2 eq=8.04331e-07 bound=0 scaled=0
+  ATTEMPT exit=-2 eq=9.49893e-09 bound=0 scaled=1

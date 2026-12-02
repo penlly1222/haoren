@@ -1,0 +1,2 @@
+Mode,ExtraTermSolves,Seconds,Loss,Applied,AnyValid,Reason
+before,4,3.0427789,0.588121424201446,3244.26558350086,0,"main_dmpc_not_optimal,main_dmpc_not_optimal"

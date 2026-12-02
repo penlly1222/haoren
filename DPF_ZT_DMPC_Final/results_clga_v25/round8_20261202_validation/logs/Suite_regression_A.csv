@@ -1,0 +1,8 @@
+Test,Passed,Failed,Incomplete,Duration_s
+TestCLGAV25Round2Regressions/testCTHFallbackCostGradKKTAndRevocation,1,0,0,33.3031632
+TestCLGAV25Round2Regressions/testBranchAwareTerminalFDAndOneSidedUpdateRules,1,0,0,47.7467222
+TestCLGAV25Round2Regressions/testHysteresisGateTruncationReopenAndSingleTrustAdvance,1,0,0,30.7363326
+TestCLGAV25Round2Regressions/testCTHAlignedLossGradientFDAndDegradedGateTrigger,1,0,0,26.9165304
+TestCLGAV25Round2Regressions/testDualChannelOverrideAndDegradedGateCTHRamp,1,0,0,22.5706806
+TestCLGAV25Round2Regressions/testRound6AbnormalCarFollowingWindowEvents,1,0,0,14.302144
+TestCLGAV25Round2Regressions/testRound7RadarCertLoopholeAndPendingDisturbFreeze,1,0,0,23.1248665

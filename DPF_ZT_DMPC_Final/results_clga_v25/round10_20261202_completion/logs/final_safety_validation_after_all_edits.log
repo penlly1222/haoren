@@ -1,0 +1,24 @@
+DPF-ZT-DMPC source paths initialized: C:\Users\penlly\Desktop\DMPCzt2\DPF_ZT_DMPC_Final
+正在运行 TestCLGAV25Round2Regressions
+DPF-ZT-DMPC source paths initialized: C:\Users\penlly\Desktop\DMPCzt2\DPF_ZT_DMPC_Final
+DPF-ZT-DMPC source paths initialized: C:\Users\penlly\Desktop\DMPCzt2\DPF_ZT_DMPC_Final
+DPF-ZT-DMPC source paths initialized: C:\Users\penlly\Desktop\DMPCzt2\DPF_ZT_DMPC_Final
+DPF-ZT-DMPC source paths initialized: C:\Users\penlly\Desktop\DMPCzt2\DPF_ZT_DMPC_Final
+DPF-ZT-DMPC source paths initialized: C:\Users\penlly\Desktop\DMPCzt2\DPF_ZT_DMPC_Final
+DPF-ZT-DMPC source paths initialized: C:\Users\penlly\Desktop\DMPCzt2\DPF_ZT_DMPC_Final
+DPF-ZT-DMPC source paths initialized: C:\Users\penlly\Desktop\DMPCzt2\DPF_ZT_DMPC_Final
+DPF-ZT-DMPC source paths initialized: C:\Users\penlly\Desktop\DMPCzt2\DPF_ZT_DMPC_Final
+DPF-ZT-DMPC source paths initialized: C:\Users\penlly\Desktop\DMPCzt2\DPF_ZT_DMPC_Final
+DPF-ZT-DMPC source paths initialized: C:\Users\penlly\Desktop\DMPCzt2\DPF_ZT_DMPC_Final
+CLGA V2.5 TPF completed: C:\Users\penlly\AppData\Local\Temp\tpa119b13d_91f2_432e_8d44_44f6858b1d8a\retained_safety.mat; failures=0; fallbacks=0; proj=4; safety_int=3
+DPF-ZT-DMPC source paths initialized: C:\Users\penlly\Desktop\DMPCzt2\DPF_ZT_DMPC_Final
+CLGA V2.5 TPF completed: C:\Users\penlly\AppData\Local\Temp\tpa119b13d_91f2_432e_8d44_44f6858b1d8a\no_gradient.mat; failures=0; fallbacks=0; proj=0; safety_int=0
+.
+已完成 TestCLGAV25Round2Regressions
+__________
+
+                                             Name                                             Passed    Failed    Incomplete    Duration      Details   
+    ______________________________________________________________________________________    ______    ______    __________    ________    ____________
+
+    {'TestCLGAV25Round2Regressions/testRound10RetainedSafetyObservationAndHeadwayMetrics'}    true      false       false        26.821     {1×1 struct}
+

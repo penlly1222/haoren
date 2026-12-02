@@ -1,0 +1,10 @@
+DPF-ZT-DMPC source paths initialized: C:\Users\penlly\Desktop\DMPCzt2\DPF_ZT_DMPC_Final
+DPF-ZT-DMPC source paths initialized: C:\Users\penlly\Desktop\DMPCzt2\DPF_ZT_DMPC_Final
+CLGA V2.5 TPF completed: C:\Users\penlly\Desktop\DMPCzt2\DPF_ZT_DMPC_Final\results_clga_v25\round9_20261202_code_completion\revocation\ShortTPF_AutoC0_Learning.mat; failures=0; fallbacks=0; proj=0; safety_int=0
+AUTO_LEARN | initial=[0 0] maxDose=0.151703 headwayFirst=0.8 headwayLast=0.8
+AUTO_WINDOW 1 2 cBefore=[0 0] cAfter=[0 0.001703] headway=0.8
+AUTO_WINDOW 2 8 cBefore=[0 0.001703] cAfter=[0.15 0.1517] headway=0.8
+AUTO_WINDOW 3 14 cBefore=[0.15 0.1517] cAfter=[0 0.001703] headway=0
+AUTO_WINDOW 4 20 cBefore=[0 0.001703] cAfter=[0.15 0.1517] headway=0.8
+AUTO_WINDOW 5 26 cBefore=[0.15 0.1517] cAfter=[0 0.001703] headway=0
+AUTO_WINDOW 6 32 cBefore=[0 0.001703] cAfter=[0 0.001703] headway=0.8

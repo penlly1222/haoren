@@ -1,0 +1,13 @@
+DPF-ZT-DMPC source paths initialized: C:\Users\penlly\Desktop\DMPCzt2\DPF_ZT_DMPC_Final
+SAMPLE k110 v10 nominalErr=0 solved=0
+k110 v10 tol1e-10 exit-2 stat7.0754e-09 primal4.49543e-09 comp0
+k110 v10 tol1e-09 exit-2 stat4.21688e-08 primal8.4384e-08 comp0
+k110 v10 tol1e-08 exit1 stat7.47316e-15 primal2.60857e-09 comp0
+SAMPLE k147 v16 nominalErr=0 solved=0
+k147 v16 tol1e-10 exit-2 stat5.08493e-11 primal1.64903e-08 comp0
+k147 v16 tol1e-09 exit-2 stat2.6891e-08 primal3.6303e-08 comp0
+k147 v16 tol1e-08 exit1 stat4.62973e-15 primal1.1153e-08 comp0
+SAMPLE k160 v17 nominalErr=0 solved=0
+k160 v17 tol1e-10 exit-2 stat3.42775e-11 primal9.49893e-09 comp0
+k160 v17 tol1e-09 exit1 stat1.39088e-08 primal5.09697e-08 comp0
+k160 v17 tol1e-08 exit1 stat7.84629e-15 primal5.91456e-10 comp0

@@ -1,0 +1,4 @@
+Sample,YMaxDiff,WitnessMaxDiff,ObjectiveDiff,BranchSame,SolverExitSame,StartsSame,BaselineMedian_s,CachedMedian_s
+1,0,0,0,1,1,1,0.7544519,0.6256398
+2,0,0,0,1,1,1,0.7997798,0.6462936
+3,0,0,0,1,1,1,0.8006626,0.6568152

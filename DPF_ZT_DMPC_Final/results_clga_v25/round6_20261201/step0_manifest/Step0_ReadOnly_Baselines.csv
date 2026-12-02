@@ -1,0 +1,8 @@
+BaselineRole,Topology,Num_veh,Num_step,Ts,ParamSeed,RadarSeed,FallbackHeadway_s,ParamMassExactMatch,MatFile
+R5_TPLF_HardBrake_DisturbReplay,TPLF,20,181,0.1,20260730,202601,0,1,C:\Users\penlly\Desktop\DMPCzt2\DPF_ZT_DMPC_Final\results_clga_v25\round5_20261130\disturb_aligned\N20_TPLF_Occlusion_Brake_Disturb_R5.mat
+R5_TPF_Legacy_11Field,TPF,15,181,0.1,20260730,NaN,NaN,1,C:\Users\penlly\Desktop\DMPCzt2\DPF_ZT_DMPC_Final\results_clga_v25\round5_20261130\legacy_regression\TPF_Legacy_NoAttack_R2.mat
+R5_TPLF_Legacy_11Field,TPLF,15,181,0.1,20260730,NaN,NaN,1,C:\Users\penlly\Desktop\DMPCzt2\DPF_ZT_DMPC_Final\results_clga_v25\round5_20261130\legacy_regression\TPLF_Legacy_NoAttack_R2.mat
+PreChange_TPF_Legacy_11Field,TPF,15,181,0.1,20260730,NaN,NaN,1,C:\Users\penlly\Desktop\DMPCzt2\DPF_ZT_DMPC_Final\results_clga_v25\baseline_pre_change\TPF_Proposed_NoAttack.mat
+PreChange_TPLF_Legacy_11Field,TPLF,15,181,0.1,20260730,NaN,NaN,1,C:\Users\penlly\Desktop\DMPCzt2\DPF_ZT_DMPC_Final\results_clga_v25\baseline_pre_change\TPLF_Proposed_NoAttack.mat
+R2_TPF_Revoke_c0_h00,TPF,20,181,0.1,20260730,202601,0,1,C:\Users\penlly\Desktop\DMPCzt2\DPF_ZT_DMPC_Final\results_clga_v25\round2_20261129\revocation\N20_TPF_Revoke_c0_h00.mat
+R2_TPLF_Revoke_c0_h00,TPLF,20,181,0.1,20260730,202601,0,1,C:\Users\penlly\Desktop\DMPCzt2\DPF_ZT_DMPC_Final\results_clga_v25\round2_20261129\revocation\N20_TPLF_Revoke_c0_h00.mat

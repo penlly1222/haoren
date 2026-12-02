@@ -1,0 +1,9 @@
+Topology,Alpha,EnableUpdate,BlendedVehicleSteps
+TPF,1,0,0
+TPF,1,1,0
+TPF,0.5,0,3600
+TPF,0.5,1,3600
+TPLF,1,0,0
+TPLF,1,1,0
+TPLF,0.5,0,3600
+TPLF,0.5,1,3600

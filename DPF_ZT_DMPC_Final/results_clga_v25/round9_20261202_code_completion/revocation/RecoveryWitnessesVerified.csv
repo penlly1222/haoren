@@ -1,0 +1,4 @@
+Step,Vehicle,WitnessPositionResidual_m,WitnessVelocityResidual_mps,WitnessEquilibriumResidual_Nm,MoveSource,SafetyStatus
+161,15,0,0,8.71721397288638e-08,verified_terminal_witness_backup,proven_nonempty
+166,17,2.15416939397528e-07,0,0,verified_terminal_witness_backup,proven_nonempty
+177,18,0,0,7.20818889021757e-08,verified_terminal_witness_backup,proven_nonempty

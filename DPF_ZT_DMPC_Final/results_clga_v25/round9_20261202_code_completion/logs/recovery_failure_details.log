@@ -1,0 +1,103 @@
+FALL step=161 veh=15 type=clga_verified_witness_plan reason=main_dmpc_failed_witness_plan_used eq=121.099 applied_eq=NaN proj=1
+ATTEMPT exit=-2 it=6 eq=120.602 ineq=0 box=0
+收敛于不可行点。
+
+fmincon 已停止，因为当前步长小于
+步长容差的值，但在约束容差值范围内不满足约束。
+
+<停止条件详细信息>
+
+优化已停止，因为 x 的所有元素的相对变化
+小于 options.StepTolerance = 1.000000e-10，
+但相对最大约束违反值 1.206016e+02 超过 options.ConstraintTolerance = 1.000000e-08。
+ATTEMPT exit=-2 it=13 eq=0.814027 ineq=0 box=0
+收敛于不可行点。
+
+fmincon 已停止，因为当前步长小于
+步长容差的值，但在约束容差值范围内不满足约束。
+
+<停止条件详细信息>
+
+优化已停止，因为 x 的所有元素的相对变化
+小于 options.StepTolerance = 1.000000e-10，
+但相对最大约束违反值 2.384148e-01 超过 options.ConstraintTolerance = 1.000000e-08。
+ATTEMPT exit=-2 it=5 eq=121.099 ineq=0 box=0
+收敛于不可行点。
+
+fmincon 已停止，因为当前步长小于
+步长容差的值，但在约束容差值范围内不满足约束。
+
+<停止条件详细信息>
+
+优化已停止，因为 x 的所有元素的相对变化
+小于 options.StepTolerance = 1.000000e-10，
+但相对最大约束违反值 1.210990e+02 超过 options.ConstraintTolerance = 1.000000e-08。
+FALL step=166 veh=17 type=clga_verified_witness_plan reason=main_dmpc_failed_witness_plan_used eq=2.17288e-07 applied_eq=NaN proj=1
+ATTEMPT exit=-2 it=10 eq=2.17393e-07 ineq=0 box=0
+收敛于不可行点。
+
+fmincon 已停止，因为当前步长小于
+步长容差的值，但在约束容差值范围内不满足约束。
+
+<停止条件详细信息>
+
+优化已停止，因为 x 的所有元素的相对变化
+小于 options.StepTolerance = 1.000000e-10，
+但相对最大约束违反值 2.173930e-07 超过 options.ConstraintTolerance = 1.000000e-08。
+ATTEMPT exit=-2 it=10 eq=2.17479e-07 ineq=0 box=0
+收敛于不可行点。
+
+fmincon 已停止，因为当前步长小于
+步长容差的值，但在约束容差值范围内不满足约束。
+
+<停止条件详细信息>
+
+优化已停止，因为 x 的所有元素的相对变化
+小于 options.StepTolerance = 1.000000e-10，
+但相对最大约束违反值 5.339553e-08 超过 options.ConstraintTolerance = 1.000000e-08。
+ATTEMPT exit=-2 it=10 eq=2.17288e-07 ineq=0 box=0
+收敛于不可行点。
+
+fmincon 已停止，因为当前步长小于
+步长容差的值，但在约束容差值范围内不满足约束。
+
+<停止条件详细信息>
+
+优化已停止，因为 x 的所有元素的相对变化
+小于 options.StepTolerance = 1.000000e-10，
+但相对最大约束违反值 2.172881e-07 超过 options.ConstraintTolerance = 1.000000e-08。
+FALL step=177 veh=18 type=clga_verified_witness_plan reason=main_dmpc_failed_witness_plan_used eq=0.0847056 applied_eq=NaN proj=1
+ATTEMPT exit=-2 it=18 eq=0.145592 ineq=0 box=0
+收敛于不可行点。
+
+fmincon 已停止，因为当前步长小于
+步长容差的值，但在约束容差值范围内不满足约束。
+
+<停止条件详细信息>
+
+优化已停止，因为 x 的所有元素的相对变化
+小于 options.StepTolerance = 1.000000e-10，
+但相对最大约束违反值 1.455922e-01 超过 options.ConstraintTolerance = 1.000000e-08。
+ATTEMPT exit=-2 it=18 eq=0.144216 ineq=0 box=0
+收敛于不可行点。
+
+fmincon 已停止，因为当前步长小于
+步长容差的值，但在约束容差值范围内不满足约束。
+
+<停止条件详细信息>
+
+优化已停止，因为 x 的所有元素的相对变化
+小于 options.StepTolerance = 1.000000e-10，
+但相对最大约束违反值 3.198773e-02 超过 options.ConstraintTolerance = 1.000000e-08。
+ATTEMPT exit=-2 it=19 eq=0.0847056 ineq=0 box=0
+收敛于不可行点。
+
+fmincon 已停止，因为当前步长小于
+步长容差的值，但在约束容差值范围内不满足约束。
+
+<停止条件详细信息>
+
+优化已停止，因为 x 的所有元素的相对变化
+小于 options.StepTolerance = 1.000000e-10，
+但相对最大约束违反值 8.470563e-02 超过 options.ConstraintTolerance = 1.000000e-08。
+degraded_communication

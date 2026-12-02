@@ -1,0 +1,94 @@
+DPF-ZT-DMPC source paths initialized: C:\Users\penlly\Desktop\DMPCzt2\DPF_ZT_DMPC_Final
+    {'TestCLGAV25Round2Regressions/testRound10TrustedReferenceWindowSegmentation'        }
+    {'TestCLGAV25Round2Regressions/testRound10RetainedSafetyObservationAndHeadwayMetrics'}
+    {'TestCLGAV25Round2Regressions/testRound10ScaledFixedTerminalRetries'                }
+
+正在运行 TestCLGAV25Round2Regressions
+DPF-ZT-DMPC source paths initialized: C:\Users\penlly\Desktop\DMPCzt2\DPF_ZT_DMPC_Final
+DPF-ZT-DMPC source paths initialized: C:\Users\penlly\Desktop\DMPCzt2\DPF_ZT_DMPC_Final
+CLGA V2.5 TPLF completed: C:\Users\penlly\AppData\Local\Temp\tp0ca76a0e_c5c9_4d64_9be4_2afad5035c54\trusted_window.mat; failures=0; fallbacks=0; proj=0; safety_int=0
+.DPF-ZT-DMPC source paths initialized: C:\Users\penlly\Desktop\DMPCzt2\DPF_ZT_DMPC_Final
+CLGA V2.5 TPF completed: C:\Users\penlly\AppData\Local\Temp\tpecfd54e9_e61c_4253_bb70_72356d78d879\retained_safety.mat; failures=0; fallbacks=0; proj=4; safety_int=3
+.
+================================================================================
+TestCLGAV25Round2Regressions/testRound10ScaledFixedTerminalRetries 中验证失败。
+    --------
+    框架诊断:
+    --------
+    verifyTrue 失败。
+    --> 值的计算结果必须为 "true"。
+    
+    实际值:
+      logical
+    
+       0
+    --------
+    堆栈信息:
+    --------
+    位置: C:\Users\penlly\Desktop\DMPCzt2\DPF_ZT_DMPC_Final\tests\clga_v25\TestCLGAV25Round2Regressions.m (testRound10ScaledFixedTerminalRetries)，位置: 1600
+================================================================================
+
+================================================================================
+TestCLGAV25Round2Regressions/testRound10ScaledFixedTerminalRetries 中验证失败。
+    --------
+    框架诊断:
+    --------
+    verifyLessThan 失败。
+    --> 该值必须小于最大值。
+    
+    实际值:
+       Inf
+    最大值(不含):
+         1.000000000000000e-03
+    --------
+    堆栈信息:
+    --------
+    位置: C:\Users\penlly\Desktop\DMPCzt2\DPF_ZT_DMPC_Final\tests\clga_v25\TestCLGAV25Round2Regressions.m (testRound10ScaledFixedTerminalRetries)，位置: 1602
+================================================================================
+
+================================================================================
+TestCLGAV25Round2Regressions/testRound10ScaledFixedTerminalRetries 中验证失败。
+    --------
+    框架诊断:
+    --------
+    verifyLessThan 失败。
+    --> 该值必须小于最大值。
+    
+    实际值:
+       Inf
+    最大值(不含):
+         1.000000000000000e-03
+    --------
+    堆栈信息:
+    --------
+    位置: C:\Users\penlly\Desktop\DMPCzt2\DPF_ZT_DMPC_Final\tests\clga_v25\TestCLGAV25Round2Regressions.m (testRound10ScaledFixedTerminalRetries)，位置: 1603
+================================================================================
+.
+已完成 TestCLGAV25Round2Regressions
+__________
+
+失败摘要:
+
+     Name                                                                Failed  Incomplete  原因
+    ===================================================================================================
+     TestCLGAV25Round2Regressions/testRound10ScaledFixedTerminalRetries    X                 验证失败。
+                                             Name                                             Passed    Failed    Incomplete    Duration      Details   
+    ______________________________________________________________________________________    ______    ______    __________    ________    ____________
+
+    {'TestCLGAV25Round2Regressions/testRound10TrustedReferenceWindowSegmentation'        }    true      false       false        6.0722     {1×1 struct}
+    {'TestCLGAV25Round2Regressions/testRound10RetainedSafetyObservationAndHeadwayMetrics'}    true      false       false        7.9167     {1×1 struct}
+    {'TestCLGAV25Round2Regressions/testRound10ScaledFixedTerminalRetries'                }    false     true        false         9.239     {1×1 struct}
+
+{错误使用 assert
+测试会话中有至少一个测试失败。
+
+出错 matlab.unittest.internal.BaseTestResult/assertSuccess (第 126 行)
+             assert(~any([resultArray.Failed]),message('MATLAB:unittest:TestResult:UnsuccessfulRun'));
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+出错 run_clga10 (第 3 行)
+r=run(t);disp(table(r));save(fullfile('C:/Users/penlly/Desktop/DMPCzt2/DPF_ZT_DMPC_Final/results_clga_v25/round10_20261202_completion','TargetedTests.mat'),'r');assertSuccess(r);
+                                                                                                                                                                 ^^^^^^^^^^^^^^^^
+出错 run (第 112 行)
+evalin('caller', strcat(scriptStem, ';'));
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+} 

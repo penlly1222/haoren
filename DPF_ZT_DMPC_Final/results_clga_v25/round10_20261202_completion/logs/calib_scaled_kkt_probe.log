@@ -1,0 +1,16 @@
+DPF-ZT-DMPC source paths initialized: C:\Users\penlly\AppData\Local\Temp\clga_round10_source_9f2238e5145f407cba252bf3b28e82b8
+DIFFERENTIATOR C:\Users\penlly\AppData\Local\Temp\clga_round10_source_9f2238e5145f407cba252bf3b28e82b8\Algorithm\DifferentiateCLGAStep.m
+REPLAY veh3 error=0 valid=[true true] q=[0.0519038051438949 0.142406629391683]
+KKT v3 e2 eps0.001 K0.0519038051 FD0.0518985871 err5.22e-06 changed0 valid1
+KKT v3 e2 eps0.0001 K0.0519038051 FD0.0517817399 err0.000122 changed0 valid1
+KKT v3 e2 eps1e-05 K0.0519038051 FD0.0520659196 err0.000162 changed0 valid1
+KKT v3 e1 eps0.001 K0.142406629 FD0.142406442 err1.88e-07 changed0 valid1
+KKT v3 e1 eps0.0001 K0.142406629 FD0.142294494 err0.000112 changed0 valid1
+KKT v3 e1 eps1e-05 K0.142406629 FD0.143515462 err0.00111 changed0 valid1
+REPLAY veh8 error=0 valid=[true true] q=[0.00524377783668567 0.00376981575382754]
+KKT v8 e7 eps0.001 K0.00524377784 FD0.00524308335 err6.94e-07 changed0 valid1
+KKT v8 e7 eps0.0001 K0.00524377784 FD0.00524663521 err2.86e-06 changed0 valid1
+KKT v8 e7 eps1e-05 K0.00524377784 FD0.00520714535 err3.66e-05 changed0 valid1
+KKT v8 e6 eps0.001 K0.00376981575 FD0.00377017694 err3.61e-07 changed0 valid1
+KKT v8 e6 eps0.0001 K0.00376981575 FD0.00377090641 err1.09e-06 changed0 valid1
+KKT v8 e6 eps1e-05 K0.00376981575 FD0.00365310592 err0.000117 changed0 valid1

@@ -1,0 +1,13 @@
+DPF-ZT-DMPC source paths initialized: C:\Users\penlly\Desktop\DMPCzt2\DPF_ZT_DMPC_Final
+CHANGE 1 local_assumed dueToXdes=0.0328233 frame=6 valid=[true true] sameLoss=1
+EDGE 1 q=-0.00711772 qerror=[1.09143e-07 1.40658e-06 8.17453e-06] schemes=central,central,central u1=0.0162297 u2=0.599332
+EDGE 2 q=0.267284 qerror=[1.97639e-07 6.41225e-07 1.61702e-06] schemes=central,central,central u1=0.000170193 u2=0.00169698
+CHANGE 1 constant_velocity_ego dueToXdes=0.0162628 frame=6 valid=[true true] sameLoss=1
+EDGE 1 q=-0.00711764 qerror=[6.55507e-08 3.35406e-07 2.82711e-07] schemes=central,central,central u1=6.04925e-05 u2=0.0389361
+EDGE 2 q=0.267284 qerror=[1.87697e-07 5.51212e-07 6.46676e-07] schemes=central,central,central u1=0.00436579 u2=0.0704319
+CHANGE 2 local_assumed dueToXdes=0.0344117 frame=10 valid=[true true] sameLoss=1
+EDGE 1 q=-3.20824e-05 qerror=[2.85034e-09 4.94825e-08 2.13881e-08] schemes=central,central,central u1=0.000627321 u2=0.00708844
+EDGE 2 q=0.00206204 qerror=[4.74854e-09 3.85685e-08 1.8293e-07] schemes=central,central,central u1=0.000724377 u2=0.00547358
+CHANGE 2 constant_velocity_ego dueToXdes=0.0210366 frame=10 valid=[true true] sameLoss=1
+EDGE 1 q=-3.21038e-05 qerror=[1.11485e-09 6.31292e-08 1.34387e-07] schemes=central,central,central u1=0.000254056 u2=0.0127816
+EDGE 2 q=0.00206191 qerror=[1.35626e-09 3.86601e-08 5.35436e-08] schemes=central,central,central u1=0.000303086 u2=0.00221136

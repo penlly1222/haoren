@@ -1,0 +1,13 @@
+DPF-ZT-DMPC source paths initialized: C:\Users\penlly\Desktop\DMPCzt2\DPF_ZT_DMPC_Final
+                Field                 ExactMatch
+    ______________________________    __________
+
+    "Position"                          true    
+    "Velocity"                          true    
+    "Torque"                            true    
+    "U"                                 true    
+    "applied_terminal_target_hist"      true    
+    "fallback_used"                     true    
+
+MatlabVersion 25.1.0.2943329 (R2025a)
+STAGED_VERIFICATION_PASS tests=27 legacy=44 revocation_cases=4 h0_archive_parity=6

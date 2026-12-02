@@ -1,0 +1,4 @@
+DPF-ZT-DMPC source paths initialized: C:\Users\penlly\AppData\Local\Temp\clga_clean_check_2a1a5e99d6ef4b87ad6172ab6fe23eb4
+DPF-ZT-DMPC source paths initialized: C:\Users\penlly\AppData\Local\Temp\clga_clean_check_2a1a5e99d6ef4b87ad6172ab6fe23eb4
+CLGA V2.5 TPF completed: C:\Users\penlly\Desktop\DMPCzt2\DPF_ZT_DMPC_Final\results_clga_v25\round10_20261202_completion\h0_calibration\N20_BRAKE_P100000V10000000000_CACHED.mat; failures=4; fallbacks=4; proj=1132; safety_int=79
+N20_HIGH_Q_BRAKE collision=1 gap=-15.2771 fallback=4 empty=8

@@ -1,0 +1,15 @@
+DPF-ZT-DMPC source paths initialized: C:\Users\penlly\Desktop\DMPCzt2\DPF_ZT_DMPC_Final
+DPF-ZT-DMPC source paths initialized: C:\Users\penlly\Desktop\DMPCzt2\DPF_ZT_DMPC_Final
+N=15 scenario loaded as an exact prefix of the frozen formal manifest:
+  C:\Users\penlly\Desktop\DMPCzt2\DPF_ZT_DMPC_Final\Parameters\MainComparison_Manifest_20veh.mat
+retained directed edges = [3 2;7 6;11 10;15 14]
+  3<-2: [2.8,3.7] and [7,7.8] s; type=mixed
+  7<-6: [3.5,4.4] and [8.6,9.5] s; type=mixed
+  11<-10: [3,3.9] and [8,9] s; type=mixed
+  15<-14: [4,4.9] and [7.2,8.1] s; type=mixed
+
+--- Running Ablation: TPF_RunningOnly_Update ---
+DPF-ZT-DMPC source paths initialized: C:\Users\penlly\Desktop\DMPCzt2\DPF_ZT_DMPC_Final
+CLGA V2.5 TPF completed: C:\Users\penlly\Desktop\DMPCzt2\DPF_ZT_DMPC_Final\results_clga_v25\round8_20261202_validation\ablation15_TPF_parallel\RunningOnly_Update\TPF_RunningOnly_Update.mat; failures=0; fallbacks=0; proj=0; safety_int=0
+
+Ablation (TPF) saved to: C:\Users\penlly\Desktop\DMPCzt2\DPF_ZT_DMPC_Final\results_clga_v25\round8_20261202_validation\ablation15_TPF_parallel\RunningOnly_Update\Ablation_Metrics_TPF.csv

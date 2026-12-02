@@ -1,0 +1,17 @@
+Field,ExactMatch
+U,1
+Position,1
+Velocity,1
+Torque,1
+Cost,1
+applied_terminal_target_hist,1
+terminal_projection_used_history,1
+fallback_used,1
+clga_results.Ustar_hist,1
+clga_results.uCmd_hist,1
+clga_results.uApplied_hist,1
+clga_results.h_fb_eff_hist,1
+clga_results.safety_status_hist,1
+clga_results.gate_hist,1
+clga_results.w_run_hist,1
+clga_results.w_ter_hist,1

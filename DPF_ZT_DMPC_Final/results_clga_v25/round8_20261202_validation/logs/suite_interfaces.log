@@ -1,0 +1,26 @@
+DPF-ZT-DMPC source paths initialized: C:\Users\penlly\Desktop\DMPCzt2\DPF_ZT_DMPC_Final
+正在运行 TestCLGAV25Stage1Interfaces
+DPF-ZT-DMPC source paths initialized: C:\Users\penlly\Desktop\DMPCzt2\DPF_ZT_DMPC_Final
+.........DPF-ZT-DMPC source paths initialized: C:\Users\penlly\Desktop\DMPCzt2\DPF_ZT_DMPC_Final
+CLGA V2.5 TPF completed: C:\Users\penlly\AppData\Local\Temp\tp4ad3f68f_b41e_4a91_a835_6c390ce7f102\tpf_v25_smoke.mat; failures=0; fallbacks=0; proj=0; safety_int=0
+DPF-ZT-DMPC source paths initialized: C:\Users\penlly\Desktop\DMPCzt2\DPF_ZT_DMPC_Final
+CLGA V2.5 TPLF completed: C:\Users\penlly\AppData\Local\Temp\tp4ad3f68f_b41e_4a91_a835_6c390ce7f102\tplf_v25_smoke.mat; failures=0; fallbacks=0; proj=0; safety_int=0
+.
+已完成 TestCLGAV25Stage1Interfaces
+__________
+
+                                          Test                                          Passed    Failed    Incomplete    Duration_s
+    ________________________________________________________________________________    ______    ______    __________    __________
+
+    "TestCLGAV25Stage1Interfaces/testOptionsAndProvenance"                              true      false       false         0.96239 
+    "TestCLGAV25Stage1Interfaces/testCase1DualChannelAndGate"                           true      false       false         0.42745 
+    "TestCLGAV25Stage1Interfaces/testCase2TerminalFusionAndPartials"                    true      false       false        0.053424 
+    "TestCLGAV25Stage1Interfaces/testCase3SourceLossAndFirstPacketLoss"                 true      false       false         0.10205 
+    "TestCLGAV25Stage1Interfaces/testCase4ReachableCandidateAndWitnessInvariance"       true      false       false         0.89208 
+    "TestCLGAV25Stage1Interfaces/testCase5SingleStepProjectionAndLegacy3DRegression"    true      false       false         0.90738 
+    "TestCLGAV25Stage1Interfaces/testCase7SafetyFilterAndShiftWithVStarT"               true      false       false         0.17676 
+    "TestCLGAV25Stage1Interfaces/testCase6And9ExactKKTVsClosedLoopWindowFD"             true      false       false          4.4995 
+    "TestCLGAV25Stage1Interfaces/testCase10DeterministicUpdateAndEdgeFreeze"            true      false       false         0.16078 
+    "TestCLGAV25Stage1Interfaces/testEntryPointsDispatchAndReplayReproducibility"       true      false       false          12.519 
+
+R8_TEST_TOTAL 10/10 passed

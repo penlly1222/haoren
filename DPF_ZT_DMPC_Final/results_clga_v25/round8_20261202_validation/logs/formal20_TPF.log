@@ -1,0 +1,25 @@
+DPF-ZT-DMPC source paths initialized: C:\Users\penlly\Desktop\DMPCzt2\DPF_ZT_DMPC_Final
+DPF-ZT-DMPC source paths initialized: C:\Users\penlly\Desktop\DMPCzt2\DPF_ZT_DMPC_Final
+
+--- Running N=20 Experiment: N20_TPF_NoAttack_V25 ---
+DPF-ZT-DMPC source paths initialized: C:\Users\penlly\Desktop\DMPCzt2\DPF_ZT_DMPC_Final
+CLGA V2.5 TPF completed: C:\Users\penlly\Desktop\DMPCzt2\DPF_ZT_DMPC_Final\results_clga_v25\round8_20261202_validation\formal20_TPF\N20_TPF_NoAttack_V25.mat; failures=0; fallbacks=0; proj=0; safety_int=0
+
+--- Running N=20 Experiment: N20_TPF_NoAttack_FallbackOnly ---
+DPF-ZT-DMPC source paths initialized: C:\Users\penlly\Desktop\DMPCzt2\DPF_ZT_DMPC_Final
+CLGA V2.5 TPF completed: C:\Users\penlly\Desktop\DMPCzt2\DPF_ZT_DMPC_Final\results_clga_v25\round8_20261202_validation\formal20_TPF\N20_TPF_NoAttack_FallbackOnly.mat; failures=20; fallbacks=20; proj=1157; safety_int=116
+
+--- Running N=20 Experiment: N20_TPF_Formal_FDI_Mixed ---
+DPF-ZT-DMPC source paths initialized: C:\Users\penlly\Desktop\DMPCzt2\DPF_ZT_DMPC_Final
+CLGA V2.5 TPF completed: C:\Users\penlly\Desktop\DMPCzt2\DPF_ZT_DMPC_Final\results_clga_v25\round8_20261202_validation\formal20_TPF\N20_TPF_Formal_FDI_Mixed.mat; failures=0; fallbacks=0; proj=0; safety_int=0
+
+--- Running N=20 Experiment: N20_TPF_PacketLoss ---
+DPF-ZT-DMPC source paths initialized: C:\Users\penlly\Desktop\DMPCzt2\DPF_ZT_DMPC_Final
+CLGA V2.5 TPF completed: C:\Users\penlly\Desktop\DMPCzt2\DPF_ZT_DMPC_Final\results_clga_v25\round8_20261202_validation\formal20_TPF\N20_TPF_PacketLoss.mat; failures=0; fallbacks=0; proj=0; safety_int=0
+
+--- Running N=20 Experiment: N20_TPF_SlowDrift_Combined ---
+DPF-ZT-DMPC source paths initialized: C:\Users\penlly\Desktop\DMPCzt2\DPF_ZT_DMPC_Final
+CLGA V2.5 TPF completed: C:\Users\penlly\Desktop\DMPCzt2\DPF_ZT_DMPC_Final\results_clga_v25\round8_20261202_validation\formal20_TPF\N20_TPF_SlowDrift_Combined.mat; failures=0; fallbacks=0; proj=0; safety_int=0
+
+--- Running N=20 Experiment: N20_TPF_Occlusion_Brake_Disturb ---
+DPF-ZT-DMPC source paths initialized: C:\Users\penlly\Desktop\DMPCzt2\DPF_ZT_DMPC_Final

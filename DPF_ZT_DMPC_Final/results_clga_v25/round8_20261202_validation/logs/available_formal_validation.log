@@ -1,0 +1,18 @@
+DPF-ZT-DMPC source paths initialized: C:\Users\penlly\Desktop\DMPCzt2\DPF_ZT_DMPC_Final
+AWAITING N20_TPF_Occlusion_Brake_Disturb
+                  Label                   Collision    SolverFail    FallbackCnt    MinSpacing_m    VehStep_P95_ms    VehStep_Max_ms    PlatoonStep_P95_ms    PlatoonStep_Max_ms    VehSteps_Over_Ts    PlatoonSteps_Over_Ts
+    __________________________________    _________    __________    ___________    ____________    ______________    ______________    __________________    __________________    ________________    ____________________
+
+    "N20_TPF_NoAttack_V25"                  false           0             0            19.474           46.584            1060.5              798.93                2079.4                   5                  180         
+    "N20_TPF_NoAttack_FallbackOnly"         true           20            20           -46.171           464.89            1196.1              5045.1                8447.4                1157                  180         
+    "N20_TPF_Formal_FDI_Mixed"              false           0             0            19.394           21.887            43.242              360.18                394.98                   0                  180         
+    "N20_TPF_PacketLoss"                    false           0             0            19.492           20.721            41.224              346.43                360.25                   0                  180         
+    "N20_TPF_SlowDrift_Combined"            false           0             0            19.425           21.216             41.17              340.77                370.53                   0                  180         
+    "N20_TPLF_NoAttack_V25"                 false           0             0            19.803           47.709            1064.7              861.69                2395.4                   5                  180         
+    "N20_TPLF_NoAttack_FallbackOnly"        false           0             0            19.803             33.2             60.87              551.06                610.54                   0                  180         
+    "N20_TPLF_Formal_FDI_Mixed"             false           0             0            19.803           29.759            58.484              506.33                593.68                   0                  180         
+    "N20_TPLF_PacketLoss"                   false           0             0            19.803           26.105            72.642              472.06                560.26                   0                  180         
+    "N20_TPLF_SlowDrift_Combined"           false           0             0            19.708           44.293            99.789               737.9                1103.6                   0                  180         
+    "N20_TPLF_Occlusion_Brake_Disturb"      false           0             0            19.154           54.186            119.29              999.67                1401.3                   3                  180         
+
+AVAILABLE_CASES_VERIFIED rows=11 collisions=1 worst_single=1196.08 ms worst_platoon=8447.42 ms

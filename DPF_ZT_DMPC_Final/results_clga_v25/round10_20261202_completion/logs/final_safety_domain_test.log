@@ -1,0 +1,16 @@
+DPF-ZT-DMPC source paths initialized: C:\Users\penlly\Desktop\DMPCzt2\DPF_ZT_DMPC_Final
+正在运行 TestCLGAV25Round2Regressions
+DPF-ZT-DMPC source paths initialized: C:\Users\penlly\Desktop\DMPCzt2\DPF_ZT_DMPC_Final
+DPF-ZT-DMPC source paths initialized: C:\Users\penlly\Desktop\DMPCzt2\DPF_ZT_DMPC_Final
+CLGA V2.5 TPF completed: C:\Users\penlly\AppData\Local\Temp\tpa16cbfc4_b3e1_48d3_93ae_0c1c923155ff\retained_safety.mat; failures=0; fallbacks=0; proj=4; safety_int=3
+DPF-ZT-DMPC source paths initialized: C:\Users\penlly\Desktop\DMPCzt2\DPF_ZT_DMPC_Final
+CLGA V2.5 TPF completed: C:\Users\penlly\AppData\Local\Temp\tpa16cbfc4_b3e1_48d3_93ae_0c1c923155ff\no_gradient.mat; failures=0; fallbacks=0; proj=0; safety_int=0
+.
+已完成 TestCLGAV25Round2Regressions
+__________
+
+                                             Name                                             Passed    Failed    Incomplete    Duration      Details   
+    ______________________________________________________________________________________    ______    ______    __________    ________    ____________
+
+    {'TestCLGAV25Round2Regressions/testRound10RetainedSafetyObservationAndHeadwayMetrics'}    true      false       false        23.859     {1×1 struct}
+

@@ -1,0 +1,81 @@
+正在运行 TestCLGAV25Round2Regressions
+DPF-ZT-DMPC source paths initialized: C:\Users\penlly\Desktop\DMPCzt2\DPF_ZT_DMPC_Final
+DPF-ZT-DMPC source paths initialized: C:\Users\penlly\Desktop\DMPCzt2\DPF_ZT_DMPC_Final
+CLGA V2.5 TPF completed: C:\Users\penlly\AppData\Local\Temp\tp814cda69_3798_44e8_9fc7_8c8d64001af1\cth_kkt.mat; failures=0; fallbacks=0; proj=0; safety_int=0
+DPF-ZT-DMPC source paths initialized: C:\Users\penlly\Desktop\DMPCzt2\DPF_ZT_DMPC_Final
+CLGA V2.5 TPF completed: C:\Users\penlly\AppData\Local\Temp\tp814cda69_3798_44e8_9fc7_8c8d64001af1\cth_rev_c0.mat; failures=0; fallbacks=0; proj=0; safety_int=0
+DPF-ZT-DMPC source paths initialized: C:\Users\penlly\Desktop\DMPCzt2\DPF_ZT_DMPC_Final
+CLGA V2.5 TPF completed: C:\Users\penlly\AppData\Local\Temp\tp814cda69_3798_44e8_9fc7_8c8d64001af1\cth_rev_gate0.mat; failures=0; fallbacks=0; proj=0; safety_int=0
+.DPF-ZT-DMPC source paths initialized: C:\Users\penlly\Desktop\DMPCzt2\DPF_ZT_DMPC_Final
+DPF-ZT-DMPC source paths initialized: C:\Users\penlly\Desktop\DMPCzt2\DPF_ZT_DMPC_Final
+CLGA V2.5 TPF completed: C:\Users\penlly\AppData\Local\Temp\tp88edd160_80c1_488c_9129_dbb35094c7fe\dist_good.mat; failures=0; fallbacks=0; proj=0; safety_int=0
+.DPF-ZT-DMPC source paths initialized: C:\Users\penlly\Desktop\DMPCzt2\DPF_ZT_DMPC_Final
+CLGA V2.5 TPLF completed: C:\Users\penlly\AppData\Local\Temp\tp475dc71a_1864_4eb6_9d04_fa1c7b2cd13b\s1_tplf_r2.mat; failures=0; fallbacks=0; proj=5; safety_int=0
+DPF-ZT-DMPC source paths initialized: C:\Users\penlly\Desktop\DMPCzt2\DPF_ZT_DMPC_Final
+CLGA V2.5 TPF completed: C:\Users\penlly\AppData\Local\Temp\tp475dc71a_1864_4eb6_9d04_fa1c7b2cd13b\rec0_benign.mat; failures=0; fallbacks=0; proj=0; safety_int=0
+.DPF-ZT-DMPC source paths initialized: C:\Users\penlly\Desktop\DMPCzt2\DPF_ZT_DMPC_Final
+CLGA V2.5 TPF completed: C:\Users\penlly\AppData\Local\Temp\tp0ba3d7b0_0a30_4d00_a0e6_362c67a90dbe\hyst_gate.mat; failures=0; fallbacks=0; proj=1; safety_int=0
+.
+已完成 TestCLGAV25Round2Regressions
+__________
+
+正在运行 TestCLGAV25Section3Acceptance
+DPF-ZT-DMPC source paths initialized: C:\Users\penlly\Desktop\DMPCzt2\DPF_ZT_DMPC_Final
+DPF-ZT-DMPC source paths initialized: C:\Users\penlly\Desktop\DMPCzt2\DPF_ZT_DMPC_Final
+CLGA V2.5 TPF completed: C:\Users\penlly\AppData\Local\Temp\tp24c62f4c_7743_4645_aca6_2acd29c66f03\s1_tpf.mat; failures=0; fallbacks=0; proj=5; safety_int=0
+DPF-ZT-DMPC source paths initialized: C:\Users\penlly\Desktop\DMPCzt2\DPF_ZT_DMPC_Final
+CLGA V2.5 TPLF completed: C:\Users\penlly\AppData\Local\Temp\tp24c62f4c_7743_4645_aca6_2acd29c66f03\s1_tplf.mat; failures=0; fallbacks=0; proj=5; safety_int=0
+.DPF-ZT-DMPC source paths initialized: C:\Users\penlly\Desktop\DMPCzt2\DPF_ZT_DMPC_Final
+CLGA V2.5 TPF completed: C:\Users\penlly\AppData\Local\Temp\tp7cbbda60_4354_4282_b46b_dfe3b0e2092d\s2_tpf.mat; failures=0; fallbacks=0; proj=1; safety_int=5
+DPF-ZT-DMPC source paths initialized: C:\Users\penlly\Desktop\DMPCzt2\DPF_ZT_DMPC_Final
+CLGA V2.5 TPLF completed: C:\Users\penlly\AppData\Local\Temp\tp7cbbda60_4354_4282_b46b_dfe3b0e2092d\s2_tplf.mat; failures=0; fallbacks=0; proj=2; safety_int=4
+.DPF-ZT-DMPC source paths initialized: C:\Users\penlly\Desktop\DMPCzt2\DPF_ZT_DMPC_Final
+CLGA V2.5 TPF completed: C:\Users\penlly\AppData\Local\Temp\tpaccd070d_a894_4f2f_a0e2_af476ddfb8de\s3_tpf.mat; failures=0; fallbacks=0; proj=0; safety_int=0
+DPF-ZT-DMPC source paths initialized: C:\Users\penlly\Desktop\DMPCzt2\DPF_ZT_DMPC_Final
+CLGA V2.5 TPLF completed: C:\Users\penlly\AppData\Local\Temp\tpaccd070d_a894_4f2f_a0e2_af476ddfb8de\s3_tplf.mat; failures=0; fallbacks=0; proj=0; safety_int=0
+.DPF-ZT-DMPC source paths initialized: C:\Users\penlly\Desktop\DMPCzt2\DPF_ZT_DMPC_Final
+CLGA V2.5 TPF completed: C:\Users\penlly\AppData\Local\Temp\tp2abb298d_042e_438f_95c6_a588afba52ec\s4a.mat; failures=0; fallbacks=0; proj=0; safety_int=0
+DPF-ZT-DMPC source paths initialized: C:\Users\penlly\Desktop\DMPCzt2\DPF_ZT_DMPC_Final
+CLGA V2.5 TPF completed: C:\Users\penlly\AppData\Local\Temp\tp2abb298d_042e_438f_95c6_a588afba52ec\s4b.mat; failures=0; fallbacks=0; proj=0; safety_int=0
+DPF-ZT-DMPC source paths initialized: C:\Users\penlly\Desktop\DMPCzt2\DPF_ZT_DMPC_Final
+CLGA V2.5 TPF completed: C:\Users\penlly\AppData\Local\Temp\tp2abb298d_042e_438f_95c6_a588afba52ec\s4c.mat; failures=0; fallbacks=0; proj=0; safety_int=0
+DPF-ZT-DMPC source paths initialized: C:\Users\penlly\Desktop\DMPCzt2\DPF_ZT_DMPC_Final
+CLGA V2.5 TPF completed: C:\Users\penlly\AppData\Local\Temp\tp2abb298d_042e_438f_95c6_a588afba52ec\s4d.mat; failures=0; fallbacks=0; proj=0; safety_int=0
+DPF-ZT-DMPC source paths initialized: C:\Users\penlly\Desktop\DMPCzt2\DPF_ZT_DMPC_Final
+CLGA V2.5 TPF completed: C:\Users\penlly\AppData\Local\Temp\tp2abb298d_042e_438f_95c6_a588afba52ec\s4e.mat; failures=3; fallbacks=3; proj=2; safety_int=0
+.
+已完成 TestCLGAV25Section3Acceptance
+__________
+
+正在运行 TestCLGAV25Stage1Interfaces
+DPF-ZT-DMPC source paths initialized: C:\Users\penlly\Desktop\DMPCzt2\DPF_ZT_DMPC_Final
+.........DPF-ZT-DMPC source paths initialized: C:\Users\penlly\Desktop\DMPCzt2\DPF_ZT_DMPC_Final
+CLGA V2.5 TPF completed: C:\Users\penlly\AppData\Local\Temp\tp5b4102bc_127d_4a3a_95a4_ba31d032b1bc\tpf_v25_smoke.mat; failures=0; fallbacks=0; proj=0; safety_int=0
+DPF-ZT-DMPC source paths initialized: C:\Users\penlly\Desktop\DMPCzt2\DPF_ZT_DMPC_Final
+CLGA V2.5 TPLF completed: C:\Users\penlly\AppData\Local\Temp\tp5b4102bc_127d_4a3a_95a4_ba31d032b1bc\tplf_v25_smoke.mat; failures=0; fallbacks=0; proj=0; safety_int=0
+.
+已完成 TestCLGAV25Stage1Interfaces
+__________
+
+                                              Name                                              Passed    Failed    Incomplete    Duration      Details   
+    ________________________________________________________________________________________    ______    ______    __________    ________    ____________
+
+    {'TestCLGAV25Round2Regressions/testCTHFallbackCostGradKKTAndRevocation'                }    true      false       false         17.099    {1×1 struct}
+    {'TestCLGAV25Round2Regressions/testDisturbanceEnvelopeCertificationAlignment'          }    true      false       false         3.0977    {1×1 struct}
+    {'TestCLGAV25Round2Regressions/testBranchAwareTerminalFDAndOneSidedUpdateRules'        }    true      false       false         19.126    {1×1 struct}
+    {'TestCLGAV25Round2Regressions/testHysteresisGateTruncationReopenAndSingleTrustAdvance'}    true      false       false         14.384    {1×1 struct}
+    {'TestCLGAV25Section3Acceptance/testS1ActiveProjectionMultiEpsBothTopologies'          }    true      false       false         31.793    {1×1 struct}
+    {'TestCLGAV25Section3Acceptance/testS2ActiveSafetyInterventionMultiEpsBothTopologies'  }    true      false       false         17.214    {1×1 struct}
+    {'TestCLGAV25Section3Acceptance/testS3EnableUpdateAndNextWindowPropagation'            }    true      false       false         12.386    {1×1 struct}
+    {'TestCLGAV25Section3Acceptance/testS4FreezeRecoveryAndBroadcastOutageReopen'          }    true      false       false         12.749    {1×1 struct}
+    {'TestCLGAV25Stage1Interfaces/testOptionsAndProvenance'                                }    true      false       false        0.21396    {1×1 struct}
+    {'TestCLGAV25Stage1Interfaces/testCase1DualChannelAndGate'                             }    true      false       false       0.085253    {1×1 struct}
+    {'TestCLGAV25Stage1Interfaces/testCase2TerminalFusionAndPartials'                      }    true      false       false       0.019309    {1×1 struct}
+    {'TestCLGAV25Stage1Interfaces/testCase3SourceLossAndFirstPacketLoss'                   }    true      false       false       0.044429    {1×1 struct}
+    {'TestCLGAV25Stage1Interfaces/testCase4ReachableCandidateAndWitnessInvariance'         }    true      false       false       0.018997    {1×1 struct}
+    {'TestCLGAV25Stage1Interfaces/testCase5SingleStepProjectionAndLegacy3DRegression'      }    true      false       false        0.22348    {1×1 struct}
+    {'TestCLGAV25Stage1Interfaces/testCase7SafetyFilterAndShiftWithVStarT'                 }    true      false       false       0.060324    {1×1 struct}
+    {'TestCLGAV25Stage1Interfaces/testCase6And9ExactKKTVsClosedLoopWindowFD'               }    true      false       false         1.3644    {1×1 struct}
+    {'TestCLGAV25Stage1Interfaces/testCase10DeterministicUpdateAndEdgeFreeze'              }    true      false       false       0.042429    {1×1 struct}
+    {'TestCLGAV25Stage1Interfaces/testEntryPointsDispatchAndReplayReproducibility'         }    true      false       false         5.3387    {1×1 struct}
+

@@ -1,0 +1,24 @@
+DPF-ZT-DMPC source paths initialized: C:\Users\penlly\Desktop\DMPCzt2\DPF_ZT_DMPC_Final
+正在运行 TestCLGAV25Round2Regressions
+DPF-ZT-DMPC source paths initialized: C:\Users\penlly\Desktop\DMPCzt2\DPF_ZT_DMPC_Final
+R8 local reference window=1 policy=local_assumed max DU contribution=0.0328233 max q error=8.17453e-06
+R8 local reference window=1 policy=constant_velocity_ego max DU contribution=0.0162628 max q error=6.46676e-07
+R8 local reference window=2 policy=local_assumed max DU contribution=0.0344117 max q error=1.8293e-07
+R8 local reference window=2 policy=constant_velocity_ego max DU contribution=0.0210366 max q error=1.34387e-07
+.DPF-ZT-DMPC source paths initialized: C:\Users\penlly\Desktop\DMPCzt2\DPF_ZT_DMPC_Final
+CLGA V2.5 TPF completed: C:\Users\penlly\AppData\Local\Temp\tpcf9d6a58_a7b7_4b04_8e89_754f45f0e740\r7_blend_def.mat; failures=0; fallbacks=0; proj=5; safety_int=0
+DPF-ZT-DMPC source paths initialized: C:\Users\penlly\Desktop\DMPCzt2\DPF_ZT_DMPC_Final
+CLGA V2.5 TPF completed: C:\Users\penlly\AppData\Local\Temp\tpcf9d6a58_a7b7_4b04_8e89_754f45f0e740\r7_blend_a1.mat; failures=0; fallbacks=0; proj=5; safety_int=0
+DPF-ZT-DMPC source paths initialized: C:\Users\penlly\Desktop\DMPCzt2\DPF_ZT_DMPC_Final
+CLGA V2.5 TPF completed: C:\Users\penlly\AppData\Local\Temp\tpcf9d6a58_a7b7_4b04_8e89_754f45f0e740\r7_blend_a05.mat; failures=0; fallbacks=0; proj=5; safety_int=0
+.
+已完成 TestCLGAV25Round2Regressions
+__________
+
+                                     Test                                      Passed    Failed    Incomplete    Duration_s
+    _______________________________________________________________________    ______    ______    __________    __________
+
+    "TestCLGAV25Round2Regressions/testRound8LocalReferenceDirections"          true      false       false         22.341  
+    "TestCLGAV25Round2Regressions/testRound7TerminalBlendGradientAndReplay"    true      false       false         68.078  
+
+R8_TEST_TOTAL 2/2 passed

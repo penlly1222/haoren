@@ -1,0 +1,29 @@
+DPF-ZT-DMPC source paths initialized: C:\Users\penlly\Desktop\DMPCzt2\DPF_ZT_DMPC_Final
+正在运行 TestCLGAV25Round2Regressions
+DPF-ZT-DMPC source paths initialized: C:\Users\penlly\Desktop\DMPCzt2\DPF_ZT_DMPC_Final
+R8 local reference window=1 policy=local_assumed max DU contribution=0.0328233 max q error=8.17453e-06
+R8 local reference window=1 policy=constant_velocity_ego max DU contribution=0.0162628 max q error=6.46676e-07
+R8 local reference window=2 policy=local_assumed max DU contribution=0.0344117 max q error=1.8293e-07
+R8 local reference window=2 policy=constant_velocity_ego max DU contribution=0.0210366 max q error=1.34387e-07
+.DPF-ZT-DMPC source paths initialized: C:\Users\penlly\Desktop\DMPCzt2\DPF_ZT_DMPC_Final
+CLGA V2.5 TPF completed: C:\Users\penlly\AppData\Local\Temp\tp2f5f44bb_b272_48e2_ba8b_0b108248858c\auto_cth_c0.mat; failures=0; fallbacks=0; proj=0; safety_int=0
+DPF-ZT-DMPC source paths initialized: C:\Users\penlly\Desktop\DMPCzt2\DPF_ZT_DMPC_Final
+CLGA V2.5 TPF completed: C:\Users\penlly\AppData\Local\Temp\tp2f5f44bb_b272_48e2_ba8b_0b108248858c\auto_cth_gate.mat; failures=0; fallbacks=0; proj=0; safety_int=0
+.DPF-ZT-DMPC source paths initialized: C:\Users\penlly\Desktop\DMPCzt2\DPF_ZT_DMPC_Final
+CLGA V2.5 TPF completed: C:\Users\penlly\AppData\Local\Temp\tp376b0211_8a32_41cc_94f6_6c6db129b01d\r7_blend_def.mat; failures=0; fallbacks=0; proj=5; safety_int=0
+DPF-ZT-DMPC source paths initialized: C:\Users\penlly\Desktop\DMPCzt2\DPF_ZT_DMPC_Final
+CLGA V2.5 TPF completed: C:\Users\penlly\AppData\Local\Temp\tp376b0211_8a32_41cc_94f6_6c6db129b01d\r7_blend_a1.mat; failures=0; fallbacks=0; proj=5; safety_int=0
+DPF-ZT-DMPC source paths initialized: C:\Users\penlly\Desktop\DMPCzt2\DPF_ZT_DMPC_Final
+CLGA V2.5 TPF completed: C:\Users\penlly\AppData\Local\Temp\tp376b0211_8a32_41cc_94f6_6c6db129b01d\r7_blend_a05.mat; failures=0; fallbacks=0; proj=5; safety_int=0
+.
+已完成 TestCLGAV25Round2Regressions
+__________
+
+                                      Test                                      Passed    Failed    Incomplete    Duration_s
+    ________________________________________________________________________    ______    ______    __________    __________
+
+    "TestCLGAV25Round2Regressions/testRound8LocalReferenceDirections"           true      false       false         16.606  
+    "TestCLGAV25Round2Regressions/testRound9AutomaticHeadwayAndBranchReplay"    true      false       false         5.0608  
+    "TestCLGAV25Round2Regressions/testRound7TerminalBlendGradientAndReplay"     true      false       false          89.56  
+
+SUITE_R9 3/3 passed

@@ -1,0 +1,7 @@
+Case,Topology,AllVehStepsValid,AllVehStepsDenom,AllVehGradValidRate,FollowerStepsValid,FollowerStepsDenom,FollowerGradValidRate,EdgeStepsValid,EdgeStepsDenom,EdgeGradValidRate
+Interior_P0,TPF,120,120,1,112,112,1,216,216,1
+ActiveProj_S1,TPF,120,120,1,112,112,1,216,216,1
+BoundarySwitch_P0P1,TPF,75,75,1,70,70,1,135,135,1
+Interior_P0,TPLF,120,120,1,112,112,1,216,216,1
+ActiveProj_S1,TPLF,120,120,1,112,112,1,216,216,1
+BoundarySwitch_P0P1,TPLF,75,75,1,70,70,1,135,135,1

@@ -1,0 +1,19 @@
+DPF-ZT-DMPC source paths initialized: C:\Users\penlly\AppData\Local\Temp\clga_round10_source_9f2238e5145f407cba252bf3b28e82b8
+KKT k161 v15 sqp f0 exit1 stat1.089e-08 primal1.157e-08 comp0 costRatio1.000000 time0.031
+KKT k161 v15 sqp grad exit1 stat2.755e-10 primal1.157e-08 comp0 costRatio1.000000 time0.005
+KKT k161 v15 sqp one exit1 stat5.4e-10 primal8.566e-09 comp0 costRatio1.000000 time0.003
+KKT k161 v15 interior-point f0 exit1 stat3.864e-10 primal7.105e-09 comp5.698e-06 costRatio1.000000 time0.222
+KKT k161 v15 interior-point grad exit1 stat1.183e-10 primal6.972e-09 comp3.183e-07 costRatio1.000000 time0.053
+KKT k161 v15 interior-point one exit1 stat9.304e-10 primal6.135e-09 comp2.629e-08 costRatio1.000000 time0.143
+KKT k166 v17 sqp f0 exit1 stat2.078e-08 primal3.695e-13 comp2.476e-06 costRatio1.000002 time0.004
+KKT k166 v17 sqp grad exit1 stat7.075e-11 primal3.695e-13 comp2.476e-06 costRatio1.000002 time0.004
+KKT k166 v17 sqp one exit1 stat3.941e-11 primal1.99e-13 comp2.476e-06 costRatio1.000002 time0.004
+KKT k166 v17 interior-point f0 exit1 stat1.521e-10 primal1.414e-09 comp4.452e-06 costRatio1.000002 time0.024
+KKT k166 v17 interior-point grad exit1 stat8.851e-11 primal1.504e-09 comp3.696e-07 costRatio1.000002 time0.052
+KKT k166 v17 interior-point one exit2 stat1.355e-09 primal9.907e-10 comp1.668e-08 costRatio1.000002 time0.094
+KKT k177 v18 sqp f0 exit1 stat2.576e-09 primal1.263e-08 comp0 costRatio1.000000 time0.005
+KKT k177 v18 sqp grad exit1 stat8.784e-11 primal1.263e-08 comp0 costRatio1.000000 time0.005
+KKT k177 v18 sqp one exit1 stat9.152e-10 primal2.496e-08 comp0 costRatio1.000000 time0.003
+KKT k177 v18 interior-point f0 exit2 stat4.707e-09 primal9.554e-10 comp0.0003753 costRatio1.000000 time0.039
+KKT k177 v18 interior-point grad exit1 stat6.593e-11 primal9.506e-10 comp1.988e-07 costRatio1.000000 time0.027
+KKT k177 v18 interior-point one exit1 stat6.653e-10 primal7.09e-10 comp2.562e-08 costRatio1.000000 time0.059

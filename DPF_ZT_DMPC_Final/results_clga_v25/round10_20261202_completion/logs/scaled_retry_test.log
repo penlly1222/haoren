@@ -1,0 +1,12 @@
+DPF-ZT-DMPC source paths initialized: C:\Users\penlly\Desktop\DMPCzt2\DPF_ZT_DMPC_Final
+正在运行 TestCLGAV25Round2Regressions
+DPF-ZT-DMPC source paths initialized: C:\Users\penlly\Desktop\DMPCzt2\DPF_ZT_DMPC_Final
+.
+已完成 TestCLGAV25Round2Regressions
+__________
+
+                                     Name                                     Passed    Failed    Incomplete    Duration      Details   
+    ______________________________________________________________________    ______    ______    __________    ________    ____________
+
+    {'TestCLGAV25Round2Regressions/testRound10ScaledFixedTerminalRetries'}    true      false       false        10.186     {1×1 struct}
+

@@ -1,0 +1,57 @@
+DPF-ZT-DMPC source paths initialized: C:\Users\penlly\AppData\Local\Temp\clga_round10_source_9f2238e5145f407cba252bf3b28e82b8
+正在运行 TestCLGAV25Stage1Interfaces
+DPF-ZT-DMPC source paths initialized: C:\Users\penlly\AppData\Local\Temp\clga_round10_source_9f2238e5145f407cba252bf3b28e82b8
+.........DPF-ZT-DMPC source paths initialized: C:\Users\penlly\AppData\Local\Temp\clga_round10_source_9f2238e5145f407cba252bf3b28e82b8
+CLGA V2.5 TPF completed: C:\Users\penlly\AppData\Local\Temp\tp0d6b5d8d_e310_454f_a441_bdc302edfccd\tpf_v25_smoke.mat; failures=0; fallbacks=0; proj=0; safety_int=0
+DPF-ZT-DMPC source paths initialized: C:\Users\penlly\AppData\Local\Temp\clga_round10_source_9f2238e5145f407cba252bf3b28e82b8
+CLGA V2.5 TPLF completed: C:\Users\penlly\AppData\Local\Temp\tp0d6b5d8d_e310_454f_a441_bdc302edfccd\tplf_v25_smoke.mat; failures=0; fallbacks=0; proj=0; safety_int=0
+.
+已完成 TestCLGAV25Stage1Interfaces
+__________
+
+正在运行 TestCLGAV25Section3Acceptance
+DPF-ZT-DMPC source paths initialized: C:\Users\penlly\AppData\Local\Temp\clga_round10_source_9f2238e5145f407cba252bf3b28e82b8
+DPF-ZT-DMPC source paths initialized: C:\Users\penlly\AppData\Local\Temp\clga_round10_source_9f2238e5145f407cba252bf3b28e82b8
+CLGA V2.5 TPF completed: C:\Users\penlly\AppData\Local\Temp\tp2bc40a3b_ebba_495a_8c1c_5ebed7a12551\s1_tpf.mat; failures=0; fallbacks=0; proj=5; safety_int=0
+DPF-ZT-DMPC source paths initialized: C:\Users\penlly\AppData\Local\Temp\clga_round10_source_9f2238e5145f407cba252bf3b28e82b8
+CLGA V2.5 TPLF completed: C:\Users\penlly\AppData\Local\Temp\tp2bc40a3b_ebba_495a_8c1c_5ebed7a12551\s1_tplf.mat; failures=0; fallbacks=0; proj=5; safety_int=0
+.DPF-ZT-DMPC source paths initialized: C:\Users\penlly\AppData\Local\Temp\clga_round10_source_9f2238e5145f407cba252bf3b28e82b8
+CLGA V2.5 TPF completed: C:\Users\penlly\AppData\Local\Temp\tp89454f2f_3c45_48a7_b2d6_85ecf2051e09\s2_tpf.mat; failures=0; fallbacks=0; proj=1; safety_int=5
+DPF-ZT-DMPC source paths initialized: C:\Users\penlly\AppData\Local\Temp\clga_round10_source_9f2238e5145f407cba252bf3b28e82b8
+CLGA V2.5 TPLF completed: C:\Users\penlly\AppData\Local\Temp\tp89454f2f_3c45_48a7_b2d6_85ecf2051e09\s2_tplf.mat; failures=0; fallbacks=0; proj=2; safety_int=4
+.DPF-ZT-DMPC source paths initialized: C:\Users\penlly\AppData\Local\Temp\clga_round10_source_9f2238e5145f407cba252bf3b28e82b8
+CLGA V2.5 TPF completed: C:\Users\penlly\AppData\Local\Temp\tp1f6ac2ce_7056_4302_96ef_094fd4dd74cf\s3_tpf.mat; failures=0; fallbacks=0; proj=0; safety_int=0
+DPF-ZT-DMPC source paths initialized: C:\Users\penlly\AppData\Local\Temp\clga_round10_source_9f2238e5145f407cba252bf3b28e82b8
+CLGA V2.5 TPLF completed: C:\Users\penlly\AppData\Local\Temp\tp1f6ac2ce_7056_4302_96ef_094fd4dd74cf\s3_tplf.mat; failures=0; fallbacks=0; proj=0; safety_int=0
+.DPF-ZT-DMPC source paths initialized: C:\Users\penlly\AppData\Local\Temp\clga_round10_source_9f2238e5145f407cba252bf3b28e82b8
+CLGA V2.5 TPF completed: C:\Users\penlly\AppData\Local\Temp\tp016baae2_68fe_404a_8766_12b8857fd4c6\s4a.mat; failures=0; fallbacks=0; proj=0; safety_int=0
+DPF-ZT-DMPC source paths initialized: C:\Users\penlly\AppData\Local\Temp\clga_round10_source_9f2238e5145f407cba252bf3b28e82b8
+CLGA V2.5 TPF completed: C:\Users\penlly\AppData\Local\Temp\tp016baae2_68fe_404a_8766_12b8857fd4c6\s4b.mat; failures=0; fallbacks=0; proj=0; safety_int=0
+DPF-ZT-DMPC source paths initialized: C:\Users\penlly\AppData\Local\Temp\clga_round10_source_9f2238e5145f407cba252bf3b28e82b8
+CLGA V2.5 TPF completed: C:\Users\penlly\AppData\Local\Temp\tp016baae2_68fe_404a_8766_12b8857fd4c6\s4c.mat; failures=0; fallbacks=0; proj=0; safety_int=0
+DPF-ZT-DMPC source paths initialized: C:\Users\penlly\AppData\Local\Temp\clga_round10_source_9f2238e5145f407cba252bf3b28e82b8
+CLGA V2.5 TPF completed: C:\Users\penlly\AppData\Local\Temp\tp016baae2_68fe_404a_8766_12b8857fd4c6\s4d.mat; failures=0; fallbacks=0; proj=0; safety_int=0
+DPF-ZT-DMPC source paths initialized: C:\Users\penlly\AppData\Local\Temp\clga_round10_source_9f2238e5145f407cba252bf3b28e82b8
+CLGA V2.5 TPF completed: C:\Users\penlly\AppData\Local\Temp\tp016baae2_68fe_404a_8766_12b8857fd4c6\s4e.mat; failures=3; fallbacks=3; proj=2; safety_int=0
+.
+已完成 TestCLGAV25Section3Acceptance
+__________
+
+                                            Test                                            Passed    Failed    Incomplete
+    ____________________________________________________________________________________    ______    ______    __________
+
+    "TestCLGAV25Stage1Interfaces/testOptionsAndProvenance"                                  true      false       false   
+    "TestCLGAV25Stage1Interfaces/testCase1DualChannelAndGate"                               true      false       false   
+    "TestCLGAV25Stage1Interfaces/testCase2TerminalFusionAndPartials"                        true      false       false   
+    "TestCLGAV25Stage1Interfaces/testCase3SourceLossAndFirstPacketLoss"                     true      false       false   
+    "TestCLGAV25Stage1Interfaces/testCase4ReachableCandidateAndWitnessInvariance"           true      false       false   
+    "TestCLGAV25Stage1Interfaces/testCase5SingleStepProjectionAndLegacy3DRegression"        true      false       false   
+    "TestCLGAV25Stage1Interfaces/testCase7SafetyFilterAndShiftWithVStarT"                   true      false       false   
+    "TestCLGAV25Stage1Interfaces/testCase6And9ExactKKTVsClosedLoopWindowFD"                 true      false       false   
+    "TestCLGAV25Stage1Interfaces/testCase10DeterministicUpdateAndEdgeFreeze"                true      false       false   
+    "TestCLGAV25Stage1Interfaces/testEntryPointsDispatchAndReplayReproducibility"           true      false       false   
+    "TestCLGAV25Section3Acceptance/testS1ActiveProjectionMultiEpsBothTopologies"            true      false       false   
+    "TestCLGAV25Section3Acceptance/testS2ActiveSafetyInterventionMultiEpsBothTopologies"    true      false       false   
+    "TestCLGAV25Section3Acceptance/testS3EnableUpdateAndNextWindowPropagation"              true      false       false   
+    "TestCLGAV25Section3Acceptance/testS4FreezeRecoveryAndBroadcastOutageReopen"            true      false       false   
+

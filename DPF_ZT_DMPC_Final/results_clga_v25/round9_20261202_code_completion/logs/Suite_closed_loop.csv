@@ -1,0 +1,5 @@
+Test,Passed,Failed,Incomplete,Duration_s
+TestCLGAV25Section3Acceptance/testS1ActiveProjectionMultiEpsBothTopologies,1,0,0,102.0622246
+TestCLGAV25Section3Acceptance/testS2ActiveSafetyInterventionMultiEpsBothTopologies,1,0,0,52.3796179
+TestCLGAV25Section3Acceptance/testS3EnableUpdateAndNextWindowPropagation,1,0,0,31.604736
+TestCLGAV25Section3Acceptance/testS4FreezeRecoveryAndBroadcastOutageReopen,1,0,0,38.1852048

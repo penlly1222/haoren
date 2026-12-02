@@ -1,0 +1,10 @@
+DPF-ZT-DMPC source paths initialized: C:\Users\penlly\Desktop\DMPCzt2\DPF_ZT_DMPC_Final
+DPF-ZT-DMPC source paths initialized: C:\Users\penlly\Desktop\DMPCzt2\DPF_ZT_DMPC_Final
+CLGA V2.5 TPF completed: C:\Users\penlly\Desktop\DMPCzt2\DPF_ZT_DMPC_Final\results_clga_v25\round10_final_20261202\r10_fallback_checks\N20_TPF_R10_C0_ULTIMATE.mat; failures=0; fallbacks=0; proj=0; safety_int=0
+N20_TPF_R10_C0_ULTIMATE collision=0 min=19.8029 fail=0 fallback=0 retained=0 noObs=0
+DPF-ZT-DMPC source paths initialized: C:\Users\penlly\Desktop\DMPCzt2\DPF_ZT_DMPC_Final
+CLGA V2.5 TPF completed: C:\Users\penlly\Desktop\DMPCzt2\DPF_ZT_DMPC_Final\results_clga_v25\round10_final_20261202\r10_fallback_checks\N20_TPF_R10_RECOVERY_ULTIMATE.mat; failures=0; fallbacks=0; proj=300; safety_int=0
+N20_TPF_R10_RECOVERY_ULTIMATE collision=0 min=14.1027 fail=0 fallback=0 retained=0 noObs=0
+DPF-ZT-DMPC source paths initialized: C:\Users\penlly\Desktop\DMPCzt2\DPF_ZT_DMPC_Final
+CLGA V2.5 TPF completed: C:\Users\penlly\Desktop\DMPCzt2\DPF_ZT_DMPC_Final\results_clga_v25\round10_final_20261202\r10_fallback_checks\N20_TPF_R10_STRESS_ULTIMATE.mat; failures=0; fallbacks=0; proj=4; safety_int=5
+N20_TPF_R10_STRESS_ULTIMATE collision=0 min=13.6392 fail=0 fallback=0 retained=5 noObs=5

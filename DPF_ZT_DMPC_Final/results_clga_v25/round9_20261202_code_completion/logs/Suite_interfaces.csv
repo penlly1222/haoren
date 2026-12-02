@@ -1,0 +1,11 @@
+Test,Passed,Failed,Incomplete,Duration_s
+TestCLGAV25Stage1Interfaces/testOptionsAndProvenance,1,0,0,0.6529553
+TestCLGAV25Stage1Interfaces/testCase1DualChannelAndGate,1,0,0,0.2646815
+TestCLGAV25Stage1Interfaces/testCase2TerminalFusionAndPartials,1,0,0,0.0273053
+TestCLGAV25Stage1Interfaces/testCase3SourceLossAndFirstPacketLoss,1,0,0,0.0598762
+TestCLGAV25Stage1Interfaces/testCase4ReachableCandidateAndWitnessInvariance,1,0,0,0.5694639
+TestCLGAV25Stage1Interfaces/testCase5SingleStepProjectionAndLegacy3DRegression,1,0,0,0.4964417
+TestCLGAV25Stage1Interfaces/testCase7SafetyFilterAndShiftWithVStarT,1,0,0,0.1229627
+TestCLGAV25Stage1Interfaces/testCase6And9ExactKKTVsClosedLoopWindowFD,1,0,0,3.0056155
+TestCLGAV25Stage1Interfaces/testCase10DeterministicUpdateAndEdgeFreeze,1,0,0,0.1136534
+TestCLGAV25Stage1Interfaces/testEntryPointsDispatchAndReplayReproducibility,1,0,0,10.0283702

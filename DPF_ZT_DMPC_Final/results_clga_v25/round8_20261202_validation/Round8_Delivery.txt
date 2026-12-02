@@ -1,0 +1,84 @@
+CLGA V2.5 第八轮验收
+工程 C:/Users/penlly/Desktop/DMPCzt2/DPF_ZT_DMPC_Final
+MATLAB R2025a 25.1.0.2943329，Optimization Toolbox。仿真批次采用单计算线程，部分批次并发。
+本轮正式原方法继续使用 h=0、terminalBlendAlpha=1。h=0.8 s 以单列的退化变体考察。
+
+一、定向修复
+1. 当 V0 不可用，清楚记录 Xdes 的生成依赖。Xdes=Xa 时，式（33）的移位轨迹块包含 Q 项；Xdes 由自车匀速外推时，将 [Dp0+s*Ts*Dv0; Dv0] 乘以 Q 后传入驻点方程。独立领航和调用者传入的固定参考仍按固定外生输入处理。
+2. 有 leadObs.errorBound 字段且值为空时，返回 unproven_within_budget 并拒绝安全认证。没有该字段时采用合法全局误差界。对应反例及合法正例均通过。
+3. CLGADefaultOptions 保留自动填充零扰动的来源。缺实录且仅有自动默认值的窗口仍待验证，授权保持 [0.5,0.5]；明确记录的零和非零扰动仍能重放。兼容历史归档。
+4. 单车控制耗时统计纳入逐拍 KKT 和窗口结算，整队墙钟时延另存。正式急刹扰动工况的声明前向加速度界与注入上界 0.05 m/s² 对齐。
+
+二、本版本回归
+- AllTests.csv 列出实测 27/27，通过断言含早期失败的终端移位加权测试。
+- legacy_regression/LegacyExact44.csv 列出重新运行旧入口后，与改动前和第六轮两份基线的 44 项精确比较。
+- step0_manifest/V0Recovery_GradientFD.csv 收录真实仿真入口的 V0 丢失窗口，对两种本地参考策略、两条入边和三种步长给出 12 项梯度结果。最大绝对差 2.31428e-6，在线与回放的执行转矩、损失、KKT 精确一致。另有两个录制窗口的回归放大 Q 以提高检错能力，日志位于 logs/suite_regression_C.log。
+- 终端加权测试先建立非零移位记忆，再触发活动投影，回归断言两者同拍出现。第 32、96 拍是扩展实验，未纳入本轮原方法验收。
+
+三、20 车 TPF 撤权
+- RevocationComparison.csv 和 RevocationFirstFailure.csv 汇总四组，MAT 文件在 revocation 目录。
+- 零剂量 h=0 在第 67 拍首次求解失败，第 103 拍首次证得安全集为空，第 112 拍首次碰撞，最小间距 -46.1712 m。与第六轮相同场景的状态、扭矩、已用终端和回退标志六字段精确一致。
+- 零剂量 h=0.8 s 最小间距 19.8029 m，零碰撞、零回退。
+- 4–8 s 定时关门，h=0 与 0.8 s 均零碰撞、零回退。两组关门期的 Running 和 Terminal 通信权重均为零，8 s 后各有 3737 个开放边拍，最小间距分别为 18.2183 m 和 19.8029 m。
+- 撤权对照的授权固定，禁用梯度计算。该对照的时延不能代表开启学习的正式控制器。
+
+四、复跑命令
+从项目根打开 MATLAB，运行 SetupPaths。
+    suite = runtests('tests/clga_v25');
+    assertSuccess(suite);
+    RunCLGAV25Round2Experiments("r8_repro", "R8_REVOKE_C0_H00");
+    RunCLGAV25Round2Experiments("r8_repro", "R8_REVOKE_C0_H08");
+    RunCLGAV25Round2Experiments("r8_repro", "R8_REVOKE_GATE_H00");
+    RunCLGAV25Round2Experiments("r8_repro", "R8_REVOKE_GATE_H08");
+    RunCLGAV25Ablation("TPF", "r8_repro/ablation15_TPF");
+    RunCLGAV25Ablation("TPLF", "r8_repro/ablation15_TPLF");
+    RunCLGAV25Platoon20Experiments("TPF", "r8_repro/formal20_TPF");
+    RunCLGAV25Platoon20Experiments("TPLF", "r8_repro/formal20_TPLF");
+旧入口精确比较的配置来自实施方案第 1 节。使用 15 车参数、18 s、无异常、proposed、direct_evidence，TPF 的 tpf_reference_mode 为 zheng，两入口的 CLGA 选项为空。对两套基线逐字段作 isequaln。基线来源和字段列在 LegacyExact44.csv。
+
+五、改动源码与测试
+Algorithm/BuildCLGAReferences.m
+Algorithm/DifferentiateCLGAStep.m
+Algorithm/FilterCLGAInput.m
+Algorithm/CLGADefaultOptions.m
+Algorithm/ReplayCLGAWindow.m
+Algorithm/SummarizeCLGAExperimentMetrics.m
+Simulation/SimulateCLGAPlatoonCore.m
+Simulation/RunCLGAV25Round2Experiments.m
+Simulation/RunCLGAV25Platoon20Experiments.m
+Simulation/RunCLGAV25Ablation.m
+tests/clga_v25/TestCLGAV25Stage1Interfaces.m
+tests/clga_v25/TestCLGAV25Round2Regressions.m
+上述路径相对于工程根。新增结果统一归档于 round8_20261202_validation，源码和校准数据指纹分别位于 Source_SHA256.csv 和 Config_SHA256.csv。
+
+六、正式双拓扑实验
+- Ablation15_Comparison.csv 合并两种拓扑、每种六组消融。双通道动态组相对双通道固定组，TPF 与 TPLF 的任务损失下降 4.755% 和 2.825%，转矩变化 RMS 下降 4.368% 和 1.510%。15 车 TPF Fallback-only h=0 有碰撞，为保留的失败组。
+- Formal20_Comparison.csv 由 12 份最新 MAT 回读汇总，两拓扑各有无异常、零剂量、FDI、丢包、慢漂移组合、遮挡急刹与扰动六组。TPF 零剂量恒间距出现碰撞。其余 11 组无碰撞。
+- TPF 遮挡急刹与扰动使用 h=0、显式声明扰动上界，出现 10 次求解失败及回退，最小间距 8.3467 m，无碰撞。TPLF 对应工况零求解失败、零回退，最小间距 19.1542 m。
+- TPF 压力工况的单车最坏值为 6606.8433 ms，整队最坏值为 35336.3307 ms。整队 180/180 拍超过 Ts=100 ms。正式时延是本机实测，含冷启动及批处理期间计算负载。完整单车耗时定义为控制计时、KKT、窗口结算之和，整队另记墙钟时延。部分 MAT 回读行未保存外层批次墙钟，因此总运行耗时留空。
+- TPF 压力组使用同一控制源码与相同正式配置单独运行。先前整套 TPF 进程完成前五个场景后停止重复的压力组。汇总表中的 MatFile 列记录各工况实际使用的原始结果路径。
+- 0.8 秒时距变体的通过范围为本轮 TPF 撤权所测工况。其余正式工况继续采用原公式。源码指纹在实验结束后再次核对。
+
+
+七、论文仿真交付补充
+
+统一任务评分
+Ablation15_CommonScore.csv 用各组原始状态和实际输入计分，每组 2700 个控制车拍。各组采用同拓扑双通道动态配置记录的权重和归一化尺度，参考车距统一为 20 m，速度误差取独立前车速度减本车速度，首步转矩差以初始平衡转矩为参照。适用范围为第八轮无观测噪声和无遮挡的 15 车消融。10 组 CLGA 的重算结果与逐拍在线损失精确一致。旧 DPF 的原汇总保留原值，补算值列于同口径表。
+TPF 旧 DPF 0.001483823，动态双通道 0.000756087，下降 49.04%。TPLF 旧 DPF 0.000428459，动态双通道 0.000189254，下降 55.83%。
+上述百分比为加权任务损失变化。以 TPF 为例，转矩变化 RMS 由 118.12 降到 52.23 N·m，同期正式车距 RMS 由 0.039 升到 0.109 m。报告同时保留损失分项和绝对跟驰指标。与固定双通道比较时，任务损失下降分别为 4.755% 和 2.825%。
+
+检测、认证与时延
+Formal20_DetectionEvidence.csv 按证据状态和观测可用性列出边拍分母、门控和误报漏报。只纳入有攻击标签的正式组。报警判据为 lambda_run < 0.90 或 g=0。慢漂移组合每种拓扑的 60 个可观测攻击边拍均触发报警，110 个不可观测攻击边拍均漏报。首包无重叠样本在该工况无攻击正例，该层漏报率留空。授权变化、跟驰质量和报警结果分别解读。
+Formal20_TimingAudit.csv 回读全部 12 个正式 MAT，将前向终端投影和终端方向差分分别计时。两者统计区间分开，方向差分包含在 KKT 阶段。TPF 遮挡急刹扰动组整队控制计时总量 1856.77 s，其中前向终端投影 470.60 s，终端方向差分 1296.95 s，合计占 95.19%。单车最大 6.61 s，整队最大 35.34 s，180/180 个整队控制拍超过 100 ms。该测量用于定位计算开销，实时验收需单列。
+压力工况两种拓扑各有 20 个车拍缺独立前车观测。每种拓扑 3500 个可核对的完整前车预测时域内，下界越界为零。正式矩阵的终端见证在控制拍均有效，重获见证的机会分母为零。包括会碰撞的 TPF 恒间距零剂量组在内，终端见证与运行安全分别报告。
+
+退化控制的验收范围
+已验证的 TPF 时距变体全程配置 h=0.8 s，涵盖全程零剂量和 4 至 8 s 定时关门。现有 degraded_gate 模式以门控关闭为触发。门仍开启而 c=0 的受控样本中，通信权重为零，有效时距仍为 0。
+论文仿真交付可保留 h=0 的明确失效边界和 h=0.8 s 的固定时距对照。若提出自动切换方法，需定义有效通信退出和恢复条件，再验收 gate 正常时剂量归零、剂量非零时门关闭、两种事件各自的恢复以及急刹扰动。逐拍记录 c、g、两通道权重、实际 h、最小间距和回退。在切换拍检查式（40）的梯度有效性。若坚持原恒间距完全撤权也通过，需独立开展控制设计并重验。第 32、96 拍属于终端加权扩展内容。
+
+复算入口
+在工程根启动 MATLAB 后运行以下两行。脚本读取第八轮 MAT 和原汇总，重建本节三张补充 CSV。
+    addpath(fullfile(pwd,'results_clga_v25','round8_20261202_validation'));
+    RecomputeRound8Audit;
+完整测试复跑时需保留工程内 round5_20261130 和 round6_20261201 的历史回放与梯度夹具。61 个控制源码及测试路径和 6 个配置项的 SHA-256 已复核一致。
+

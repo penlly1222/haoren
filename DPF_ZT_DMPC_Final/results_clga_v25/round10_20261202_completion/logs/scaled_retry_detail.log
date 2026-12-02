@@ -1,0 +1,127 @@
+DPF-ZT-DMPC source paths initialized: C:\Users\penlly\Desktop\DMPCzt2\DPF_ZT_DMPC_Final
+step161 veh15 ok1 scaled1 stat1.08858e-08 comp0 n4
+exit-2 ok0 eq120.602 msg收敛于不可行点。
+
+fmincon 已停止，因为当前步长小于
+步长容差的值，但在约束容差值范围内不满足约束。
+
+<停止条件详细信息>
+
+优化已停止，因为 x 的所有元素的相对变化
+小于 options.StepTolerance = 1.000000e-10，
+但相对最大约束违反值 1.206016e+02 超过 options.ConstraintTolerance = 1.000000e-08。
+exit-2 ok0 eq0.814027 msg收敛于不可行点。
+
+fmincon 已停止，因为当前步长小于
+步长容差的值，但在约束容差值范围内不满足约束。
+
+<停止条件详细信息>
+
+优化已停止，因为 x 的所有元素的相对变化
+小于 options.StepTolerance = 1.000000e-10，
+但相对最大约束违反值 2.384148e-01 超过 options.ConstraintTolerance = 1.000000e-08。
+exit-2 ok0 eq121.099 msg收敛于不可行点。
+
+fmincon 已停止，因为当前步长小于
+步长容差的值，但在约束容差值范围内不满足约束。
+
+<停止条件详细信息>
+
+优化已停止，因为 x 的所有元素的相对变化
+小于 options.StepTolerance = 1.000000e-10，
+但相对最大约束违反值 1.210990e+02 超过 options.ConstraintTolerance = 1.000000e-08。
+exit1 ok1 eq1.15651e-08 msg找到满足约束的局部最小值。
+
+优化已完成，因为目标函数沿
+可行方向在最优性容差值范围内呈现非递减，
+并且在约束容差值范围内满足约束。
+
+<停止条件详细信息>
+
+优化已完成: 相对一阶最优性测度 3.820862e-10 
+小于 options.OptimalityTolerance = 1.000000e-09 且相对最大约束违反值
+ 1.156511e-11 小于 options.ConstraintTolerance = 1.000000e-10。
+step166 veh17 ok0 scaled1 statInf compInf n4
+exit-2 ok0 eq2.17393e-07 msg收敛于不可行点。
+
+fmincon 已停止，因为当前步长小于
+步长容差的值，但在约束容差值范围内不满足约束。
+
+<停止条件详细信息>
+
+优化已停止，因为 x 的所有元素的相对变化
+小于 options.StepTolerance = 1.000000e-10，
+但相对最大约束违反值 2.173930e-07 超过 options.ConstraintTolerance = 1.000000e-08。
+exit-2 ok0 eq2.17479e-07 msg收敛于不可行点。
+
+fmincon 已停止，因为当前步长小于
+步长容差的值，但在约束容差值范围内不满足约束。
+
+<停止条件详细信息>
+
+优化已停止，因为 x 的所有元素的相对变化
+小于 options.StepTolerance = 1.000000e-10，
+但相对最大约束违反值 5.339553e-08 超过 options.ConstraintTolerance = 1.000000e-08。
+exit-2 ok0 eq2.17288e-07 msg收敛于不可行点。
+
+fmincon 已停止，因为当前步长小于
+步长容差的值，但在约束容差值范围内不满足约束。
+
+<停止条件详细信息>
+
+优化已停止，因为 x 的所有元素的相对变化
+小于 options.StepTolerance = 1.000000e-10，
+但相对最大约束违反值 2.172881e-07 超过 options.ConstraintTolerance = 1.000000e-08。
+exit1 ok0 eq3.69482e-13 msg找到满足约束的局部最小值。
+
+优化已完成，因为目标函数沿
+可行方向在最优性容差值范围内呈现非递减，
+并且在约束容差值范围内满足约束。
+
+<停止条件详细信息>
+
+优化已完成: 相对一阶最优性测度 9.336214e-10 
+小于 options.OptimalityTolerance = 1.000000e-09 且相对最大约束违反值
+ 8.971623e-11 小于 options.ConstraintTolerance = 1.000000e-10。
+step177 veh18 ok1 scaled1 stat2.57558e-09 comp0 n4
+exit-2 ok0 eq0.145592 msg收敛于不可行点。
+
+fmincon 已停止，因为当前步长小于
+步长容差的值，但在约束容差值范围内不满足约束。
+
+<停止条件详细信息>
+
+优化已停止，因为 x 的所有元素的相对变化
+小于 options.StepTolerance = 1.000000e-10，
+但相对最大约束违反值 1.455922e-01 超过 options.ConstraintTolerance = 1.000000e-08。
+exit-2 ok0 eq0.144216 msg收敛于不可行点。
+
+fmincon 已停止，因为当前步长小于
+步长容差的值，但在约束容差值范围内不满足约束。
+
+<停止条件详细信息>
+
+优化已停止，因为 x 的所有元素的相对变化
+小于 options.StepTolerance = 1.000000e-10，
+但相对最大约束违反值 3.198773e-02 超过 options.ConstraintTolerance = 1.000000e-08。
+exit-2 ok0 eq0.0847056 msg收敛于不可行点。
+
+fmincon 已停止，因为当前步长小于
+步长容差的值，但在约束容差值范围内不满足约束。
+
+<停止条件详细信息>
+
+优化已停止，因为 x 的所有元素的相对变化
+小于 options.StepTolerance = 1.000000e-10，
+但相对最大约束违反值 8.470563e-02 超过 options.ConstraintTolerance = 1.000000e-08。
+exit1 ok1 eq1.26275e-08 msg找到满足约束的局部最小值。
+
+优化已完成，因为目标函数沿
+可行方向在最优性容差值范围内呈现非递减，
+并且在约束容差值范围内满足约束。
+
+<停止条件详细信息>
+
+优化已完成: 相对一阶最优性测度 8.783169e-11 
+小于 options.OptimalityTolerance = 1.000000e-09 且相对最大约束违反值
+ 1.262745e-11 小于 options.ConstraintTolerance = 1.000000e-10。

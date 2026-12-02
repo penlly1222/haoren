@@ -1,0 +1,2 @@
+Label,AllStatesFinite,MinSpacing_m,Collision,Ed_Fixed20_RMS,Ed_Fixed20_Peak,Ed_CTH08_RMS,Ed_CTH08_Peak,Ev_RMS,SolverFail,FallbackCnt,SafetyIntCnt,Outage_MaxAbs_wRun,Outage_MaxAbs_wTer,TruncatedAtOutageStep41_VehCnt,TruncatedAtRecoverStep77_VehCnt,OutageWindowsFrozen_VehCnt,RecoverStep77_MaxWeightErr,PostRecover_ValidEdgeUpdates,PostRecover_InvalidEdgeUpdates,EnvCov_ViolV0,EnvCov_ViolOrd
+N20_TPF_CTH08_Lifecycle_OutageRecoverBrake,1,17.7118700797299,0,0.623397800075994,2.28812992027008,2.01695525583691,6.40155094044913,2.64241753266332,0,0,0,0,0,19,19,19,0,390,0,0,0

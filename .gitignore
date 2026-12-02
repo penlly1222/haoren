@@ -1,0 +1,12 @@
+# MATLAB large data & temporary files
+*.mat
+*.asv
+*.autosave
+*.mex*
+*.slxc
+slprj/
+
+# OS generated files
+Thumbs.db
+Desktop.ini
+.DS_Store

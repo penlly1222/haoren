@@ -1,0 +1,21 @@
+                  Field                   ExactMatch
+    __________________________________    __________
+
+    "U"                                     true    
+    "Position"                              true    
+    "Velocity"                              true    
+    "Torque"                                true    
+    "Cost"                                  true    
+    "applied_terminal_target_hist"          true    
+    "terminal_projection_used_history"      true    
+    "fallback_used"                         true    
+    "clga_results.Ustar_hist"               true    
+    "clga_results.uCmd_hist"                true    
+    "clga_results.uApplied_hist"            true    
+    "clga_results.h_fb_eff_hist"            true    
+    "clga_results.safety_status_hist"       true    
+    "clga_results.gate_hist"                true    
+    "clga_results.w_run_hist"               true    
+    "clga_results.w_ter_hist"               true    
+
+ACTIVE 11

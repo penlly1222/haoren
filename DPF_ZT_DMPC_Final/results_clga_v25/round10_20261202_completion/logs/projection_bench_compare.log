@@ -1,0 +1,7 @@
+    Sample    YMaxDiff    WitnessMaxDiff    ObjectiveDiff    BranchSame    SolverExitSame    StartsSame    BaselineMedian_s    CachedMedian_s
+    ______    ________    ______________    _____________    __________    ______________    __________    ________________    ______________
+
+      1          0              0                 0            true            true            true            0.75445            0.62564    
+      2          0              0                 0            true            true            true            0.79978            0.64629    
+      3          0              0                 0            true            true            true            0.80066            0.65682    
+

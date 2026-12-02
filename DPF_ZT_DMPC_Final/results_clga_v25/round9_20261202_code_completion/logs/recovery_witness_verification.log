@@ -1,0 +1,7 @@
+    Step    Vehicle    WitnessPositionResidual_m    WitnessVelocityResidual_mps    WitnessEquilibriumResidual_Nm                MoveSource                  SafetyStatus   
+    ____    _______    _________________________    ___________________________    _____________________________    __________________________________    _________________
+
+    161       15                       0                         0                          8.7172e-08              "verified_terminal_witness_backup"    "proven_nonempty"
+    166       17              2.1542e-07                         0                                   0              "verified_terminal_witness_backup"    "proven_nonempty"
+    177       18                       0                         0                          7.2082e-08              "verified_terminal_witness_backup"    "proven_nonempty"
+

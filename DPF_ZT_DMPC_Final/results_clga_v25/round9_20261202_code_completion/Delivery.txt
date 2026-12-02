@@ -1,0 +1,64 @@
+CLGA V2.5 项目代码补齐与验收
+2026-12-02 | round9_20261202_code_completion
+
+一、代码改动
+
+1. Algorithm/CLGADefaultOptions.m
+   增加可选的 degraded_communication 模式，并校验进入与恢复阈值。默认阈值分别为 0.02 和 0.10。
+   配置须同时指定正值 fallbackTimeHeadway。原始 h=0 与原实验配置继续按各自的显式选项运行。
+2. Algorithm/BuildCLGAReferences.m
+   按有效消息上已通过门控、乘入授权的两通道最大有效权重触发退化及恢复。
+   双阈值保留中间区状态，可用 fallbackCTHRampTime 控制实际时距的渐变。阈值邻域标记方向不确定。
+3. Simulation/SimulateCLGAPlatoonCore.m
+   每辆执行车辆保存时距目标状态与实际渐变时距，并将两者写入窗口起始快照。
+4. Algorithm/ReplayCLGAWindow.m
+   窗口重放还原时距状态，按每个分支独立递推，并把时距目标和实际时距纳入新模式的分支识别。
+5. Algorithm/DifferentiateCLGAStep.m
+   链已断、预测残差超过阈值或接近时距切换时，提前冻结相应更新，跳过无效计算。
+   补齐无独立锚点时自车匀速终端备选目标的状态方向导数。
+6. Simulation/RunCLGAV25Round2Experiments.m
+   接通 R7_STEP4 及 R7_STEP5，支持分拓扑运行。加入自动时距的零剂量、恢复及扰动实验入口。
+7. tests/clga_v25/TestCLGAV25Round2Regressions.m
+   在现有测试文件覆盖零剂量、有滞回的退化恢复、切换冻结、窗口重放和无锚点终端方向导数。
+
+二、测试与闭环结果
+
+MATLAB 测试 28/28 通过。旧模式在 TPF、TPLF 两种拓扑下各 11 个字段分别与改造前和 Round 6 基线精确一致，共 44/44。
+
+自动时距在 20 车、18 s 的 TPF 工况验证。
+工况                              最小间距       碰撞   主求解失败/回退
+授权置零且门控仍开                19.8029 m     0      0/0
+门控在 [4,8) s 关闭后恢复         14.1027 m     0      3/3
+授权置零、急刹、10 次普通车缺观测  13.6392 m     0      0/0
+
+门控恢复组使用 0.8 s 的时距渐变时间，目标时距为 0.8 s。门控重新获得有效权重后实际时距最终回到 0。
+3 次固定终端主求解失败分别在第 161/166/177 拍，第 15/17/18 车。MAT 证实均执行重新核验可行的终端见证，
+该拍安全状态均为 proven_nonempty。主求解失败原样计入结果。原始 h=0 退化对照与自动时距组使用各自的配置。
+另在 15 车短窗口用高学习率 50 验证从 c=0 恢复及窗口重放。6 个窗口的授权输出精确重现。
+该高学习率及无渐变压力配置下，V3 的目标时距多次来回切换。
+
+终端加权的第 32/96 拍共 4 个组合均通过独立终端可行性和主求解验证。
+alpha=1 的首个执行扭矩逐个与归档完全一致。活动投影短窗有 3 拍同时满足投影活跃和移位端点方向非零，
+双入边三步长差分通过，epsilon=1e-4 的最大绝对误差为 2.8664e-7。
+
+终端加权整队实验为相同 SlowDrift_Combined、20 车、18 s 和 0.8 s 固定回退时距。
+TPF/TPLF × alpha=1/0.5 × 固定/动态授权共 8 组，均无碰撞、无求解失败、无回退。
+alpha=0.5 在 4 个配对中均降低 MeanTaskLoss，也均增加间距和速度跟踪 RMS。
+该结果支持将加权作为可控实验分支继续比较，默认 alpha=1。
+
+对已知会被预测残差否决的归档样本，第 60 拍 V8 的额外终端求解由 4 次降为 0 次，执行扭矩相同。
+本轮最重的通信恢复组整队单步耗时实测最高约 4.54 s，活跃终端投影仍是计算热点，100 ms 实时目标未达到。
+自动退化的 20 车压力覆盖为本次 TPF 三组，完整故障组合、长期授权稳定性与实时部署性能仍需验证。
+
+三、复现入口
+
+从项目根目录进入 MATLAB 并执行 SetupPaths。以下命令使用新的运行编号生成独立结果。
+
+  t = runtests('tests/clga_v25'); assertSuccess(t)
+  id = "round9_reproduce";
+  RunCLGAV25Round2Experiments(id,"R9_CTH_C0")
+  RunCLGAV25Round2Experiments(id,"R9_CTH_RECOVERY")
+  RunCLGAV25Round2Experiments(id,"R9_CTH_STRESS")
+  RunCLGAV25Round2Experiments(id,"R7_STEP4")
+  RunCLGAV25Round2Experiments(id,"R7_STEP5")
+

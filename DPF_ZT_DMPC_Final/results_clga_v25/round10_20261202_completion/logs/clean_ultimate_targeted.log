@@ -1,0 +1,24 @@
+DPF-ZT-DMPC source paths initialized: C:\Users\penlly\AppData\Local\Temp\clga_final_review_8c612111b99c45a5b8bda4b1944ff0d3
+正在运行 TestCLGAV25Round2Regressions
+DPF-ZT-DMPC source paths initialized: C:\Users\penlly\AppData\Local\Temp\clga_final_review_8c612111b99c45a5b8bda4b1944ff0d3
+DPF-ZT-DMPC source paths initialized: C:\Users\penlly\AppData\Local\Temp\clga_final_review_8c612111b99c45a5b8bda4b1944ff0d3
+CLGA V2.5 TPLF completed: C:\Users\penlly\AppData\Local\Temp\tp780ae5f8_70e3_4efe_9ebb_bed276c227e9\trusted_window.mat; failures=0; fallbacks=0; proj=0; safety_int=0
+.DPF-ZT-DMPC source paths initialized: C:\Users\penlly\AppData\Local\Temp\clga_final_review_8c612111b99c45a5b8bda4b1944ff0d3
+CLGA V2.5 TPF completed: C:\Users\penlly\AppData\Local\Temp\tp52fd3453_725a_449a_986c_34906ed05138\retained_safety.mat; failures=0; fallbacks=0; proj=4; safety_int=3
+DPF-ZT-DMPC source paths initialized: C:\Users\penlly\AppData\Local\Temp\clga_final_review_8c612111b99c45a5b8bda4b1944ff0d3
+CLGA V2.5 TPF completed: C:\Users\penlly\AppData\Local\Temp\tp52fd3453_725a_449a_986c_34906ed05138\no_gradient.mat; failures=0; fallbacks=0; proj=0; safety_int=0
+..DPF-ZT-DMPC source paths initialized: C:\Users\penlly\AppData\Local\Temp\clga_final_review_8c612111b99c45a5b8bda4b1944ff0d3
+CLGA V2.5 TPF completed: C:\Users\penlly\AppData\Local\Temp\tp0690038e_151d_4133_b08c_aea90ea57a77\scaled_kkt.mat; failures=0; fallbacks=0; proj=0; safety_int=0
+..
+已完成 TestCLGAV25Round2Regressions
+__________
+
+                                             Name                                             Passed    Failed    Incomplete    Duration      Details   
+    ______________________________________________________________________________________    ______    ______    __________    ________    ____________
+
+    {'TestCLGAV25Round2Regressions/testRound10TrustedReferenceWindowSegmentation'        }    true      false       false        6.2958     {1×1 struct}
+    {'TestCLGAV25Round2Regressions/testRound10RetainedSafetyObservationAndHeadwayMetrics'}    true      false       false        7.9341     {1×1 struct}
+    {'TestCLGAV25Round2Regressions/testRound10ScaledFixedTerminalRetries'                }    true      false       false        6.0989     {1×1 struct}
+    {'TestCLGAV25Round2Regressions/testRound10EquilibratedKKTWithLargeFallbackWeights'   }    true      false       false        4.0606     {1×1 struct}
+    {'TestCLGAV25Round2Regressions/testRound10SkipTerminalDirectionsAfterMainFailure'    }    true      false       false        2.3221     {1×1 struct}
+

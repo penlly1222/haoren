@@ -1,0 +1,7 @@
+DPF-ZT-DMPC source paths initialized: C:\Users\penlly\Desktop\DMPCzt2\DPF_ZT_DMPC_Final
+DPF-ZT-DMPC source paths initialized: C:\Users\penlly\Desktop\DMPCzt2\DPF_ZT_DMPC_Final
+CLGA V2.5 TPLF completed: C:\Users\penlly\Desktop\DMPCzt2\DPF_ZT_DMPC_Final\results_clga_v25\round10_final_20261202\r10_fallback_checks\N20_TPLF_R10_H0_ULTIMATE.mat; failures=0; fallbacks=0; proj=0; safety_int=0
+N20_TPLF_R10_H0_ULTIMATE collision=0 min=19.8029 fail=0 fallback=0 edgeValid=NaN
+DPF-ZT-DMPC source paths initialized: C:\Users\penlly\Desktop\DMPCzt2\DPF_ZT_DMPC_Final
+CLGA V2.5 TPLF completed: C:\Users\penlly\Desktop\DMPCzt2\DPF_ZT_DMPC_Final\results_clga_v25\round10_final_20261202\r10_fallback_checks\N20_TPLF_R10_DYNAMIC_ULTIMATE.mat; failures=0; fallbacks=0; proj=0; safety_int=4
+N20_TPLF_R10_DYNAMIC_ULTIMATE collision=0 min=19.1542 fail=0 fallback=0 edgeValid=0.873273

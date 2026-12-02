@@ -1,0 +1,3 @@
+Label,TriggerRule,CTH_ActiveVehSteps,TotalVehSteps,ActiveVehicles,ActiveStepSpan
+N20_TPF_SlowDrift_h08_DegradedGate_Fixed,online_any_incoming_v2v_gate_closed (gate_ij == 0),25,3600,10,steps 46..130 (t=4.5..12.9s)
+N20_TPF_SlowDrift_h08_DegradedGate_Dynamic,online_any_incoming_v2v_gate_closed (gate_ij == 0),25,3600,10,steps 46..130 (t=4.5..12.9s)

@@ -1,0 +1,22 @@
+DPF-ZT-DMPC source paths initialized: C:\Users\penlly\Desktop\DMPCzt2\DPF_ZT_DMPC_Final
+DPF-ZT-DMPC source paths initialized: C:\Users\penlly\Desktop\DMPCzt2\DPF_ZT_DMPC_Final
+CLGA V2.5 TPLF completed: C:\Users\penlly\Desktop\DMPCzt2\DPF_ZT_DMPC_Final\results_clga_v25\round8_20261202_validation\step0_manifest\N15_TPLF_V0_Outage_local_assumed.mat; failures=0; fallbacks=0; proj=0; safety_int=0
+DPF-ZT-DMPC source paths initialized: C:\Users\penlly\Desktop\DMPCzt2\DPF_ZT_DMPC_Final
+CLGA V2.5 TPLF completed: C:\Users\penlly\Desktop\DMPCzt2\DPF_ZT_DMPC_Final\results_clga_v25\round8_20261202_validation\step0_manifest\N15_TPLF_V0_Outage_constant_velocity_ego.mat; failures=0; fallbacks=0; proj=0; safety_int=0
+            Policy             StartStep    EndStep     Edge       Eps         KKT          FD         AbsError      Scheme  
+    _______________________    _________    _______    _______    ______    _________    _________    __________    _________
+
+    "local_assumed"                2           6       "[3 2]"     0.001    -0.017296    -0.017296    4.2676e-09    "central"
+    "local_assumed"                2           6       "[3 2]"    0.0001    -0.017296    -0.017296    1.9751e-07    "central"
+    "local_assumed"                2           6       "[3 2]"     1e-05    -0.017296    -0.017296    1.2156e-07    "central"
+    "local_assumed"                2           6       "[3 1]"     0.001    -0.035291    -0.035291     7.615e-07    "central"
+    "local_assumed"                2           6       "[3 1]"    0.0001    -0.035291    -0.035291    4.3332e-11    "central"
+    "local_assumed"                2           6       "[3 1]"     1e-05    -0.035291    -0.035291    3.2469e-07    "central"
+    "constant_velocity_ego"        2           6       "[3 2]"     0.001    -0.017296    -0.017296    1.3844e-08    "central"
+    "constant_velocity_ego"        2           6       "[3 2]"    0.0001    -0.017296    -0.017296    1.0895e-07    "central"
+    "constant_velocity_ego"        2           6       "[3 2]"     1e-05    -0.017296    -0.017294    2.3143e-06    "central"
+    "constant_velocity_ego"        2           6       "[3 1]"     0.001    -0.035291    -0.035291    7.6794e-07    "central"
+    "constant_velocity_ego"        2           6       "[3 1]"    0.0001    -0.035291    -0.035291    4.7077e-07    "central"
+    "constant_velocity_ego"        2           6       "[3 1]"     1e-05    -0.035291    -0.035291     1.792e-07    "central"
+
+ONLINE_V0_PARITY 12 comparisons max abs error=2.31428e-06

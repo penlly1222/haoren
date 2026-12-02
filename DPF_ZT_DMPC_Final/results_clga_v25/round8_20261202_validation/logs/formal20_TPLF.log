@@ -1,0 +1,28 @@
+DPF-ZT-DMPC source paths initialized: C:\Users\penlly\Desktop\DMPCzt2\DPF_ZT_DMPC_Final
+DPF-ZT-DMPC source paths initialized: C:\Users\penlly\Desktop\DMPCzt2\DPF_ZT_DMPC_Final
+
+--- Running N=20 Experiment: N20_TPLF_NoAttack_V25 ---
+DPF-ZT-DMPC source paths initialized: C:\Users\penlly\Desktop\DMPCzt2\DPF_ZT_DMPC_Final
+CLGA V2.5 TPLF completed: C:\Users\penlly\Desktop\DMPCzt2\DPF_ZT_DMPC_Final\results_clga_v25\round8_20261202_validation\formal20_TPLF\N20_TPLF_NoAttack_V25.mat; failures=0; fallbacks=0; proj=0; safety_int=0
+
+--- Running N=20 Experiment: N20_TPLF_NoAttack_FallbackOnly ---
+DPF-ZT-DMPC source paths initialized: C:\Users\penlly\Desktop\DMPCzt2\DPF_ZT_DMPC_Final
+CLGA V2.5 TPLF completed: C:\Users\penlly\Desktop\DMPCzt2\DPF_ZT_DMPC_Final\results_clga_v25\round8_20261202_validation\formal20_TPLF\N20_TPLF_NoAttack_FallbackOnly.mat; failures=0; fallbacks=0; proj=0; safety_int=0
+
+--- Running N=20 Experiment: N20_TPLF_Formal_FDI_Mixed ---
+DPF-ZT-DMPC source paths initialized: C:\Users\penlly\Desktop\DMPCzt2\DPF_ZT_DMPC_Final
+CLGA V2.5 TPLF completed: C:\Users\penlly\Desktop\DMPCzt2\DPF_ZT_DMPC_Final\results_clga_v25\round8_20261202_validation\formal20_TPLF\N20_TPLF_Formal_FDI_Mixed.mat; failures=0; fallbacks=0; proj=0; safety_int=0
+
+--- Running N=20 Experiment: N20_TPLF_PacketLoss ---
+DPF-ZT-DMPC source paths initialized: C:\Users\penlly\Desktop\DMPCzt2\DPF_ZT_DMPC_Final
+CLGA V2.5 TPLF completed: C:\Users\penlly\Desktop\DMPCzt2\DPF_ZT_DMPC_Final\results_clga_v25\round8_20261202_validation\formal20_TPLF\N20_TPLF_PacketLoss.mat; failures=0; fallbacks=0; proj=0; safety_int=0
+
+--- Running N=20 Experiment: N20_TPLF_SlowDrift_Combined ---
+DPF-ZT-DMPC source paths initialized: C:\Users\penlly\Desktop\DMPCzt2\DPF_ZT_DMPC_Final
+CLGA V2.5 TPLF completed: C:\Users\penlly\Desktop\DMPCzt2\DPF_ZT_DMPC_Final\results_clga_v25\round8_20261202_validation\formal20_TPLF\N20_TPLF_SlowDrift_Combined.mat; failures=0; fallbacks=0; proj=0; safety_int=0
+
+--- Running N=20 Experiment: N20_TPLF_Occlusion_Brake_Disturb ---
+DPF-ZT-DMPC source paths initialized: C:\Users\penlly\Desktop\DMPCzt2\DPF_ZT_DMPC_Final
+CLGA V2.5 TPLF completed: C:\Users\penlly\Desktop\DMPCzt2\DPF_ZT_DMPC_Final\results_clga_v25\round8_20261202_validation\formal20_TPLF\N20_TPLF_Occlusion_Brake_Disturb.mat; failures=0; fallbacks=0; proj=0; safety_int=0
+
+N=20 Experiments (TPLF) saved to: C:\Users\penlly\Desktop\DMPCzt2\DPF_ZT_DMPC_Final\results_clga_v25\round8_20261202_validation\formal20_TPLF\Platoon20_Metrics_TPLF.csv
