@@ -10,3 +10,6 @@ slprj/
 Thumbs.db
 Desktop.ini
 .DS_Store
+
+# Local GitHub Release archive packages
+release_packages/
