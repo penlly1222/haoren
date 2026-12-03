@@ -1,5 +1,9 @@
 # MATLAB large data & temporary files
 *.mat
+# Allow final unified paper experiment .mat data
+!DPF_ZT_DMPC_Final/results_clga_v25/paper_unified_20261202/**/*.mat
+!DPF_ZT_DMPC_Final/results_clga_v25/paper_unified_20261202_ablation15/**/*.mat
+!DPF_ZT_DMPC_Final/results_clga_v25/paper_unified_20261202_platoon20/**/*.mat
 *.asv
 *.autosave
 *.mex*

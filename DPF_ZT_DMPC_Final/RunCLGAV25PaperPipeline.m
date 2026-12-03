@@ -37,10 +37,24 @@ fprintf('  CLGA V2.5 Unified Paper Pipeline (run_id = %s)\n', run_id);
 fprintf('==============================================================\n');
 
 % Step 1: 15-Vehicle 9-Method Benchmark & Ablation (TPF + TPLF)
-tblAblation = RunCLGAV25Ablation('ALL', ablId, skipExistingSims);
+ablSumMat = fullfile(ablDir, 'Ablation_Summary_ALL.mat');
+if skipExistingSims && isfile(ablSumMat) && isfile(fullfile(ablDir, 'Ablation_Metrics_ALL.csv'))
+    tmpA = load(ablSumMat, 'tbl');
+    tblAblation = tmpA.tbl;
+    fprintf('[PaperPipeline] Reusing summarized 15-veh table: %s\n', fullfile(ablDir, 'Ablation_Metrics_ALL.csv'));
+else
+    tblAblation = RunCLGAV25Ablation('ALL', ablId, skipExistingSims);
+end
 
 % Step 2: 20-Vehicle 7-Scenario Extended Platoon Suite (TPF + TPLF)
-tblPlatoon20 = RunCLGAV25Platoon20Experiments('ALL', p20Id, skipExistingSims);
+p20SumMat = fullfile(p20Dir, 'Platoon20_Summary_ALL.mat');
+if skipExistingSims && isfile(p20SumMat) && isfile(fullfile(p20Dir, 'Platoon20_Metrics_ALL.csv'))
+    tmpP = load(p20SumMat, 'tbl');
+    tblPlatoon20 = tmpP.tbl;
+    fprintf('[PaperPipeline] Reusing summarized 20-veh table: %s\n', fullfile(p20Dir, 'Platoon20_Metrics_ALL.csv'));
+else
+    tblPlatoon20 = RunCLGAV25Platoon20Experiments('ALL', p20Id, skipExistingSims);
+end
 
 % Step 3: Ensure S1/S2 diagnostic verification archive exists
 diagDir = fullfile(projectRoot, 'results_clga_v25', 'round3_20261130', 's1_s2_branch_diag');

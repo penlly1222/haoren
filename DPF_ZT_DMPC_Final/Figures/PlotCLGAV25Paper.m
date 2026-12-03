@@ -22,13 +22,13 @@ SetupPaths();
 
 resRoot = fullfile(projectRoot, 'results_clga_v25');
 if nargin < 1 || isempty(ablationDir)
-    ablationDir = resolve_best_dir(resRoot, {'paper_ablation_15veh_unified', 'ablation_15veh_formal'});
+    ablationDir = resolve_best_dir(resRoot, {'paper_unified_20261202_ablation15', 'paper_ablation_15veh_unified', 'ablation_15veh_formal'});
 end
 if nargin < 2 || isempty(platoon20Dir)
-    platoon20Dir = resolve_best_dir(resRoot, {'paper_platoon_20veh_unified', 'platoon_20veh_formal'});
+    platoon20Dir = resolve_best_dir(resRoot, {'paper_unified_20261202_platoon20', 'paper_platoon_20veh_unified', 'platoon_20veh_formal'});
 end
 if nargin < 3 || isempty(outputDir)
-    outputDir = fullfile(resRoot, 'figures_paper_clga_v25');
+    outputDir = fullfile(resRoot, 'paper_unified_20261202', 'figures');
 end
 if nargin < 4 || isempty(diagDir)
     diagDir = resolve_best_dir(resRoot, { ...
@@ -274,7 +274,7 @@ tl = tiledlayout(fig, 3, 2, 'TileSpacing', 'compact', 'Padding', 'compact');
 
 % (a) Unobservable edge (6,4) DPF factors (blind to slow drift!)
 ax1 = nexttile(tl, 1); hold(ax1, 'on'); grid(ax1, 'on');
-ylim(ax1, [-0.05, 1.08]); xlim(ax1, [0, t(end)]);
+ylim(ax1, [-0.18, 1.08]); xlim(ax1, [0, t(end)]);
 shade_mask(ax1, t, sd64, [0.80 0.88 0.98], 0.45);
 plot(ax1, t, STpf.lambda_run_history(:, 6, 4), '-',  'Color', [0.12 0.46 0.72], 'LineWidth', 1.9, 'DisplayName', '\lambda_{6,4}^{run}');
 plot(ax1, t, STpf.lambda_term_history(:, 6, 4), '--', 'Color', [0.86 0.42 0.08], 'LineWidth', 1.8, 'DisplayName', '\lambda_{6,4}^{ter}');
@@ -286,7 +286,7 @@ style_axis(ax1);
 
 % (b) Observable edge (10,9) packet loss & freeze + (18,17) mixed FDI
 ax2 = nexttile(tl, 2); hold(ax2, 'on'); grid(ax2, 'on');
-ylim(ax2, [-0.05, 1.08]); xlim(ax2, [0, t(end)]);
+ylim(ax2, [-0.22, 1.08]); xlim(ax2, [0, t(end)]);
 shade_mask(ax2, t, pl109, [0.95 0.90 0.74], 0.50);
 shade_mask(ax2, t, fdi18, [0.93 0.78 0.78], 0.42);
 stairs(ax2, t, STpf.clga_results.gate_hist(:, 10, 9), '-', 'Color', [0.76 0.52 0.04], 'LineWidth', 1.8, 'DisplayName', 'g_{10,9} (loss)');
@@ -294,12 +294,12 @@ plot(ax2, t, STpf.lambda_run_history(:, 18, 17), '-', 'Color', [0.78 0.18 0.18],
 plot(ax2, t, STpf.lambda_term_history(:, 18, 17), '--', 'Color', [0.48 0.16 0.58], 'LineWidth', 1.7, 'DisplayName', '\lambda_{18,17}^{ter} (FDI)');
 ylabel(ax2, 'DPF / Gate');
 title(ax2, '(b) Observable Edges (10\leftarrow9 Loss, 18\leftarrow17 FDI)');
-legend(ax2, 'Location', 'southwest', 'Orientation', 'horizontal', 'Box', 'off', 'FontSize', 8.2);
+legend(ax2, 'Location', 'southwest', 'Orientation', 'horizontal', 'Box', 'off', 'FontSize', 8.0);
 style_axis(ax2);
 
 % (c) Window continuous authorization c_{6,4}[m] (Proposed KKT vs No-Grad Heuristic vs TPLF)
 ax3 = nexttile(tl, 3); hold(ax3, 'on'); grid(ax3, 'on');
-ylim(ax3, [0, 1.05]); xlim(ax3, [0, t(end)]);
+ylim(ax3, [0, 1.34]); xlim(ax3, [0, t(end)]);
 shade_mask(ax3, t, sd64, [0.80 0.88 0.98], 0.45);
 if hasNoDir
     stairs(ax3, t, SNoDir.clga_results.c_hist(:, 6, 4), '-.', 'Color', [0.80 0.22 0.18], 'LineWidth', 1.9, ...
@@ -310,9 +310,10 @@ stairs(ax3, t, STplf.clga_results.c_hist(:, 6, 4), '--', 'Color', [0.14 0.58 0.3
     'DisplayName', 'CLGA V2.5 c_{6,4} (TPLF)');
 stairs(ax3, t, STpf.clga_results.c_hist(:, 6, 4), '-', 'Color', [0.08 0.32 0.68], 'LineWidth', 2.2, ...
     'DisplayName', 'CLGA V2.5 c_{6,4} (TPF)');
+yticks(ax3, 0:0.25:1.0);
 ylabel(ax3, 'Auth c_{6,4}[m]');
 title(ax3, '(c) Closed-Loop Gradient Suppresses Unobservable Drift');
-legend(ax3, 'Location', 'best', 'Box', 'off', 'FontSize', 8.2);
+legend(ax3, 'Location', 'north', 'NumColumns', 2, 'Box', 'off', 'FontSize', 7.8);
 style_axis(ax3);
 
 % (d) Authorization freeze on full-window outage c_{10,9} & c_{14,12} slow drift
@@ -393,25 +394,25 @@ tl = tiledlayout(fig, 2, 2, 'TileSpacing', 'compact', 'Padding', 'compact');
 % (a) Relative terminal position candidate vs projected target
 ax1 = nexttile(tl, 1); hold(ax1, 'on'); grid(ax1, 'on');
 valsP = [rawP(ctrlIdx); appP(ctrlIdx)];
-ylim(ax1, [min(valsP)-2, max(valsP)+2]); xlim(ax1, [0, t(end)]);
+ylim(ax1, [min(valsP)-2, max(valsP)+4]); xlim(ax1, [0, t(end)]);
 shade_mask(ax1, t, projAct, [0.88 0.84 0.96], 0.50);
-plot(ax1, t(ctrlIdx), rawP(ctrlIdx), '--', 'Color', [0.82 0.32 0.12], 'LineWidth', 1.8, 'DisplayName', 'Raw \bar{p}_{i,T} - p_i');
-plot(ax1, t(ctrlIdx), appP(ctrlIdx), '-',  'Color', [0.08 0.32 0.68], 'LineWidth', 2.1, 'DisplayName', 'Projected p_{i,T}^\star - p_i');
+plot(ax1, t(ctrlIdx), rawP(ctrlIdx), '--', 'Color', [0.82 0.32 0.12], 'LineWidth', 1.8, 'DisplayName', 'Raw p_{i,T}^{raw} - p_i');
+plot(ax1, t(ctrlIdx), appP(ctrlIdx), '-',  'Color', [0.08 0.32 0.68], 'LineWidth', 2.1, 'DisplayName', 'Projected p_{i,T}^* - p_i');
 ylabel(ax1, 'Horizon \Delta p_T (m)');
 title(ax1, sprintf('(a) V%d Terminal Position Projection (Hard Brake)', vPick));
-legend(ax1, 'Location', 'best', 'Box', 'off', 'FontSize', 8.5);
+legend(ax1, 'Location', 'northwest', 'Box', 'off', 'FontSize', 8.5);
 style_axis(ax1);
 
 % (b) Terminal velocity candidate vs projected target
 ax2 = nexttile(tl, 2); hold(ax2, 'on'); grid(ax2, 'on');
 valsV = [rawV(ctrlIdx); appV(ctrlIdx)];
-ylim(ax2, [max(0, min(valsV)-1.5), max(valsV)+1.5]); xlim(ax2, [0, t(end)]);
+ylim(ax2, [max(0, min(valsV)-1.5), max(valsV)+2.5]); xlim(ax2, [0, t(end)]);
 shade_mask(ax2, t, projAct, [0.88 0.84 0.96], 0.50);
-plot(ax2, t(ctrlIdx), rawV(ctrlIdx), '--', 'Color', [0.82 0.32 0.12], 'LineWidth', 1.8, 'DisplayName', 'Raw \bar{v}_{i,T}');
-plot(ax2, t(ctrlIdx), appV(ctrlIdx), '-',  'Color', [0.08 0.32 0.68], 'LineWidth', 2.1, 'DisplayName', 'Projected v_{i,T}^\star');
+plot(ax2, t(ctrlIdx), rawV(ctrlIdx), '--', 'Color', [0.82 0.32 0.12], 'LineWidth', 1.8, 'DisplayName', 'Raw v_{i,T}^{raw}');
+plot(ax2, t(ctrlIdx), appV(ctrlIdx), '-',  'Color', [0.08 0.32 0.68], 'LineWidth', 2.1, 'DisplayName', 'Projected v_{i,T}^*');
 ylabel(ax2, 'Terminal Speed (m/s)');
 title(ax2, sprintf('(b) V%d Terminal Velocity Projection', vPick));
-legend(ax2, 'Location', 'best', 'Box', 'off', 'FontSize', 8.5);
+legend(ax2, 'Location', 'northwest', 'Box', 'off', 'FontSize', 8.5);
 style_axis(ax2);
 
 % (c) Equilibrium torque residual |T_N - h(v_N)| across ALL 20 vehicles
@@ -421,26 +422,27 @@ resPosMax = max(abs(SOcc.clga_results.proj_res_pos_hist(ctrlIdx, :)), [], 2, 'om
 semilogy(ax3, t(ctrlIdx), max(resEqMax, 1e-16), '-', 'Color', [0.08 0.32 0.68], 'LineWidth', 1.8, ...
     'DisplayName', 'max_i |T_N - h_i(v_N)| (N\cdotm)');
 semilogy(ax3, t(ctrlIdx), max(resPosMax, 1e-16), '--', 'Color', [0.14 0.58 0.34], 'LineWidth', 1.7, ...
-    'DisplayName', 'max_i |p_N - p_{i,T}^\star| (m)');
-yline(ax3, 1e-4, ':r', 'Tol = 10^{-4}', 'LineWidth', 1.3, 'HandleVisibility', 'off');
-set(ax3, 'YScale', 'log'); ylim(ax3, [1e-16, 1e-2]); xlim(ax3, [0, t(end)]);
+    'DisplayName', 'max_i |p_N - p_{i,T}^*| (m)');
+yline(ax3, 1e-4, ':r', 'Tol = 10^{-4}', 'LineWidth', 1.3, ...
+    'LabelHorizontalAlignment', 'right', 'LabelVerticalAlignment', 'top', 'HandleVisibility', 'off');
+set(ax3, 'YScale', 'log'); ylim(ax3, [1e-16, 1e-1]); xlim(ax3, [0, t(end)]);
 xlabel(ax3, 'Time (s)'); ylabel(ax3, 'Witness Residual');
 title(ax3, '(c) Verified Equilibrium & Position Residuals');
-legend(ax3, 'Location', 'northeast', 'Box', 'off', 'FontSize', 8.2);
+legend(ax3, 'Location', 'northwest', 'Box', 'off', 'FontSize', 8.2);
 style_axis(ax3);
 
-% (d) 2D Output Projection Vectors (\bar{y}_T -> y_T^\star) on S1 & Hard Braking
+% (d) 2D Output Projection Vectors (y_T^{raw} -> y_T^*) on S1 & Hard Braking
 ax4 = nexttile(tl, 4); hold(ax4, 'on'); grid(ax4, 'on');
 actIdx = find(projAct & (1:numel(t))' >= 2);
 subIdx = actIdx(1:max(1, round(numel(actIdx)/18)):end);
-hRawPts = plot(ax4, rawP(subIdx), rawV(subIdx), 'o', 'Color', [0.82 0.32 0.12], ...
-    'MarkerFaceColor', [0.96 0.68 0.54], 'MarkerSize', 5.5, 'DisplayName', 'Unreachable \bar{y}_{i,T}');
-hAppPts = plot(ax4, appP(subIdx), appV(subIdx), 's', 'Color', [0.08 0.32 0.68], ...
-    'MarkerFaceColor', [0.08 0.32 0.68], 'MarkerSize', 5.5, 'DisplayName', 'Exact Projected y_{i,T}^\star');
+plot(ax4, rawP(subIdx), rawV(subIdx), 'o', 'Color', [0.82 0.32 0.12], ...
+    'MarkerFaceColor', [0.96 0.68 0.54], 'MarkerSize', 5.5, 'DisplayName', 'Unreachable y_{i,T}^{raw}');
+plot(ax4, appP(subIdx), appV(subIdx), 's', 'Color', [0.08 0.32 0.68], ...
+    'MarkerFaceColor', [0.08 0.32 0.68], 'MarkerSize', 5.5, 'DisplayName', 'Projected y_{i,T}^*');
 for ii = 1:numel(subIdx)
     idx = subIdx(ii);
     plot(ax4, [rawP(idx), appP(idx)], [rawV(idx), appV(idx)], '-', ...
-        'Color', [0.45 0.45 0.45 0.65], 'LineWidth', 1.0, 'HandleVisibility', 'off');
+        'Color', [0.58 0.58 0.58], 'LineWidth', 1.0, 'HandleVisibility', 'off');
 end
 % Also overlay S1 V3 active projection points
 PS1 = get_pos(SS1);
@@ -450,16 +452,16 @@ if ~isempty(s1Act)
     aPs1 = SS1.applied_terminal_target_hist(s1Act, 3, 1) - PS1(s1Act, 3);
     rVs1 = SS1.raw_terminal_target_hist(s1Act, 3, 2);
     aVs1 = SS1.applied_terminal_target_hist(s1Act, 3, 2);
-    plot(ax4, rPs1, rVs1, '^', 'Color', [0.56 0.18 0.62], 'MarkerSize', 6, 'LineWidth', 1.4, 'DisplayName', 'S1 Bias \bar{y}_{3,T}');
-    plot(ax4, aPs1, aVs1, 'd', 'Color', [0.14 0.58 0.34], 'MarkerFaceColor', [0.14 0.58 0.34], 'MarkerSize', 6, 'DisplayName', 'S1 Projected y_{3,T}^\star');
+    plot(ax4, rPs1, rVs1, '^', 'Color', [0.56 0.18 0.62], 'MarkerSize', 6, 'LineWidth', 1.4, 'DisplayName', 'S1 Bias y_{3,T}^{raw}');
+    plot(ax4, aPs1, aVs1, 'd', 'Color', [0.14 0.58 0.34], 'MarkerFaceColor', [0.14 0.58 0.34], 'MarkerSize', 6, 'DisplayName', 'S1 Projected y_{3,T}^*');
     for ii = 1:numel(s1Act)
         plot(ax4, [rPs1(ii), aPs1(ii)], [rVs1(ii), aVs1(ii)], '-', 'Color', [0.56 0.18 0.62], 'LineWidth', 1.1, 'HandleVisibility', 'off');
     end
 end
 xlabel(ax4, 'Relative Terminal Position p_T - p_i (m)');
 ylabel(ax4, 'Terminal Speed v_T (m/s)');
-title(ax4, '(d) 2D Output Projection \bar{y}_{i,T} \mapsto y_{i,T}^\star');
-legend(ax4, 'Location', 'best', 'Box', 'off', 'FontSize', 8.0);
+title(ax4, '(d) 2D Output Projection y_{i,T}^{raw} \rightarrow y_{i,T}^*');
+legend(ax4, 'Location', 'southeast', 'Box', 'off', 'FontSize', 8.0);
 style_axis(ax4);
 
 rec = export_pub_fig(fig, outputDir, 'Fig4_TerminalProjection_2Stage', ...
@@ -511,23 +513,24 @@ t20 = SOccTpf.time(:);
 minGapOccTpf = compute_min_gap_series(SOccTpf);
 minGapOccTpl = compute_min_gap_series(SOccTpl);
 minGapFbSafe = compute_min_gap_series(SFbSafe);
-ylim(ax2, [-6, 22]); xlim(ax2, [0, t20(end)]);
+ylim(ax2, [-6.5, 28.0]); xlim(ax2, [0, t20(end)]);
 if hasH0Crash
     minGapCrash = compute_min_gap_series(SH0Crash);
     plot(ax2, SH0Crash.time(:), max(minGapCrash, -5.8), ':', 'Color', [0.78 0.14 0.14], 'LineWidth', 1.9, ...
         'DisplayName', 'TPF c=0, h=0 (collision)');
 end
 plot(ax2, t20, minGapFbSafe, '-.', 'Color', [0.14 0.58 0.34], 'LineWidth', 1.9, ...
-    'DisplayName', 'TPF c=0 + Auto-CTH (h=0.8 s)');
+    'DisplayName', 'TPF c=0 + Auto-CTH');
 plot(ax2, t20, minGapOccTpl, '--', 'Color', [0.52 0.22 0.64], 'LineWidth', 1.9, ...
-    'DisplayName', 'TPLF HardBrake+Occ+Dist');
+    'DisplayName', 'TPLF Brake+Occ+Dist');
 plot(ax2, t20, minGapOccTpf, '-',  'Color', [0.08 0.32 0.68], 'LineWidth', 2.2, ...
-    'DisplayName', 'TPF HardBrake+Occ+Dist');
+    'DisplayName', 'TPF Brake+Occ+Dist');
 yline(ax2, 5.0, '--r', 'd_{min}=5 m', 'LineWidth', 1.3, 'HandleVisibility', 'off');
 yline(ax2, 0.0, '-k', 'Collision=0 m', 'LineWidth', 1.0, 'HandleVisibility', 'off');
+yticks(ax2, -5:5:20);
 xlabel(ax2, 'Time (s)'); ylabel(ax2, 'Min Platoon Gap (m)');
 title(ax2, '(b) 20-Veh Minimum Gap & Revocation Stabilization');
-legend(ax2, 'Location', 'southwest', 'Box', 'off', 'FontSize', 7.8);
+legend(ax2, 'Location', 'north', 'NumColumns', 2, 'Box', 'off', 'FontSize', 7.6);
 style_axis(ax2);
 
 % (c) 5-step predecessor position envelope coverage margin p_{act}(k+5) - p_{LB}(k+5|k)
@@ -537,8 +540,9 @@ plot(ax3, tCov, minMarginOrd, '-', 'Color', [0.08 0.32 0.68], 'LineWidth', 2.0, 
     'DisplayName', 'Min ordinary lead margin (h=5)');
 plot(ax3, tCov, minMarginV0, '--', 'Color', [0.14 0.58 0.34], 'LineWidth', 1.9, ...
     'DisplayName', 'V0 leader margin (h=5)');
-yline(ax3, 0.0, '--r', 'Violation bound = 0 m (0/3500 viol)', 'LineWidth', 1.3, 'HandleVisibility', 'off');
-ylim(ax3, [-0.15, max([minMarginOrd; minMarginV0]) * 1.15]); xlim(ax3, [0, t20(end)]);
+yline(ax3, 0.0, '--r', 'Violation bound = 0 m (0/3510 viol)', 'LineWidth', 1.3, ...
+    'LabelVerticalAlignment', 'bottom', 'LabelHorizontalAlignment', 'right', 'HandleVisibility', 'off');
+ylim(ax3, [-0.18, max([minMarginOrd; minMarginV0]) * 1.22]); xlim(ax3, [0, t20(end)]);
 xlabel(ax3, 'Window Start Time (s)'); ylabel(ax3, 'p_{act} - p_{LB} at h=5 (m)');
 title(ax3, '(c) 5-Step Predecessor Envelope Margin (0 Violations)');
 legend(ax3, 'Location', 'northwest', 'Box', 'off', 'FontSize', 8.2);
@@ -556,15 +560,16 @@ else
 end
 age8Plot  = min(age8, 6);  age8Plot(~isfinite(age8)) = 6;
 age16Plot = min(age16, 6); age16Plot(~isfinite(age16)) = 6;
+ylim(ax4, [-0.3, 7.6]); xlim(ax4, [0, t20(end)]);
 shade_mask(ax4, t20, (t20 >= 3.5 & t20 < 4.5) | (t20 >= 8.0 & t20 < 9.0), [0.95 0.90 0.74], 0.45);
-stairs(ax4, t20(cIdx), age8Plot,  '-',  'Color', [0.08 0.32 0.68], 'LineWidth', 2.0, 'DisplayName', 'V8 obs age (occ [3.5,4.5)s)');
-stairs(ax4, t20(cIdx), age16Plot, '--', 'Color', [0.82 0.32 0.12], 'LineWidth', 1.9, 'DisplayName', 'V16 obs age (occ [8.0,9.0)s)');
-yline(ax4, 5, ':k', 'Max cache = 5 steps (>5: unverified brake)', 'LineWidth', 1.2, 'HandleVisibility', 'off');
-ylim(ax4, [-0.3, 6.8]); xlim(ax4, [0, t20(end)]);
+stairs(ax4, t20(cIdx), age8Plot,  '-',  'Color', [0.08 0.32 0.68], 'LineWidth', 2.0, 'DisplayName', 'V8 age ([3.5,4.5)s)');
+stairs(ax4, t20(cIdx), age16Plot, '--', 'Color', [0.82 0.32 0.12], 'LineWidth', 1.9, 'DisplayName', 'V16 age ([8.0,9.0)s)');
+yline(ax4, 5, ':k', 'Max cache = 5 steps', 'LineWidth', 1.2, ...
+    'LabelHorizontalAlignment', 'right', 'LabelVerticalAlignment', 'bottom', 'HandleVisibility', 'off');
 yticks(ax4, 0:6); yticklabels(ax4, {'0 (fresh)','1','2','3','4','5','>5 (no obs)'});
 xlabel(ax4, 'Time (s)'); ylabel(ax4, 'Lead Obs Age (steps)');
 title(ax4, '(d) Radar Occlusion Cache & Unverified Fallback');
-legend(ax4, 'Location', 'northwest', 'Box', 'off', 'FontSize', 8.2);
+legend(ax4, 'Location', 'north', 'Orientation', 'horizontal', 'Box', 'off', 'FontSize', 8.0);
 style_axis(ax4);
 
 rec = export_pub_fig(fig, outputDir, 'Fig5_SafetyFilter_And_Envelope', ...
@@ -577,7 +582,8 @@ end
 function rec = make_fig6_kkt_fd_and_counterfactual(platoon20Dir, diagDir, outputDir)
 fprintf('  [6/7] Fig6_KKT_vs_ClosedLoopFD...\n');
 fdCsv = fullfile(diagDir, 'S1_S2_Branch_Verification.csv');
-Tfd = readtable(fdCsv);
+Tfd = readtable(fdCsv, 'Delimiter', ',', 'VariableNamingRule', 'preserve');
+caseCol = string(Tfd.(Tfd.Properties.VariableNames{1}));
 S1Tpf = load(fullfile(diagDir, 'S1_TPF.mat'));
 S2Tpf = load(fullfile(diagDir, 'S2_TPF.mat'));
 P20Sum = load(fullfile(platoon20Dir, 'Platoon20_Summary_ALL.mat'));
@@ -595,29 +601,32 @@ combos = { ...
     "S2", "TPLF", "(3,2)", '--v', [0.56 0.22 0.64]; ...
     "S2", "TPLF", "(3,1)", ':p',  [0.76 0.52 0.04]};
 for c = 1:size(combos, 1)
-    m = string(Tfd.Case) == combos{c,1} & string(Tfd.Topology) == combos{c,2} & string(Tfd.Edge) == combos{c,3};
+    m = caseCol == combos{c,1} & string(Tfd.Topology) == combos{c,2} & string(Tfd.Edge) == combos{c,3};
     sub = Tfd(m & isfinite(Tfd.RelErr), :);
     loglog(ax1, sub.Eps, max(sub.RelErr, 1e-8), combos{c,4}, 'Color', combos{c,5}, ...
         'LineWidth', 1.7, 'MarkerSize', 5.5, ...
         'DisplayName', sprintf('%s %s %s', combos{c,1}, combos{c,2}, combos{c,3}));
 end
 set(ax1, 'XScale', 'log', 'YScale', 'log', 'XDir', 'reverse');
+ylim(ax1, [1e-7, 1e-1]);
 yline(ax1, 1e-2, ':r', '1% gate', 'LineWidth', 1.1, 'HandleVisibility', 'off');
 xlabel(ax1, 'Perturbation Step \epsilon (log, decreasing \rightarrow)');
 ylabel(ax1, 'Relative Error |q_{KKT} - q_{FD}| / |q|');
 title(ax1, '(a) Multi-Scale KKT vs Closed-Loop FD Convergence');
-legend(ax1, 'Location', 'northwest', 'Box', 'off', 'FontSize', 7.6, 'NumColumns', 2);
+legend(ax1, 'Location', 'southwest', 'Box', 'off', 'FontSize', 7.6, 'NumColumns', 2);
 style_axis(ax1);
 
 % (b) Exact q_KKT vs q_FD (eps=1e-4) across all 8 S1/S2 edges
 ax2 = nexttile(tl, 2); hold(ax2, 'on'); grid(ax2, 'on');
-sub1e4 = Tfd(abs(Tfd.Eps - 1e-4) < 1e-12, :);
-xCats = categorical(strcat(string(sub1e4.Case), "-", string(sub1e4.Topology), " ", string(sub1e4.Edge)));
+m1e4 = abs(Tfd.Eps - 1e-4) < 1e-12;
+sub1e4 = Tfd(m1e4, :);
+case1e4 = caseCol(m1e4);
+xCats = categorical(strcat(case1e4, "-", string(sub1e4.Topology), " ", string(sub1e4.Edge)));
 xCats = reordercats(xCats, cellstr(xCats));
 b = bar(ax2, xCats, [sub1e4.q_KKT, sub1e4.qFD], 'grouped');
 b(1).FaceColor = [0.10 0.36 0.68]; b(1).DisplayName = 'Analytical q_{KKT}';
 b(2).FaceColor = [0.88 0.48 0.16]; b(2).DisplayName = 'Closed-Loop q_{FD} (\epsilon=10^{-4})';
-ylabel(ax2, 'Window Gradient \hat{q}_{i,j}');
+ylabel(ax2, 'Window Gradient q_{i,j}[m]');
 title(ax2, '(b) Analytical KKT vs Closed-Loop Replay FD');
 legend(ax2, 'Location', 'northwest', 'Box', 'off', 'FontSize', 8.3);
 style_axis(ax2);
@@ -632,7 +641,7 @@ repS2 = ReplayCLGAWindow(wS2.snapshot, wS2.exogTape, wS2.cBefore, S2Tpf.clga_opt
     struct('computeFD', true, 'computeLayerBreakdown', true, 'fdEpsList', 1e-4));
 lb1 = repS1.fdReport.perEdge(1).layerBreakdown{1};
 lb2 = repS2.fdReport.perEdge(1).layerBreakdown{1};
-layerNames = categorical({'Terminal Dy^\star','Safety u^A','State S_x','Broadcast P_a','Step Loss D_\ell'});
+layerNames = categorical({'Terminal Dy^*','Safety u^A','State S_x','Broadcast P_a','Step Loss D_l'});
 layerNames = reordercats(layerNames, cellstr(layerNames));
 valsL = max(1e-10, [ ...
     lb1.maxErrTerminal, lb2.maxErrTerminal; ...
@@ -664,7 +673,7 @@ cCat = categorical(cfLabels); cCat = reordercats(cCat, cfLabels);
 bC = bar(ax4, cCat, cfVals, 0.55);
 bC.FaceColor = [0.18 0.44 0.72];
 yline(ax4, 0, '--k', 'LineWidth', 1.0);
-ylabel(ax4, '\hat{V}_{i,j}[m] = \hat{L}^{-j} - L^A (\times 10^{-3})');
+ylabel(ax4, 'V_{i,j}[m] = L^{-j} - L^A (\times 10^{-3})');
 title(ax4, '(d) Offline Counterfactual Value Eq. (29) (V3 Attacked Win)');
 style_axis(ax4);
 
@@ -677,8 +686,9 @@ end
 % =========================================================================
 function rec = make_fig7_ablation_platoon_timing(ablationDir, platoon20Dir, outputDir)
 fprintf('  [7/7] Fig7_Ablation15_Platoon20_Timing...\n');
-Tabl = readtable(fullfile(ablationDir, 'Ablation_Metrics_ALL.csv'));
-Tp20 = readtable(fullfile(platoon20Dir, 'Platoon20_Metrics_ALL.csv'));
+Tabl = readtable(fullfile(ablationDir, 'Ablation_Metrics_ALL.csv'), 'Delimiter', ',', 'VariableNamingRule', 'preserve');
+Tp20 = readtable(fullfile(platoon20Dir, 'Platoon20_Metrics_ALL.csv'), 'Delimiter', ',', 'VariableNamingRule', 'preserve');
+ablLabels = string(Tabl.(Tabl.Properties.VariableNames{1}));
 
 fig = figure('Visible', 'off', 'Units', 'centimeters', 'Position', [2 2 23.0 14.5], 'Color', 'w');
 tl = tiledlayout(fig, 2, 2, 'TileSpacing', 'compact', 'Padding', 'compact');
@@ -693,8 +703,8 @@ edTpf = NaN(numel(orderSuffix), 1); edTpl = NaN(numel(orderSuffix), 1);
 duTpf = NaN(numel(orderSuffix), 1); duTpl = NaN(numel(orderSuffix), 1);
 keepM = false(numel(orderSuffix), 1);
 for k = 1:numel(orderSuffix)
-    i1 = find(string(Tabl.Label) == "TPF_"  + orderSuffix{k}, 1);
-    i2 = find(string(Tabl.Label) == "TPLF_" + orderSuffix{k}, 1);
+    i1 = find(ablLabels == "TPF_"  + orderSuffix{k}, 1);
+    i2 = find(ablLabels == "TPLF_" + orderSuffix{k}, 1);
     if ~isempty(i1) && ~isempty(i2)
         keepM(k) = true;
         edTpf(k) = Tabl.Ed_RMS(i1);   edTpl(k) = Tabl.Ed_RMS(i2);
@@ -706,16 +716,23 @@ edMatPlot = [edTpf(keepM), edTpl(keepM)];
 duMatPlot = [duTpf(keepM), duTpl(keepM)];
 xAbl = categorical(shortKeep); xAbl = reordercats(xAbl, shortKeep);
 
-% (a) 15-veh Spacing RMS (capped cleanly if Original blows up, with text annotation)
+% (a) 15-veh Spacing RMS (capped cleanly when CTH or baseline exceeds range, with exact labels)
 ax1 = nexttile(tl, 1); hold(ax1, 'on'); grid(ax1, 'on');
-capEd = max(0.18, 1.30 * max(edMatPlot(2:end, :), [], 'all'));
-b1 = bar(ax1, xAbl, min(edMatPlot, capEd * 0.98), 'grouped');
+nonCthMask = ~strcmp(shortKeep, 'c=0 CTH');
+if any(nonCthMask)
+    capEd = max(0.24, 1.28 * max(edMatPlot(nonCthMask, :), [], 'all'));
+else
+    capEd = max(0.24, 1.25 * max(edMatPlot, [], 'all'));
+end
+b1 = bar(ax1, xAbl, min(edMatPlot, capEd * 0.96), 'grouped');
 b1(1).FaceColor = [0.08 0.32 0.68]; b1(1).DisplayName = 'TPF';
 b1(2).FaceColor = [0.14 0.58 0.34]; b1(2).DisplayName = 'TPLF';
-ylim(ax1, [0, capEd]);
-if edMatPlot(1,1) > capEd || edMatPlot(1,2) > capEd
-    text(ax1, 1, capEd * 0.91, sprintf('%.2f / %.2f', edMatPlot(1,1), edMatPlot(1,2)), ...
-        'HorizontalAlignment', 'center', 'FontSize', 7.5, 'Color', [0.3 0.3 0.3]);
+ylim(ax1, [0, capEd * 1.10]);
+for r = 1:size(edMatPlot, 1)
+    if any(edMatPlot(r, :) > capEd * 0.96)
+        text(ax1, r, capEd * 1.01, sprintf('%.2f/%.2f', edMatPlot(r,1), edMatPlot(r,2)), ...
+            'HorizontalAlignment', 'center', 'FontSize', 7.2, 'Color', [0.25 0.25 0.25]);
+    end
 end
 ylabel(ax1, 'Spacing Error RMS (m)');
 title(ax1, '(a) 15-Veh Benchmark & Ablation: Spacing RMS');
@@ -724,14 +741,21 @@ style_axis(ax1);
 
 % (b) 15-veh Control Smoothness DeltaU_RMS
 ax2 = nexttile(tl, 2); hold(ax2, 'on'); grid(ax2, 'on');
-capDu = max(140, 1.25 * max(duMatPlot(2:end, :), [], 'all'));
-b2 = bar(ax2, xAbl, min(duMatPlot, capDu * 0.98), 'grouped');
+ztMask = ~ismember(shortKeep, {'Orig', 'Zhang'});
+if any(ztMask)
+    capDu = max(145, 1.32 * max(duMatPlot(ztMask, :), [], 'all'));
+else
+    capDu = max(145, 1.25 * max(duMatPlot, [], 'all'));
+end
+b2 = bar(ax2, xAbl, min(duMatPlot, capDu * 0.96), 'grouped');
 b2(1).FaceColor = [0.08 0.32 0.68]; b2(1).DisplayName = 'TPF';
 b2(2).FaceColor = [0.14 0.58 0.34]; b2(2).DisplayName = 'TPLF';
-ylim(ax2, [0, capDu]);
-if duMatPlot(1,1) > capDu || duMatPlot(1,2) > capDu
-    text(ax2, 1, capDu * 0.91, sprintf('%.0f / %.0f', duMatPlot(1,1), duMatPlot(1,2)), ...
-        'HorizontalAlignment', 'center', 'FontSize', 7.5, 'Color', [0.3 0.3 0.3]);
+ylim(ax2, [0, capDu * 1.10]);
+for r = 1:size(duMatPlot, 1)
+    if any(duMatPlot(r, :) > capDu * 0.96)
+        text(ax2, r, capDu * 1.01, sprintf('%.0f/%.0f', duMatPlot(r,1), duMatPlot(r,2)), ...
+            'HorizontalAlignment', 'center', 'FontSize', 7.2, 'Color', [0.25 0.25 0.25]);
+    end
 end
 ylabel(ax2, '\Delta u RMS (N\cdotm)');
 title(ax2, '(b) 15-Veh Benchmark & Ablation: Torque Smoothness');
@@ -766,27 +790,45 @@ scenPick = {'N20_TPF_NoAttack_V25','N20_TPF_Formal_FDI_Mixed','N20_TPF_SlowDrift
             'N20_TPLF_SlowDrift_Combined','N20_TPLF_Occlusion_Brake_Disturb','N20_TPF_Occlusion_Brake_Disturb'};
 scenShort = {'TPF-Nom','TPF-FDI','TPF-Drift','TPLF-Drift','TPLF-Occ','TPF-Occ'};
 modMat = zeros(numel(scenPick), 5);
+rawTot = zeros(numel(scenPick), 1);
 for k = 1:numel(scenPick)
-    ii = find(string(Tp20.Label) == scenPick{k}, 1);
+    ii = find(string(Tp20.(Tp20.Properties.VariableNames{1})) == scenPick{k}, 1);
     if ~isempty(ii)
         r = Tp20(ii, :);
         modMat(k, :) = max(0, [zero_nan(r.Ref_P95_ms), zero_nan(r.Proj_P95_ms), ...
             zero_nan(r.DMPC_P95_ms), zero_nan(r.KKT_P95_ms), ...
             zero_nan(r.Safety_P95_ms) + zero_nan(r.WinSettle_P95_ms)]);
+        rawTot(k) = zero_nan(r.VehStep_P95_ms);
+    end
+end
+capLat = 115.0;
+modMatPlot = modMat;
+for k = 1:size(modMatPlot, 1)
+    sRow = sum(modMatPlot(k, :));
+    if sRow > capLat
+        modMatPlot(k, :) = modMatPlot(k, :) * (capLat / sRow);
     end
 end
 xSc = categorical(scenShort); xSc = reordercats(xSc, scenShort);
-bT = bar(ax4, xSc, modMat, 'stacked');
+bT = bar(ax4, xSc, modMatPlot, 'stacked');
 modColors = [0.35 0.62 0.85; 0.84 0.36 0.16; 0.16 0.56 0.38; 0.58 0.32 0.68; 0.75 0.62 0.18];
 modNames  = {'Ref+DPF','TermProj','MainDMPC','KKT-Grad','Safety+Settle'};
 for m = 1:5
     bT(m).FaceColor = modColors(m, :);
     bT(m).DisplayName = modNames{m};
 end
-yline(ax4, 100.0, '--r', 'T_s = 100 ms', 'LineWidth', 1.3, 'HandleVisibility', 'off');
+ylim(ax4, [0, 132.0]);
+for k = 1:numel(rawTot)
+    if sum(modMat(k, :)) > capLat
+        text(ax4, k, capLat + 5.5, sprintf('P95=%.0fms', rawTot(k)), ...
+            'HorizontalAlignment', 'center', 'FontSize', 7.3, 'Color', [0.72 0.15 0.15]);
+    end
+end
+yline(ax4, 100.0, '--r', 'T_s = 100 ms', 'LineWidth', 1.3, ...
+    'LabelHorizontalAlignment', 'left', 'LabelVerticalAlignment', 'bottom', 'HandleVisibility', 'off');
 ylabel(ax4, 'Per-Vehicle P95 Time (ms)');
 title(ax4, '(d) 20-Veh Per-Vehicle P95 Module Latency');
-legend(ax4, 'Location', 'northwest', 'Box', 'off', 'FontSize', 7.6, 'NumColumns', 2);
+legend(ax4, 'Location', 'northwest', 'Box', 'off', 'FontSize', 7.5, 'NumColumns', 2);
 style_axis(ax4);
 
 rec = export_pub_fig(fig, outputDir, 'Fig7_Ablation15_Platoon20_Timing', ...
