@@ -1877,3 +1877,14 @@ for k = 1:numel(windows)
     verifyEqual(testCase, rep.cAfter, w.cAfter,'AbsTol',1e-10);
 end
 end
+
+function testPaper5FigPlotDispatchAndRealizedUpdateCount(testCase)
+verifyError(testCase,@() PlotFigures("clga_paper_5fig","invalid"),'CLGA:UnsafePaperOutput');
+w=struct('cBefore',[0.5,0.5,0.5],'cAfter',[0.5,0.6,0.5], ...
+    'q_KKT',[0,0.02,NaN],'edgeGradValid',[true,true,false], ...
+    'frozenReason',["","","edge_gradient_invalid"],'updatedEdgeMask',[true,true,true]);
+classification=CLGA5FigWindowStats(w,1e-3);
+verifyEqual(testCase,classification.updated,[false,true,false]);
+verifyEqual(testCase,classification.deadzone,[true,false,false]);
+verifyEqual(testCase,classification.frozen,[false,false,true]);
+end

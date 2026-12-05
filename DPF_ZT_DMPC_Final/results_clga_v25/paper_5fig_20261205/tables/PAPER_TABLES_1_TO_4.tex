@@ -1,0 +1,143 @@
+% Table I. Benchmark and ablation
+\begin{tabular}{llllll}
+\hline
+Label & Ed\_RMS & Ev\_RMS & DeltaU\_RMS & CommonTaskLoss\_Fix20 & UpdatedWinCnt \\
+\hline
+TPF\_Original\_DMPC & 0.218951645 & 0.473631239 & 432.026179 & 0.0209095636 & NA \\
+TPF\_Zhang\_2025 & 0.185478565 & 0.265165029 & 672.024071 & 0.0499227172 & NA \\
+TPF\_Legacy\_DPF & 0.0391516882 & 0.11588196 & 118.117029 & 0.00148382265 & NA \\
+TPF\_Fallback\_Only & 1.16273437 & 1.00880714 & 12.3433908 & 0.00495023421 & 0 \\
+TPF\_DualChannel\_Fixed & 0.110079918 & 0.523587985 & 54.6112953 & 0.00079383278 & 0 \\
+TPF\_RunningOnly\_Update & 0.0389916647 & 0.115144001 & 119.300161 & 0.00151130238 & 0 \\
+TPF\_DualChannel\_NoTermGrad & 0.110079918 & 0.523587985 & 54.6112953 & 0.00079383278 & 0 \\
+TPF\_DualChannel\_NoDirGrad & 0.0697275548 & 0.370424525 & 80.0259141 & 0.000868054539 & 182 \\
+TPF\_DualChannel\_Update & 0.109133103 & 0.521582681 & 52.2257809 & 0.00075608697 & 60 \\
+TPLF\_Original\_DMPC & 0.13424444 & 0.18110088 & 248.200467 & 0.00710911337 & NA \\
+TPLF\_Zhang\_2025 & 0.185478565 & 0.265165029 & 672.024071 & 0.0499227172 & NA \\
+TPLF\_Legacy\_DPF & 0.0247166375 & 0.0872026482 & 61.728442 & 0.000428459258 & NA \\
+TPLF\_Fallback\_Only & 0.223205868 & 0.200839492 & 23.2853363 & 0.00025661293 & 0 \\
+TPLF\_DualChannel\_Fixed & 0.0230779462 & 0.112264199 & 39.3208969 & 0.000194755896 & 0 \\
+TPLF\_RunningOnly\_Update & 0.024717052 & 0.0872028814 & 61.715075 & 0.000428293491 & 0 \\
+TPLF\_DualChannel\_NoTermGrad & 0.0230779462 & 0.112264199 & 39.3208969 & 0.000194755896 & 0 \\
+TPLF\_DualChannel\_NoDirGrad & 0.0270880049 & 0.102465233 & 49.9787707 & 0.0003009138 & 126 \\
+TPLF\_DualChannel\_Update & 0.0227553461 & 0.112219473 & 38.7269606 & 0.000189253871 & 19 \\
+\hline
+\end{tabular}
+
+% Table II. Factorial authorization and admission
+\begin{tabular}{llllllll}
+\hline
+Group & Topology & Scenario & Ed\_RMS\_AttackedVeh & Ed\_RMS\_HealthyVeh & Ev\_Local\_RMS & CommonTaskLoss\_Fix20 & RealizedUpdateEdges \\
+\hline
+A & TPF & SlowDrift\_Combined & 0.481187776 & 0.165461812 & 0.234734535 & 0.00513503068 & 0 \\
+A & TPF & Formal\_FDI\_Mixed & 0.250533126 & 0.204993254 & 0.249012361 & 0.00934473947 & 0 \\
+A & TPLF & SlowDrift\_Combined & 0.291460635 & 0.0892955148 & 0.140852414 & 0.0028096752 & 0 \\
+A & TPLF & Formal\_FDI\_Mixed & 0.137164596 & 0.0581741283 & 0.103648978 & 0.00324151934 & 0 \\
+B & TPF & SlowDrift\_Combined & 0.45057349 & 0.16823399 & 0.237902346 & 0.00517052712 & 172 \\
+B & TPF & Formal\_FDI\_Mixed & 0.198509555 & 0.193116173 & 0.208374435 & 0.00624572036 & 243 \\
+B & TPLF & SlowDrift\_Combined & 0.29101398 & 0.0900768471 & 0.147968482 & 0.00286360781 & 45 \\
+B & TPLF & Formal\_FDI\_Mixed & 0.0766257047 & 0.0363666867 & 0.0609629581 & 0.00126110022 & 64 \\
+C & TPF & SlowDrift\_Combined & 0.201350539 & 0.142297827 & 0.144124638 & 0.00146952951 & 0 \\
+C & TPF & Formal\_FDI\_Mixed & 0.178690193 & 0.139387971 & 0.14984314 & 0.00136541679 & 0 \\
+C & TPLF & SlowDrift\_Combined & 0.0766286714 & 0.0297061823 & 0.0413068606 & 0.000277788185 & 0 \\
+C & TPLF & Formal\_FDI\_Mixed & 0.0231965034 & 0.0206581428 & 0.0285753397 & 0.000186026649 & 0 \\
+D & TPF & SlowDrift\_Combined & 0.192563006 & 0.137970921 & 0.139282805 & 0.00133743795 & 150 \\
+D & TPF & Formal\_FDI\_Mixed & 0.174949995 & 0.136195533 & 0.145894979 & 0.00130535164 & 166 \\
+D & TPLF & SlowDrift\_Combined & 0.0710664136 & 0.0283040357 & 0.0390080581 & 0.000250915411 & 24 \\
+D & TPLF & Formal\_FDI\_Mixed & 0.0223133908 & 0.0204742766 & 0.0281711087 & 0.000180872287 & 29 \\
+\hline
+\end{tabular}
+
+% Table III. Stress timing and loss
+\begin{tabular}{llllll}
+\hline
+Variant & TimingSource & VehStep\_P95\_ms & MinSpacing\_m & GradEdgeValidRate & CommonTaskLoss\_Fix20 \\
+\hline
+strict\_archive & archived\_reference & 2583.7209 & 14.150178 & 0.743093093 & 0.173725344 \\
+analytical & new\_parallel\_run & 1652.1197 & 14.150178 & 0.743093093 & 0.173725344 \\
+analytical\_warm\_early & new\_parallel\_run & 502.842 & 13.2419066 & 0.688438438 & 0.20640641 \\
+analytical\_warm\_early\_reset & new\_parallel\_run & 650.21 & 13.3396084 & 0.811711712 & 0.212105209 \\
+\hline
+\end{tabular}
+
+% Table IV. Supplementary sensitivity and safety
+\begin{tabular}{llllll}
+\hline
+Category & Condition & Metric & Value & Denominator & Unit \\
+\hline
+Dead zone & TPF\_RunningOnly\_Update & tau\_q & 0.001 & NA & 1 \\
+Dead zone & TPF\_RunningOnly\_Update & Updated windows & 0 & NA & windows \\
+Dead zone & TPF\_RunningOnly\_Update & Peak realized authorization drift & 0 & NA & 1 \\
+Dead zone & TPF\_DualChannel\_NoTermGrad & tau\_q & 0.001 & NA & 1 \\
+Dead zone & TPF\_DualChannel\_NoTermGrad & Updated windows & 0 & NA & windows \\
+Dead zone & TPF\_DualChannel\_NoTermGrad & Peak realized authorization drift & 0 & NA & 1 \\
+Dead zone & TPF\_DualChannel\_Update & tau\_q & 0.001 & NA & 1 \\
+Dead zone & TPF\_DualChannel\_Update & Updated windows & 60 & NA & windows \\
+Dead zone & TPF\_DualChannel\_Update & Peak realized authorization drift & 0.170579871 & NA & 1 \\
+Dead zone & TPLF\_RunningOnly\_Update & tau\_q & 0.001 & NA & 1 \\
+Dead zone & TPLF\_RunningOnly\_Update & Updated windows & 0 & NA & windows \\
+Dead zone & TPLF\_RunningOnly\_Update & Peak realized authorization drift & 0 & NA & 1 \\
+Dead zone & TPLF\_DualChannel\_NoTermGrad & tau\_q & 0.001 & NA & 1 \\
+Dead zone & TPLF\_DualChannel\_NoTermGrad & Updated windows & 0 & NA & windows \\
+Dead zone & TPLF\_DualChannel\_NoTermGrad & Peak realized authorization drift & 0 & NA & 1 \\
+Dead zone & TPLF\_DualChannel\_Update & tau\_q & 0.001 & NA & 1 \\
+Dead zone & TPLF\_DualChannel\_Update & Updated windows & 19 & NA & windows \\
+Dead zone & TPLF\_DualChannel\_Update & Peak realized authorization drift & 0.057879057 & NA & 1 \\
+Dead zone & TPF\_RunningOnly\_Update\_tauQ\_1e-05 & tau\_q & 1e-05 & NA & 1 \\
+Dead zone & TPF\_RunningOnly\_Update\_tauQ\_1e-05 & Updated windows & 0 & NA & windows \\
+Dead zone & TPF\_RunningOnly\_Update\_tauQ\_1e-05 & Peak realized authorization drift & 0 & NA & 1 \\
+Dead zone & TPF\_DualChannel\_NoTermGrad\_tauQ\_1e-05 & tau\_q & 1e-05 & NA & 1 \\
+Dead zone & TPF\_DualChannel\_NoTermGrad\_tauQ\_1e-05 & Updated windows & 0 & NA & windows \\
+Dead zone & TPF\_DualChannel\_NoTermGrad\_tauQ\_1e-05 & Peak realized authorization drift & 0 & NA & 1 \\
+Dead zone & TPF\_DualChannel\_Update\_tauQ\_1e-05 & tau\_q & 1e-05 & NA & 1 \\
+Dead zone & TPF\_DualChannel\_Update\_tauQ\_1e-05 & Updated windows & 152 & NA & windows \\
+Dead zone & TPF\_DualChannel\_Update\_tauQ\_1e-05 & Peak realized authorization drift & 0.170807435 & NA & 1 \\
+Dead zone & TPLF\_RunningOnly\_Update\_tauQ\_1e-05 & tau\_q & 1e-05 & NA & 1 \\
+Dead zone & TPLF\_RunningOnly\_Update\_tauQ\_1e-05 & Updated windows & 0 & NA & windows \\
+Dead zone & TPLF\_RunningOnly\_Update\_tauQ\_1e-05 & Peak realized authorization drift & 0 & NA & 1 \\
+Dead zone & TPLF\_DualChannel\_NoTermGrad\_tauQ\_1e-05 & tau\_q & 1e-05 & NA & 1 \\
+Dead zone & TPLF\_DualChannel\_NoTermGrad\_tauQ\_1e-05 & Updated windows & 0 & NA & windows \\
+Dead zone & TPLF\_DualChannel\_NoTermGrad\_tauQ\_1e-05 & Peak realized authorization drift & 0 & NA & 1 \\
+Dead zone & TPLF\_DualChannel\_Update\_tauQ\_1e-05 & tau\_q & 1e-05 & NA & 1 \\
+Dead zone & TPLF\_DualChannel\_Update\_tauQ\_1e-05 & Updated windows & 82 & NA & windows \\
+Dead zone & TPLF\_DualChannel\_Update\_tauQ\_1e-05 & Peak realized authorization drift & 0.080924977 & NA & 1 \\
+Dead zone & TPF\_RunningOnly\_Update\_tauQ\_0 & tau\_q & 0 & NA & 1 \\
+Dead zone & TPF\_RunningOnly\_Update\_tauQ\_0 & Updated windows & 172 & NA & windows \\
+Dead zone & TPF\_RunningOnly\_Update\_tauQ\_0 & Peak realized authorization drift & 1.61980612e-06 & NA & 1 \\
+Dead zone & TPF\_DualChannel\_NoTermGrad\_tauQ\_0 & tau\_q & 0 & NA & 1 \\
+Dead zone & TPF\_DualChannel\_NoTermGrad\_tauQ\_0 & Updated windows & 211 & NA & windows \\
+Dead zone & TPF\_DualChannel\_NoTermGrad\_tauQ\_0 & Peak realized authorization drift & 1.59445727e-06 & NA & 1 \\
+Dead zone & TPF\_DualChannel\_Update\_tauQ\_0 & tau\_q & 0 & NA & 1 \\
+Dead zone & TPF\_DualChannel\_Update\_tauQ\_0 & Updated windows & 237 & NA & windows \\
+Dead zone & TPF\_DualChannel\_Update\_tauQ\_0 & Peak realized authorization drift & 0.170816438 & NA & 1 \\
+Dead zone & TPLF\_RunningOnly\_Update\_tauQ\_0 & tau\_q & 0 & NA & 1 \\
+Dead zone & TPLF\_RunningOnly\_Update\_tauQ\_0 & Updated windows & 164 & NA & windows \\
+Dead zone & TPLF\_RunningOnly\_Update\_tauQ\_0 & Peak realized authorization drift & 4.62556737e-07 & NA & 1 \\
+Dead zone & TPLF\_DualChannel\_NoTermGrad\_tauQ\_0 & tau\_q & 0 & NA & 1 \\
+Dead zone & TPLF\_DualChannel\_NoTermGrad\_tauQ\_0 & Updated windows & 172 & NA & windows \\
+Dead zone & TPLF\_DualChannel\_NoTermGrad\_tauQ\_0 & Peak realized authorization drift & 1.84029183e-07 & NA & 1 \\
+Dead zone & TPLF\_DualChannel\_Update\_tauQ\_0 & tau\_q & 0 & NA & 1 \\
+Dead zone & TPLF\_DualChannel\_Update\_tauQ\_0 & Updated windows & 235 & NA & windows \\
+Dead zone & TPLF\_DualChannel\_Update\_tauQ\_0 & Peak realized authorization drift & 0.081195811 & NA & 1 \\
+Parameter sensitivity & c0\_1 & Ed\_RMS & 0.0985947196 & NA &  \\
+Parameter sensitivity & c0\_1 & Ev\_RMS & 0.202966901 & NA &  \\
+Parameter sensitivity & c0\_1 & DeltaU\_RMS & 146.251903 & NA &  \\
+Parameter sensitivity & c0\_1 & CommonTaskLoss\_Fix20 & 0.00243937862 & NA &  \\
+Parameter sensitivity & c0\_1 & MeanTaskLoss & 0.00243937862 & NA &  \\
+Parameter sensitivity & ds\_5 & Ed\_RMS & 0.147985522 & NA &  \\
+Parameter sensitivity & ds\_5 & Ev\_RMS & 0.793779031 & NA &  \\
+Parameter sensitivity & ds\_5 & DeltaU\_RMS & 71.7198042 & NA &  \\
+Parameter sensitivity & ds\_5 & CommonTaskLoss\_Fix20 & 0.00131289569 & NA &  \\
+Parameter sensitivity & ds\_5 & MeanTaskLoss & 0.00213413499 & NA &  \\
+Five-step envelope & TPF brake & V0 envelope violations & 0 & 176 & windows \\
+Five-step envelope & TPF brake & Predecessor envelope violations & 0 & 3334 & windows \\
+Radar cache & TPF brake & Configured retention cache & 5 & NA & steps \\
+Radar cache & TPF brake & Maximum finite cache age & 5 & 3600 & steps \\
+Radar cache & TPF brake & No lead observation & 10 & 3600 & vehicle steps \\
+Counterfactual Eq. 29 & TPF 3<-2 & Edge revocation value & 0.00233177516 & NA & 1 \\
+Counterfactual Eq. 29 & TPF 3<-1 & Edge revocation value & 0.00260281962 & NA & 1 \\
+Counterfactual Eq. 29 & TPLF 3<-2 & Edge revocation value & 0.000828986613 & NA & 1 \\
+Counterfactual Eq. 29 & TPLF 3<-1 & Edge revocation value & 0.000441037585 & NA & 1 \\
+\hline
+\end{tabular}
+

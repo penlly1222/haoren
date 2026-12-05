@@ -16,6 +16,11 @@ if strcmpi(string(kind), "clga")
     SetupPaths();
     [varargout{1:nargout}] = PlotPerformance("clga",varargin{:});
     return
+elseif strcmpi(string(kind), "clga_paper_5fig")
+    addpath(expDir,'-begin');
+    SetupPaths();
+    [varargout{1:nargout}] = PlotCLGAZTDMPCPaper(varargin{:});
+    return
 elseif strcmpi(string(kind), "clga_paper")
     addpath(expDir,'-begin');
     SetupPaths();

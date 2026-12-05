@@ -1,0 +1,17 @@
+Group,Topology,Scenario,MatFile,FieldsChecked,MaxAbsDiff
+A,TPF,SlowDrift_Combined,C:\Users\penlly\Desktop\DMPCzt2\DPF_ZT_DMPC_Final\results_clga_v25\paper_5fig_20261205\ab_fixed_pgo\N20_TPF_SlowDrift_Combined.mat,10,1.70530256582424e-13
+A,TPF,Formal_FDI_Mixed,C:\Users\penlly\Desktop\DMPCzt2\DPF_ZT_DMPC_Final\results_clga_v25\paper_5fig_20261205\ab_fixed_pgo\N20_TPF_Formal_FDI_Mixed.mat,10,5.11590769747272e-13
+A,TPLF,SlowDrift_Combined,C:\Users\penlly\Desktop\DMPCzt2\DPF_ZT_DMPC_Final\results_clga_v25\paper_5fig_20261205\ab_fixed_pgo\N20_TPLF_SlowDrift_Combined.mat,10,2.8421709430404e-13
+A,TPLF,Formal_FDI_Mixed,C:\Users\penlly\Desktop\DMPCzt2\DPF_ZT_DMPC_Final\results_clga_v25\paper_5fig_20261205\ab_fixed_pgo\N20_TPLF_Formal_FDI_Mixed.mat,10,3.19744231092045e-14
+B,TPF,SlowDrift_Combined,C:\Users\penlly\Desktop\DMPCzt2\DPF_ZT_DMPC_Final\results_clga_v25\package3_20261204\packet_gate_only\N20_TPF_SlowDrift_Combined.mat,10,8.5265128291212e-14
+B,TPF,Formal_FDI_Mixed,C:\Users\penlly\Desktop\DMPCzt2\DPF_ZT_DMPC_Final\results_clga_v25\package3_20261204\packet_gate_only\N20_TPF_Formal_FDI_Mixed.mat,10,2.27373675443232e-13
+B,TPLF,SlowDrift_Combined,C:\Users\penlly\Desktop\DMPCzt2\DPF_ZT_DMPC_Final\results_clga_v25\package3_20261204\packet_gate_only\N20_TPLF_SlowDrift_Combined.mat,10,1.70530256582424e-13
+B,TPLF,Formal_FDI_Mixed,C:\Users\penlly\Desktop\DMPCzt2\DPF_ZT_DMPC_Final\results_clga_v25\package3_20261204\packet_gate_only\N20_TPLF_Formal_FDI_Mixed.mat,10,2.98427949019242e-13
+C,TPF,SlowDrift_Combined,C:\Users\penlly\Desktop\DMPCzt2\DPF_ZT_DMPC_Final\results_clga_v25\paper_5fig_20261205\cd_fixed_dpf\N20_TPF_SlowDrift_Combined.mat,10,4.2632564145606e-14
+C,TPF,Formal_FDI_Mixed,C:\Users\penlly\Desktop\DMPCzt2\DPF_ZT_DMPC_Final\results_clga_v25\paper_5fig_20261205\cd_fixed_dpf\N20_TPF_Formal_FDI_Mixed.mat,10,3.19744231092045e-14
+C,TPLF,SlowDrift_Combined,C:\Users\penlly\Desktop\DMPCzt2\DPF_ZT_DMPC_Final\results_clga_v25\paper_5fig_20261205\cd_fixed_dpf\N20_TPLF_SlowDrift_Combined.mat,10,3.19744231092045e-14
+C,TPLF,Formal_FDI_Mixed,C:\Users\penlly\Desktop\DMPCzt2\DPF_ZT_DMPC_Final\results_clga_v25\paper_5fig_20261205\cd_fixed_dpf\N20_TPLF_Formal_FDI_Mixed.mat,10,1.06581410364015e-14
+D,TPF,SlowDrift_Combined,C:\Users\penlly\Desktop\DMPCzt2\DPF_ZT_DMPC_Final\results_clga_v25\paper_unified_20261202_platoon20\N20_TPF_SlowDrift_Combined.mat,10,4.2632564145606e-14
+D,TPF,Formal_FDI_Mixed,C:\Users\penlly\Desktop\DMPCzt2\DPF_ZT_DMPC_Final\results_clga_v25\paper_unified_20261202_platoon20\N20_TPF_Formal_FDI_Mixed.mat,10,4.9737991503207e-14
+D,TPLF,SlowDrift_Combined,C:\Users\penlly\Desktop\DMPCzt2\DPF_ZT_DMPC_Final\results_clga_v25\paper_unified_20261202_platoon20\N20_TPLF_SlowDrift_Combined.mat,10,4.9737991503207e-14
+D,TPLF,Formal_FDI_Mixed,C:\Users\penlly\Desktop\DMPCzt2\DPF_ZT_DMPC_Final\results_clga_v25\paper_unified_20261202_platoon20\N20_TPLF_Formal_FDI_Mixed.mat,10,2.1316282072803e-14
