@@ -1,0 +1,10 @@
+Case,Topology,Step,AnalyticalStatus,Stationarity,Rcond,LinResidual,MaxDirectionalRelErr,SensitivitySeconds
+S1,TPF,5,accepted,4.40457132572236e-20,0.999999996100573,1.99809075941348e-16,6.08681477948412e-10,0.0146077
+S1,TPF,6,accepted,2.03287907341032e-20,0.999999996096874,3.83415331005077e-19,9.55148692829085e-10,0.0021822
+S1,TPF,7,accepted,2.91648690332706e-16,0.999999996093808,1.92902834177099e-16,5.46139990332558e-10,0.0014347
+S1,TPLF,5,weak_box_or_no_free_directions,NaN,NaN,NaN,0,0.0004087
+S1,TPLF,6,weak_box_or_no_free_directions,NaN,NaN,NaN,0,0.0029339
+S1,TPLF,7,weak_box_or_no_free_directions,NaN,NaN,NaN,0,0.0001733
+S2,TPF,2,weak_box_or_no_free_directions,NaN,NaN,NaN,0,0.0009649
+S2,TPLF,2,weak_box_or_no_free_directions,NaN,NaN,NaN,0,0.0003788
+S2,TPLF,3,weak_box_or_no_free_directions,NaN,NaN,NaN,0,0.0001888

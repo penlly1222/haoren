@@ -1,0 +1,8 @@
+Check,Count,MaxAbsDifference
+Preset 15/20 equal to archive,2,0
+Fig1 saved envelopes,16,0
+Fig4(a) terminal position alignment,180,0
+Fig5(b) crash trace,181,0
+Fig7(a) RMS bars,18,4.44089209850063e-16
+Fig7(b) RMS bars,18,4.9737991503207e-13
+Fig7(d) measured step P95,6,0

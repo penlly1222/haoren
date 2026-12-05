@@ -179,6 +179,7 @@ earlyStopL1 = isfield(clgaOpts, 'projectionLayer1EarlyStop') && logical(clgaOpts
 l1StartExitflags = NaN(1, nStarts);
 l1StartObjs      = NaN(1, nStarts);
 l1StartOpt       = NaN(1, nStarts);
+l1StartTargets   = NaN(nStarts, 2);
 l1StartsEval     = 0;
 
 bestL1Obj = Inf;
@@ -188,12 +189,13 @@ bestL1Ver = struct('eqAndBoundOk', false);
 bestL1Exitflag = NaN;
 bestL1FirstOrderOpt = NaN;
 bestL1StartIdx = NaN;
+bestL1Lambda = struct();
 validCount = 0;
 
 for k = 1:nStarts
     l1StartsEval = l1StartsEval + 1;
     try
-        [uk, ~, exitK, outK] = fmincon(objProj, starts(:, k), [], [], [], [], lb, ub, conEq, sqpOpts);
+        [uk, ~, exitK, outK, lamK] = fmincon(objProj, starts(:, k), [], [], [], [], lb, ub, conEq, sqpOpts);
     catch
         l1StartExitflags(k) = -99;
         continue
@@ -214,6 +216,7 @@ for k = 1:nStarts
         dy = (yCand - yBar_T)';
         l1Obj = 0.5 * (dy' * W_T * dy);
         l1StartObjs(k) = l1Obj;
+        l1StartTargets(k, :) = yCand;
         % Fixed deterministic selection rule: strictly smaller Layer-1 objective
         % (or tie-break in favor of SQP-converged exitflag > 0)
         isBetter = (l1Obj < bestL1Obj - 1e-14) || ...
@@ -226,6 +229,7 @@ for k = 1:nStarts
             bestL1Exitflag = double(exitK);
             bestL1FirstOrderOpt = l1StartOpt(k);
             bestL1StartIdx = k;
+            bestL1Lambda = lamK;
         end
         if earlyStopL1 && exitK > 0
             break
@@ -264,6 +268,10 @@ proj.layer1EquilibriumResidual = bestL1Ver.residuals.eq;
 proj.layer1BoundResidual = bestL1Ver.residuals.bound;
 proj.layer1SolverConverged = isfinite(bestL1Exitflag) && (bestL1Exitflag > 0);
 proj.yStar_T = bestL1Target;
+proj.layer1U = bestL1U;
+proj.layer1LambdaEq = bestL1Lambda.eqnonlin;
+proj.layer1LambdaLower = bestL1Lambda.lower;
+proj.layer1LambdaUpper = bestL1Lambda.upper;
 % Check whether Layer-1 projection actually reached yBar_T within tolerance
 verAgainstRaw = verify_witness(X0, bestL1U, yBar_T, Vehicle_Type, Ts, lb, ub, clgaOpts);
 if verAgainstRaw.allOk
@@ -311,6 +319,19 @@ end
 proj.layer2SolveTime = toc(tLayer2);
 
 proj = finalize_projection(proj, X0, finalU, finalVer, Vehicle_Type, Ts, lb, ub, clgaOpts, tStart);
+if proj.valid && proj.projectionActive && isfield(clgaOpts, 'terminalDiffMode') && ...
+        clgaOpts.terminalDiffMode == "analytical_layer1_kkt"
+    tSensitivity = tic;
+    comparable = abs(l1StartObjs - bestL1Obj) <= max(1e-12, 1e-9 * abs(bestL1Obj));
+    otherTargets = abs(l1StartTargets(comparable, :) - bestL1Target);
+    if any(otherTargets > [clgaOpts.terminalTolPos, clgaOpts.terminalTolVel], 'all')
+        proj.layer1KktStatus = "competing_multistart_targets";
+    else
+        proj = layer1_projection_sensitivity(proj, X0, Vehicle_Type, Ts, lb, ub, W_T, clgaOpts);
+    end
+    proj.layer1SensitivityTime = toc(tSensitivity);
+    proj.solveTime = toc(tStart);
+end
 
     function ro = projection_rollout(u, needGrad)
         u = double(u(:));
@@ -342,6 +363,80 @@ proj = finalize_projection(proj, X0, finalU, finalVer, Vehicle_Type, Ts, lb, ub,
             gceq = ro.J_term_u(3, :)';
         end
     end
+end
+
+function proj = layer1_projection_sensitivity(proj, X0, vehType, Ts, lb, ub, W, opts)
+% Differentiate the selected Layer-1 optimizer. Layer 2 only selects a witness.
+u = proj.layer1U;
+lambda = proj.layer1LambdaEq;
+muLo = proj.layer1LambdaLower(:);
+muHi = proj.layer1LambdaUpper(:);
+proj.layer1KktStatus = "solver_or_multiplier_unverified";
+if ~proj.layer1SolverConverged || numel(lambda) ~= 1 || ...
+        numel(muLo) ~= numel(u) || numel(muHi) ~= numel(u) || ...
+        any(~isfinite([lambda; muLo; muHi]))
+    return
+end
+
+atLo = abs(u - lb) <= opts.kktActiveTol;
+atHi = abs(u - ub) <= opts.kktActiveTol;
+free = ~(atLo | atHi);
+proj.layer1KktStatus = "weak_box_or_no_free_directions";
+if ~any(free) || any(atLo & atHi) || ...
+        any(muLo(atLo) <= opts.kktMultiplierTol) || any(muHi(atHi) <= opts.kktMultiplierTol) || ...
+        any(abs(muLo(~atLo)) > opts.kktMultiplierTol) || any(abs(muHi(~atHi)) > opts.kktMultiplierTol)
+    return
+end
+
+ro = RolloutCLGADynamics(X0, u, vehType, Ts, true);
+Ju = ro.J_term_u(1:2, free);
+Jx = ro.J_term_x0(1:2, :);
+g = ro.J_term_u(3, free)';
+r = W * (ro.Y_T - proj.yBar_T)';
+stationarity = ro.J_term_u(1:2,:)' * r + ro.J_term_u(3,:)' * lambda - muLo + muHi;
+proj.layer1KktStationarity = norm(stationarity, inf);
+proj.layer1KktStatus = "stationarity_or_equality_rank_failed";
+if proj.layer1KktStationarity > opts.tauKKT || norm(g) <= opts.interiorRankTol
+    return
+end
+
+vU = ro.dv_du(end, free);
+vX = ro.dv_dx0(end, :);
+H = Ju' * W * Ju - lambda * ro.d2h * (vU' * vU);
+Hux = Ju' * W * Jx - lambda * ro.d2h * (vU' * vX);
+psi = [r(1), r(2) - lambda * ro.dh_vec(end), lambda];
+curvature = -2 * Ts * vehType(6) / vehType(1);
+for k = numel(u):-1:1
+    vU = ro.dv_du(k, free);
+    weight = curvature * psi(2);
+    H = H + weight * (vU' * vU);
+    Hux = Hux + weight * (vU' * ro.dv_dx0(k, :));
+    psi = psi * ro.A_steps(:, :, k);
+end
+H = (H + H') / 2;
+
+Z = null(g');
+[~, notPositive] = chol(Z' * H * Z);
+proj.layer1KktStatus = "reduced_curvature_or_conditioning_failed";
+if notPositive ~= 0
+    return
+end
+K = [H, g; g', 0];
+rhs = [Ju' * W, -Hux; zeros(1,2), -ro.J_term_x0(3,:)];
+[Kscaled, scale] = EquilibrateCLGAKKT(K);
+proj.layer1KktRcond = rcond(Kscaled);
+if ~isfinite(proj.layer1KktRcond) || proj.layer1KktRcond < 1 / opts.kktCondTol
+    return
+end
+sol = scale .* (Kscaled \ (scale .* rhs));
+proj.layer1KktLinResidual = norm(K * sol - rhs, inf) / max(1, norm(rhs, inf));
+proj.layer1KktStatus = "linear_residual_failed";
+if any(~isfinite(sol), 'all') || proj.layer1KktLinResidual > opts.tauLinRes
+    return
+end
+proj.C_ybar = Ju * sol(1:end-1, 1:2);
+proj.C_x = Jx + Ju * sol(1:end-1, 3:5);
+proj.layer1KktStatus = "accepted";
 end
 
 % =========================================================================
@@ -574,6 +669,15 @@ proj = struct( ...
     'globalOptimalityBasis', "uninitialized", ...
     'projectionActive', false, ...
     'layer1Objective', NaN, ...
+    'layer1U', NaN(Np, 1), ...
+    'layer1LambdaEq', NaN, ...
+    'layer1LambdaLower', NaN(Np, 1), ...
+    'layer1LambdaUpper', NaN(Np, 1), ...
+    'layer1KktStatus', "not_requested", ...
+    'layer1KktStationarity', NaN, ...
+    'layer1KktRcond', NaN, ...
+    'layer1KktLinResidual', NaN, ...
+    'layer1SensitivityTime', 0, ...
     'layer1Status', "", ...
     'layer1Exitflag', NaN, ...
     'layer1FirstOrderOpt', NaN, ...

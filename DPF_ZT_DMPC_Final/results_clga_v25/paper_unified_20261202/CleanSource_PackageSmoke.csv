@@ -1,0 +1,5 @@
+Name,Passed,Failed,Incomplete,Duration,Details
+TestCLGAV25Round2Regressions/testPaperPresetNormalization,1,0,0,0.9386895,
+TestCLGAV25Round2Regressions/testAnalyticalLayer1MapMatchesForwardFD,1,0,0,1.2440587,
+TestCLGAV25Round2Regressions/testPacketGateOnlyReceivesDropsAndRecovers,1,0,0,0.0639056,
+TestCLGAV25Round2Regressions/testGradientChainBreakReopensAndReplays,1,0,0,6.2965605,

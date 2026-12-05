@@ -536,6 +536,11 @@ verifyLessThan(testCase, wCap.cAfter(2), wCap.cBefore(2) - 1e-3);
 verifyEqual(testCase, repCap.cAfter(2), wCap.cAfter(2), 'AbsTol', 1e-12);
 verifyEqual(testCase, wCap.frozenReason(2), "");
 verifyEqual(testCase, repCap.updateInfo.frozenReason(2), "");
+verifyEqual(testCase, wCap.delta, wCap.cAfter - wCap.cBefore);
+verifyEqual(testCase, repCap.updateInfo.delta, wCap.delta, 'AbsTol', 1e-12);
+verifyEqual(testCase, wCap.updatedEdgeMask, [false, true]);
+verifyEqual(testCase, repCap.updateInfo.updatedEdgeMask, wCap.updatedEdgeMask);
+verifyEqual(testCase, repCap.updateInfo.updatedEdgeCount, wCap.updatedEdgeCount);
 
 % 2) c=0 soft recovery verified through BOTH settle_window and ReplayCLGAWindow
 optsZero = optsCap; optsZero.initialAuthorization = 0.0;
@@ -1757,6 +1762,11 @@ verifyGreaterThan(testCase, w1.cAfter(1), w1.cBefore(1) + 0.05);
 repH = ReplayCLGAWindow(w1.snapshot, w1.exogTape, w1.cBefore, SH.clga_options, ...
     struct('computeFD', false, 'applyUpdate', true));
 verifyEqual(testCase, repH.cAfter, w1.cAfter, 'AbsTol', 1e-12);
+verifyEqual(testCase, w1.delta, w1.cAfter - w1.cBefore);
+verifyEqual(testCase, repH.updateInfo.delta, w1.delta, 'AbsTol', 1e-12);
+verifyEqual(testCase, repH.updateInfo.updatedEdgeMask, w1.updatedEdgeMask);
+verifyEqual(testCase, repH.updateInfo.updatedEdgeCount, w1.updatedEdgeCount);
+
 
 rowH = SummarizeCLGAExperimentMetrics(matH, 'trust_heur', 0);
 verifyTrue(testCase, isfinite(rowH.CommonTaskLoss_Fix20));
@@ -1765,4 +1775,105 @@ figOut = PlotFigures("clga", matH, fullfile(tmpDir, 'figs'), 'Labels', "TrustHeu
 verifyTrue(testCase, isfile(figOut.fig_file));
 verifyTrue(testCase, isfile(figOut.png_file));
 verifyTrue(testCase, isfile(figOut.pdf_file));
+end
+
+function testAuthorizationReportsRealizedBoundedStep(testCase)
+opts = CLGADefaultOptions(struct('enableUpdate', true, 'learningRate', 1, 'tauQ', 0.05));
+c = [0.5, 1, 0.5, 0.98];
+q = [0.04, -0.2, 0.145, -0.2];
+[cAfter, info] = UpdateCLGAAuthorization(c, q, true(size(c)), 5, 5*ones(size(c)), zeros(size(c)), opts);
+verifyEqual(testCase, cAfter, [0.5, 1, 0.405, 1], 'AbsTol', 1e-12);
+verifyEqual(testCase, info.delta, cAfter - c);
+verifyEqual(testCase, info.updatedEdgeMask, [false, false, true, true]);
+verifyEqual(testCase, info.updatedEdgeCount, 2);
+verifyEqual(testCase, info.frozenReason, ["within_deadzone", "clamped_at_bound", "", ""]);
+opts.authorizationUpdateRule = "trust_heuristic";
+[cAfter, info] = UpdateCLGAAuthorization(c, q, false(size(c)), 5, 5*ones(size(c)), zeros(size(c)), ...
+    opts, [0.5, 1, 0.405, 1]);
+verifyEqual(testCase, cAfter, [0.5, 1, 0.405, 1], 'AbsTol', 1e-12);
+verifyEqual(testCase, info.delta, cAfter - c);
+verifyEqual(testCase, info.updatedEdgeMask, [false, false, true, true]);
+verifyEqual(testCase, info.updatedEdgeCount, 2);
+end
+
+function testPaperPresetNormalization(testCase)
+[preset, overrides] = CLGADefaultOptions("paper_formal", [], "TPLF", 20);
+verifyEqual(testCase, preset, CLGADefaultOptions('paper_formal', [], "TPLF", 20));
+verifyTrue(testCase, all(isfield(preset, {'Qfb','W_T','authorizationUpdateRule','provenance'})));
+verifyEqual(testCase, preset.provenance.preset, "paper_formal");
+verifyEqual(testCase, preset.trustedLeaderVehicles, 1:20);
+verifyFalse(testCase, isfield(overrides, 'trustedLeaderVehicles'));
+verifyError(testCase, @() CLGADefaultOptions("paper_fromal"), 'CLGA:UnknownPreset');
+verifyError(testCase, @() CLGADefaultOptions(["paper_formal", "paper_formal"]), 'CLGA:UnknownPreset');
+end
+
+function testAnalyticalLayer1MapMatchesForwardFD(testCase)
+X = [12, 20, 150];
+veh = [1500, 0.3, 9.81, 0.01, 0.9, 0.3, 0.25];
+Np = 5; Ts = 0.1;
+lb = -800 * ones(Np, 1); ub = 900 * ones(Np, 1);
+u0 = 150 * ones(Np,1);
+y = [32, 35];
+opts = CLGADefaultOptions(struct('terminalDiffMode',"analytical_layer1_kkt"));
+sol = ProjectCLGATerminal(X,y,veh,Np,Ts,lb,ub,u0,opts);
+verifyTrue(testCase, sol.projectionActive && sol.valid);
+verifyEqual(testCase, sol.layer1KktStatus, "accepted");
+fdOpts = opts;
+fdOpts.terminalDiffMode = "strict_forward_consistent";
+dX = [0.3, -0.2, 0.4];
+dY = [0.4, 0.5];
+h = 1e-3;
+plus = ProjectCLGATerminal(X+h*dX,y+h*dY,veh,Np,Ts,lb,ub,u0,fdOpts);
+minus = ProjectCLGATerminal(X-h*dX,y-h*dY,veh,Np,Ts,lb,ub,u0,fdOpts);
+verifyTrue(testCase, plus.projectionActive && minus.projectionActive && plus.valid && minus.valid);
+fd = (plus.yStar_T-minus.yStar_T)' / (2*h);
+analytical = sol.C_ybar*dY' + sol.C_x*dX';
+verifyLessThan(testCase, norm(analytical-fd,inf), 1e-4 * max(1,norm(fd,inf)));
+end
+
+function testPacketGateOnlyReceivesDropsAndRecovers(testCase)
+opt = CLGADefaultOptions(struct('admissionMode',"packet_gate_only"));
+Np = 3; Ts = 0.1;
+rx = struct('edgeKey',[3 2], 'packetReceived',true, ...
+    'Xmsg_abs',[20+Ts*20*(0:Np)', 20*ones(Np+1,1)]);
+obs = struct('obsAvailable',true,'pos_obs',0,'vel_obs',0);
+[state, trust] = EvaluateCLGAEdgeDPF(rx, obs, Np, Ts, [], opt);
+verifyEqual(testCase, [state.dpf.lambdaRun, state.dpf.lambdaTer, state.dpf.gate], [1 1 1]);
+verifyTrue(testCase, isnan(state.dpf.R_phy));
+rx.Xmsg_abs(2, 2) = NaN;
+[state, trust] = EvaluateCLGAEdgeDPF(rx, obs, Np, Ts, trust, opt);
+verifyEqual(testCase, [state.dpf.lambdaRun, state.dpf.lambdaTer, state.dpf.gate], [1 1 0]);
+verifyEqual(testCase, trust.T_hist, 0);
+rx.Xmsg_abs(2, 2) = 20;
+[state, trust] = EvaluateCLGAEdgeDPF(rx, obs, Np, Ts, trust, opt);
+verifyEqual(testCase, [state.dpf.lambdaRun, state.dpf.lambdaTer, state.dpf.gate], [1 1 1]);
+verifyEqual(testCase, trust.T_hist, 1);
+end
+
+function testGradientChainBreakReopensAndReplays(testCase)
+tmpDir = tempname; mkdir(tmpDir);
+cleaner = onCleanup(@() rmdir(tmpDir, 's')); %#ok<NASGU>
+disturbance = zeros(12,1); disturbance(5:6) = 0.05;
+opts = struct('Num_step_override',12, 'enableUpdate',true, 'initialAuthorization',0.5, ...
+    'windowLength',6, 'minValidSamples',2, 'resetWindowOnGradChainBreak',true, ...
+    'plantDisturbAccel',disturbance, 'egoDisturbAccelMax',0.05);
+[~, pathname] = SimulateTPF(struct('attack_type',"none"), tmpDir, 'chain_reset', ...
+    false, "proposed", true, testCase.TestData.paramFile, [], struct('tpf_reference_mode',"zheng"), opts);
+S = load(pathname);
+windows = S.clga_results.window_records{3};
+verifyTrue(testCase, any(cellfun(@(w) w.closeReason == "grad_chain_broken_truncated", windows)));
+assertTrue(testCase, any(cellfun(@(w) w.startStep == 7, windows)));
+for k = 1:numel(windows)
+    w = windows{k};
+    if ismember(w.endStep, [5 6])
+        verifyEqual(testCase, w.closeReason, "grad_chain_broken_truncated");
+        verifyEqual(testCase, w.cAfter, w.cBefore);
+        verifyFalse(testCase, any(w.edgeGradValid));
+        verifyEqual(testCase, w.nextAuthApplyStep, w.endStep+1);
+    end
+    rep = ReplayCLGAWindow(w.snapshot,w.exogTape,w.cBefore,S.clga_options, ...
+        struct('applyUpdate',true,'validSampleMask',w.validSampleMask));
+    verifyEqual(testCase, rep.edgeGradValid, w.edgeGradValid);
+    verifyEqual(testCase, rep.cAfter, w.cAfter,'AbsTol',1e-10);
+end
 end

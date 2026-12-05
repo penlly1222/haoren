@@ -1,0 +1,9 @@
+Eps,FDScheme,ClosedLoopFD,RelativeError,BranchChanged,KKT
+0.005,both_sides_branch_switched,NaN,NaN,1,-0.00644136279867439
+0.0025,onesided_right_branch_guard,-0.00643455229551462,0.00105730780467364,1,-0.00644136279867439
+0.00125,both_sides_branch_switched,NaN,NaN,1,-0.00644136279867439
+0.000625,both_sides_branch_switched,NaN,NaN,1,-0.00644136279867439
+0.0003125,onesided_left_branch_guard,-0.00644212490787957,0.000118300904759354,1,-0.00644136279867439
+0.00015625,both_sides_branch_switched,NaN,NaN,1,-0.00644136279867439
+7.8125e-05,onesided_right_branch_guard,-0.00644095671890836,6.30425235669849e-05,1,-0.00644136279867439
+3.90625e-05,both_sides_branch_switched,NaN,NaN,1,-0.00644136279867439

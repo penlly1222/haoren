@@ -1,0 +1,10 @@
+Variant,Status,Count,ProjectedSteps
+analytical,accepted,14,1331
+analytical,solver_or_multiplier_unverified,1,1331
+analytical,weak_box_or_no_free_directions,1316,1331
+analytical_warm_early,accepted,15,1300
+analytical_warm_early,solver_or_multiplier_unverified,1,1300
+analytical_warm_early,weak_box_or_no_free_directions,1284,1300
+analytical_warm_early_reset,accepted,28,1311
+analytical_warm_early_reset,solver_or_multiplier_unverified,1,1311
+analytical_warm_early_reset,weak_box_or_no_free_directions,1282,1311

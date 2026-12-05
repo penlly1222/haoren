@@ -437,6 +437,8 @@ lambda_multipliers_hist = cell(Num_step, Num_veh);
 kkt_factorization_hist = zeros(Num_step, Num_veh);
 extra_terminal_solves_hist = zeros(Num_step, Num_veh);
 proj_valid_hist = false(Num_step, Num_veh);
+proj_layer1_kkt_status_hist = strings(Num_step, Num_veh);
+proj_layer1_sensitivity_time_hist = zeros(Num_step, Num_veh);
 per_veh_step_time_hist = NaN(Num_step, Num_veh);
 ref_time_hist = NaN(Num_step, Num_veh);
 proj_step1_time_hist = NaN(Num_step, Num_veh);
@@ -484,6 +486,7 @@ lead_observation_cache = cell(1, Num_veh);
 
 % Per-vehicle window state and archived window records
 winState = cell(Num_veh, 1);
+terminalWitnessSeed = cell(Num_veh, 1);
 window_records = cell(Num_veh, 1);
 for veh = 1:Num_veh
     window_records{veh} = {};
@@ -568,7 +571,7 @@ for step = 2:Num_step
                 trustIn.T_hist, trustIn.gateState, ...
                 [repmat(veh, nIn, 1), nbrs(:)], c_state{veh}, ...
                 Vehicle_Type, Np, Tim_step, Q_mat{veh}, Rcost(veh), F_mat{veh}, G_mat{veh}, ...
-                lb, ub, actualModeSig, actualGateVec, actualObsVec, v0Avail, h_fb_prev_state(veh), cth_degraded_prev(veh));
+                lb, ub, actualModeSig, actualGateVec, actualObsVec, v0Avail, h_fb_prev_state(veh), cth_degraded_prev(veh), terminalWitnessSeed{veh});
         elseif clgaOpts.resetWindowOnModeChange && (winState{veh}.modeSig ~= actualModeSig) && winState{veh}.count > 0
             gateChanged = ~isequal(winState{veh}.gateSig, actualGateVec);
             obsChanged  = ~isequal(winState{veh}.obsSig,  actualObsVec);
@@ -586,7 +589,7 @@ for step = 2:Num_step
                 trustIn.T_hist, trustIn.gateState, ...
                 [repmat(veh, nIn, 1), nbrs(:)], c_state{veh}, ...
                 Vehicle_Type, Np, Tim_step, Q_mat{veh}, Rcost(veh), F_mat{veh}, G_mat{veh}, ...
-                lb, ub, actualModeSig, actualGateVec, actualObsVec, v0Avail, h_fb_prev_state(veh), cth_degraded_prev(veh));
+                lb, ub, actualModeSig, actualGateVec, actualObsVec, v0Avail, h_fb_prev_state(veh), cth_degraded_prev(veh), terminalWitnessSeed{veh});
         end
 
         vehicleCtx = struct( ...
@@ -603,7 +606,8 @@ for step = 2:Num_step
             'F', F_mat{veh}, ...
             'G', G_mat{veh}, ...
             'h_fb_prev', h_fb_prev_state(veh), ...
-            'cth_degraded_prev', cth_degraded_prev(veh));
+            'cth_degraded_prev', cth_degraded_prev(veh), ...
+            'terminalWitnessSeed', terminalWitnessSeed{veh});
 
         vehTimer = tic;
         % Unified CLGA V2.5 step (Modules A, B, C) reusing preEvalDPF (single T_hist advance)
@@ -625,7 +629,10 @@ for step = 2:Num_step
         proj_layer2_time_hist(step, veh) = st.timing.projLayer2Time;
         dmpc_solve_time_hist(step, veh)  = st.timing.dmpcTime;
         safety_time_hist(step, veh)      = st.timing.safetyTime;
+        terminalWitnessSeed{veh} = st.nextTerminalWitnessSeed;
         proj_valid_hist(step, veh) = st.proj.valid;
+        proj_layer1_kkt_status_hist(step, veh) = st.proj.layer1KktStatus;
+        proj_layer1_sensitivity_time_hist(step, veh) = st.proj.layer1SensitivityTime;
 
         % Commit plant state and next-step assumed buffer
         U(step, veh)        = st.uApplied;
@@ -864,8 +871,12 @@ for step = 2:Num_step
 
         % Settle window ONCE if abnormal entry triggered, nominal windowLength reached, or simulation ended
         triggerAbnormalTrunc = clgaOpts.enableAbnormalTrackingEvent && clgaOpts.resetWindowOnModeChange && enteredAbnormal;
-        if triggerAbnormalTrunc || winState{veh}.count >= clgaOpts.windowLength || step == Num_step
-            if triggerAbnormalTrunc
+        triggerChainBreak = clgaOpts.resetWindowOnGradChainBreak && clgaOpts.enableGradient && ...
+            ~isempty(dOut) && nIn > 0 && any(~dOut.edgeGradValid);
+        if triggerChainBreak || triggerAbnormalTrunc || winState{veh}.count >= clgaOpts.windowLength || step == Num_step
+            if triggerChainBreak
+                reason = "grad_chain_broken_truncated";
+            elseif triggerAbnormalTrunc
                 reason = "abnormal_tracking_truncated";
             elseif step == Num_step && winState{veh}.count < clgaOpts.windowLength
                 reason = "simulation_end";
@@ -1032,6 +1043,8 @@ clga_results = struct( ...
     'kkt_factorization_hist', kkt_factorization_hist, ...
     'extra_terminal_solves_hist', extra_terminal_solves_hist, ...
     'proj_valid_hist', proj_valid_hist, ...
+    'proj_layer1_kkt_status_hist', proj_layer1_kkt_status_hist, ...
+    'proj_layer1_sensitivity_time_hist', proj_layer1_sensitivity_time_hist, ...
     'per_veh_step_time_hist', per_veh_step_time_hist, ...
     'per_veh_complete_step_time_hist', per_veh_complete_step_time_hist, ...
     'ref_time_hist', ref_time_hist, ...
@@ -1341,7 +1354,7 @@ end
 end
 
 function ws = open_window(veh, startStep, X0, Xa, u0, uPrev, T_hist, gateState, ...
-    edgeKeys, c_latched, Vehicle_Type, Np, Ts, Q, R, F, G, lb, ub, modeSig, gateSig, obsSig, trustedSig, h_fb_prev, cth_degraded_prev)
+    edgeKeys, c_latched, Vehicle_Type, Np, Ts, Q, R, F, G, lb, ub, modeSig, gateSig, obsSig, trustedSig, h_fb_prev, cth_degraded_prev, terminalWitnessSeed)
 nIn = size(edgeKeys, 1);
 snap = struct( ...
     'receiver', veh, ...
@@ -1354,6 +1367,7 @@ snap = struct( ...
     'uApplied_prev', uPrev, ...
     'h_fb_prev', double(h_fb_prev), ...
     'cth_degraded_prev', cth_degraded_prev, ...
+    'terminalWitnessSeed', terminalWitnessSeed, ...
     'trustState', struct('T_hist', T_hist, 'gateState', gateState), ...
     'edgeKeys', edgeKeys);
 sens0 = struct( ...
@@ -1425,6 +1439,11 @@ q_KKT = NaN(1, nIn);
 edgeValid = false(1, nIn);
 invalidReason = repmat("", 1, nIn);
 for m = 1:nIn
+    % A bad final derivative invalidates its edge even when its loss is missing.
+    if closeReason == "grad_chain_broken_truncated" && ~ws.edgeGradValidMat(end, m)
+        invalidReason(m) = ws.invalidReasonMat(end, m);
+        continue
+    end
     if validCount == 0 || ~clgaOpts.enableGradient
         invalidReason(m) = "gradient_unavailable";
         continue
@@ -1439,62 +1458,12 @@ for m = 1:nIn
     end
 end
 
-cNext = cBefore;
-delta = zeros(1, nIn);
-qSoft = zeros(1, nIn);
-updatedMask = false(1, nIn);
-frozenReason = repmat("", 1, nIn);
-if ~clgaOpts.enableUpdate
-    frozenReason(:) = "update_disabled";
-elseif validCount < clgaOpts.minValidSamples
-    frozenReason(:) = "insufficient_valid_samples";
-elseif isfield(clgaOpts, 'authorizationUpdateRule') && string(clgaOpts.authorizationUpdateRule) == "trust_heuristic"
-    for m = 1:nIn
-        if gateOpenCount(m) == 0
-            frozenReason(m) = "gate_closed_full_window";
-            continue
-        end
-        tMean = mean(ws.THistMat(validMask, m), 'omitnan');
-        if ~isfinite(tMean)
-            frozenReason(m) = "trust_history_unavailable";
-            continue
-        end
-        rawStep = min(max(clgaOpts.chiCap * tMean, 0.0), clgaOpts.chiCap) - cBefore(m);
-        delta(m) = min(max(rawStep, -clgaOpts.deltaMax), clgaOpts.deltaMax);
-        cNext(m) = min(max(cBefore(m) + delta(m), 0.0), clgaOpts.chiCap);
-        updatedMask(m) = abs(cNext(m) - cBefore(m)) > 1e-12;
-    end
-else
-    for m = 1:nIn
-        if gateOpenCount(m) == 0
-            frozenReason(m) = "gate_closed_full_window";
-            continue
-        end
-        if ~edgeValid(m) || ~isfinite(q_KKT(m))
-            frozenReason(m) = "edge_gradient_invalid";
-            continue
-        end
-        qm = q_KKT(m);
-        qSoft(m) = sign(qm) * max(abs(qm) - clgaOpts.tauQ, 0.0);
-        rawStep = -clgaOpts.learningRate * qSoft(m);
-        if isnan(winOneSidedSign(m))
-            qSoft(m) = 0;
-            frozenReason(m) = "conflicting_onesided_directions";
-            continue
-        elseif winOneSidedSign(m) > 0 && rawStep < 0
-            qSoft(m) = 0;
-            frozenReason(m) = "onesided_right_inconsistent_with_decrease";
-            continue
-        elseif winOneSidedSign(m) < 0 && rawStep > 0
-            qSoft(m) = 0;
-            frozenReason(m) = "onesided_left_inconsistent_with_increase";
-            continue
-        end
-        delta(m) = min(max(rawStep, -clgaOpts.deltaMax), clgaOpts.deltaMax);
-        cNext(m) = min(max(cBefore(m) + delta(m), 0.0), clgaOpts.chiCap);
-        updatedMask(m) = true;
-    end
+trustMean = NaN(1, nIn);
+if nIn > 0 && clgaOpts.authorizationUpdateRule == "trust_heuristic" && any(validMask)
+    trustMean = mean(ws.THistMat(validMask, :), 1, 'omitnan');
 end
+[cNext, updateInfo] = UpdateCLGAAuthorization(cBefore, q_KKT, edgeValid, validCount, ...
+    gateOpenCount, winOneSidedSign, clgaOpts, trustMean);
 
 startStep = ws.snapshot.startStep;
 endStep   = startStep + ws.count - 1;
@@ -1525,10 +1494,11 @@ wRec = struct( ...
     'invalidReason', invalidReason, ...
     'cBefore', cBefore, ...
     'cAfter', cNext, ...
-    'qSoft', qSoft, ...
-    'delta', delta, ...
-    'updatedEdgeMask', updatedMask, ...
-    'frozenReason', frozenReason);
+    'qSoft', updateInfo.qSoft, ...
+    'delta', updateInfo.delta, ...
+    'updatedEdgeMask', updateInfo.updatedEdgeMask, ...
+    'updatedEdgeCount', updateInfo.updatedEdgeCount, ...
+    'frozenReason', updateInfo.frozenReason);
 end
 
 function [x_ref, v_ref, a0, x0, v0] = build_leader_profile(Num_step, Np, Ts, override)

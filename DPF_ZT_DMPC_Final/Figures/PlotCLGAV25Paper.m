@@ -123,13 +123,9 @@ for tt = 1:2
                 yCurve = max(abs(Sm.Velocity - Sm.v0(:)), [], 2);
             end
             curves{ii} = yCurve;
-            % Avoid letting extreme Original_DMPC blow-up crush comparison scale:
-            if mm >= 2 || max(yCurve) < 5
-                yMaxPlot = max(yMaxPlot, max(yCurve));
-            end
+            yMaxPlot = max(yMaxPlot, max(yCurve));
         end
         yLimTop = max(0.3, 1.22 * yMaxPlot);
-        % Check if Original exceeds yLimTop -> cap nicely and annotate peak
         ylim(ax, [0, yLimTop]);
         xlim(ax, [0, t(end)]);
         shade_mask(ax, t, attMask, [0.92 0.80 0.80], 0.35);
@@ -137,14 +133,9 @@ for tt = 1:2
         for ii = 1:numel(idxAvail)
             mm = idxAvail(ii);
             yCurve = curves{ii};
-            h = plot(ax, t, min(yCurve, yLimTop * 0.995), ...
+            h = plot(ax, t, yCurve, ...
                 'Color', methodSpecs{mm, 3}, 'LineStyle', methodSpecs{mm, 4}, ...
                 'LineWidth', methodSpecs{mm, 5}, 'DisplayName', methodSpecs{mm, 2});
-            if max(yCurve) > yLimTop
-                [~, iPk] = max(yCurve);
-                text(ax, min(t(end)-3.8, max(0.5, t(iPk)-1.5)), yLimTop*0.89, ...
-                    sprintf('Orig peak %.2f', max(yCurve)), 'FontSize', 8.5, 'Color', [0.35 0.35 0.35]);
-            end
             if panelIdx == 1
                 legHandles(end+1) = h; %#ok<AGROW>
                 legNames{end+1} = methodSpecs{mm, 2}; %#ok<AGROW>
@@ -382,8 +373,9 @@ ctrlIdx = 2:numel(t);
 % Pick vehicle with rich active terminal projection in hard braking (e.g. V10)
 [~, vPick] = max(sum(SOcc.terminal_projection_used_history(ctrlIdx, :), 1));
 P = get_pos(SOcc);
-rawP = SOcc.raw_terminal_target_hist(:, vPick, 1) - P(:, vPick);
-appP = SOcc.applied_terminal_target_hist(:, vPick, 1) - P(:, vPick);
+pAtSolve = [NaN; P(1:end-1, vPick)];
+rawP = SOcc.raw_terminal_target_hist(:, vPick, 1) - pAtSolve;
+appP = SOcc.applied_terminal_target_hist(:, vPick, 1) - pAtSolve;
 rawV = SOcc.raw_terminal_target_hist(:, vPick, 2);
 appV = SOcc.applied_terminal_target_hist(:, vPick, 2);
 projAct = logical(SOcc.terminal_projection_used_history(:, vPick));
@@ -446,10 +438,10 @@ for ii = 1:numel(subIdx)
 end
 % Also overlay S1 V3 active projection points
 PS1 = get_pos(SS1);
-s1Act = find(SS1.terminal_projection_used_history(:, 3));
+s1Act = find(SS1.terminal_projection_used_history(:, 3) & (1:size(PS1, 1))' > 1);
 if ~isempty(s1Act)
-    rPs1 = SS1.raw_terminal_target_hist(s1Act, 3, 1) - PS1(s1Act, 3);
-    aPs1 = SS1.applied_terminal_target_hist(s1Act, 3, 1) - PS1(s1Act, 3);
+    rPs1 = SS1.raw_terminal_target_hist(s1Act, 3, 1) - PS1(s1Act - 1, 3);
+    aPs1 = SS1.applied_terminal_target_hist(s1Act, 3, 1) - PS1(s1Act - 1, 3);
     rVs1 = SS1.raw_terminal_target_hist(s1Act, 3, 2);
     aVs1 = SS1.applied_terminal_target_hist(s1Act, 3, 2);
     plot(ax4, rPs1, rVs1, '^', 'Color', [0.56 0.18 0.62], 'MarkerSize', 6, 'LineWidth', 1.4, 'DisplayName', 'S1 Bias y_{3,T}^{raw}');
@@ -479,9 +471,6 @@ SOccTpl = load(fullfile(platoon20Dir, 'N20_TPLF_Occlusion_Brake_Disturb.mat'));
 SFbSafe = load(fullfile(platoon20Dir, 'N20_TPF_NoAttack_FallbackOnly.mat'));
 
 h0CrashPath = fullfile(resRoot, 'round10_final_20261202', 'r10_fallback_checks', 'N20_TPF_R10_H0_FINAL.mat');
-if ~isfile(h0CrashPath)
-    h0CrashPath = fullfile(resRoot, 'platoon_20veh_formal', 'N20_TPF_NoAttack_FallbackOnly.mat');
-end
 hasH0Crash = isfile(h0CrashPath);
 if hasH0Crash
     SH0Crash = load(h0CrashPath);
@@ -513,10 +502,11 @@ t20 = SOccTpf.time(:);
 minGapOccTpf = compute_min_gap_series(SOccTpf);
 minGapOccTpl = compute_min_gap_series(SOccTpl);
 minGapFbSafe = compute_min_gap_series(SFbSafe);
-ylim(ax2, [-6.5, 28.0]); xlim(ax2, [0, t20(end)]);
+topGap = max([minGapOccTpf; minGapOccTpl; minGapFbSafe]);
+ylim(ax2, [0, max(27.5, topGap * 1.36)]); xlim(ax2, [0, t20(end)]);
 if hasH0Crash
     minGapCrash = compute_min_gap_series(SH0Crash);
-    plot(ax2, SH0Crash.time(:), max(minGapCrash, -5.8), ':', 'Color', [0.78 0.14 0.14], 'LineWidth', 1.9, ...
+    plot(ax2, SH0Crash.time(:), minGapCrash, ':', 'Color', [0.78 0.14 0.14], 'LineWidth', 1.9, ...
         'DisplayName', 'TPF c=0, h=0 (collision)');
 end
 plot(ax2, t20, minGapFbSafe, '-.', 'Color', [0.14 0.58 0.34], 'LineWidth', 1.9, ...
@@ -525,9 +515,11 @@ plot(ax2, t20, minGapOccTpl, '--', 'Color', [0.52 0.22 0.64], 'LineWidth', 1.9, 
     'DisplayName', 'TPLF Brake+Occ+Dist');
 plot(ax2, t20, minGapOccTpf, '-',  'Color', [0.08 0.32 0.68], 'LineWidth', 2.2, ...
     'DisplayName', 'TPF Brake+Occ+Dist');
-yline(ax2, 5.0, '--r', 'd_{min}=5 m', 'LineWidth', 1.3, 'HandleVisibility', 'off');
-yline(ax2, 0.0, '-k', 'Collision=0 m', 'LineWidth', 1.0, 'HandleVisibility', 'off');
-yticks(ax2, -5:5:20);
+dMin = SOccTpf.clga_options.dMin;
+yline(ax2, dMin, '--r', sprintf('d_{min}=%g m', dMin), 'LineWidth', 1.3, ...
+    'LabelHorizontalAlignment', 'left', 'HandleVisibility', 'off');
+yline(ax2, 0.0, '-k', 'Collision=0 m', 'LineWidth', 1.0, ...
+    'LabelHorizontalAlignment', 'left', 'HandleVisibility', 'off');
 xlabel(ax2, 'Time (s)'); ylabel(ax2, 'Min Platoon Gap (m)');
 title(ax2, '(b) 20-Veh Minimum Gap & Revocation Stabilization');
 legend(ax2, 'Location', 'north', 'NumColumns', 2, 'Box', 'off', 'FontSize', 7.6);
@@ -535,42 +527,61 @@ style_axis(ax2);
 
 % (c) 5-step predecessor position envelope coverage margin p_{act}(k+5) - p_{LB}(k+5|k)
 ax3 = nexttile(tl, 3); hold(ax3, 'on'); grid(ax3, 'on');
-[tCov, minMarginV0, minMarginOrd] = compute_step5_envelope_margins(SOccTpf);
+[tCov, minMarginV0, minMarginOrd, nChecked, nViol, horizon] = compute_envelope_margins(SOccTpf);
 plot(ax3, tCov, minMarginOrd, '-', 'Color', [0.08 0.32 0.68], 'LineWidth', 2.0, ...
-    'DisplayName', 'Min ordinary lead margin (h=5)');
+    'DisplayName', sprintf('Min ordinary lead margin (h=%d)', horizon));
 plot(ax3, tCov, minMarginV0, '--', 'Color', [0.14 0.58 0.34], 'LineWidth', 1.9, ...
-    'DisplayName', 'V0 leader margin (h=5)');
-yline(ax3, 0.0, '--r', 'Violation bound = 0 m (0/3510 viol)', 'LineWidth', 1.3, ...
+    'DisplayName', sprintf('V0 leader margin (h=%d)', horizon));
+yline(ax3, 0.0, '--r', sprintf('Zero margin (%d/%d violations)', nViol, nChecked), 'LineWidth', 1.3, ...
     'LabelVerticalAlignment', 'bottom', 'LabelHorizontalAlignment', 'right', 'HandleVisibility', 'off');
-ylim(ax3, [-0.18, max([minMarginOrd; minMarginV0]) * 1.22]); xlim(ax3, [0, t20(end)]);
-xlabel(ax3, 'Window Start Time (s)'); ylabel(ax3, 'p_{act} - p_{LB} at h=5 (m)');
-title(ax3, '(c) 5-Step Predecessor Envelope Margin (0 Violations)');
+margins = [minMarginOrd; minMarginV0];
+ylim(ax3, [min([-0.18; margins]), max([0.2; margins]) * 1.22]); xlim(ax3, [0, t20(end)]);
+xlabel(ax3, 'Window Start Time (s)'); ylabel(ax3, sprintf('p_{act} - p_{LB} at h=%d (m)', horizon));
+title(ax3, sprintf('(c) %d-Step Predecessor Envelope Margin', horizon));
 legend(ax3, 'Location', 'northwest', 'Box', 'off', 'FontSize', 8.2);
 style_axis(ax3);
 
 % (d) Occlusion retained observation cache & safety status timeline on V8 & V16
 ax4 = nexttile(tl, 4); hold(ax4, 'on'); grid(ax4, 'on');
 cIdx = 2:numel(t20);
-if isfield(SOccTpf.clga_results, 'safety_observation_age_hist')
-    age8  = SOccTpf.clga_results.safety_observation_age_hist(cIdx, 8);
-    age16 = SOccTpf.clga_results.safety_observation_age_hist(cIdx, 16);
-else
-    age8  = double(SOccTpf.clga_results.safety_status_hist(cIdx, 8) ~= "proven_nonempty") * 6;
-    age16 = double(SOccTpf.clga_results.safety_status_hist(cIdx, 16) ~= "proven_nonempty") * 6;
+cacheLimit = SOccTpf.clga_options.safetyStaleMaxSteps;
+schedule = SOccTpf.clga_options.occlusionSchedule;
+age = SOccTpf.clga_results.safety_observation_age_hist(cIdx, :);
+occluded = false(size(t20));
+for oc = schedule(:)'
+    occluded = occluded | (t20 >= oc.t_start & t20 < oc.t_end);
 end
-age8Plot  = min(age8, 6);  age8Plot(~isfinite(age8)) = 6;
-age16Plot = min(age16, 6); age16Plot(~isfinite(age16)) = 6;
-ylim(ax4, [-0.3, 7.6]); xlim(ax4, [0, t20(end)]);
-shade_mask(ax4, t20, (t20 >= 3.5 & t20 < 4.5) | (t20 >= 8.0 & t20 < 9.0), [0.95 0.90 0.74], 0.45);
-stairs(ax4, t20(cIdx), age8Plot,  '-',  'Color', [0.08 0.32 0.68], 'LineWidth', 2.0, 'DisplayName', 'V8 age ([3.5,4.5)s)');
-stairs(ax4, t20(cIdx), age16Plot, '--', 'Color', [0.82 0.32 0.12], 'LineWidth', 1.9, 'DisplayName', 'V16 age ([8.0,9.0)s)');
-yline(ax4, 5, ':k', 'Max cache = 5 steps', 'LineWidth', 1.2, ...
-    'LabelHorizontalAlignment', 'right', 'LabelVerticalAlignment', 'bottom', 'HandleVisibility', 'off');
-yticks(ax4, 0:6); yticklabels(ax4, {'0 (fresh)','1','2','3','4','5','>5 (no obs)'});
+ylim(ax4, [-0.3, cacheLimit + 2.5]); xlim(ax4, [0, t20(end)]);
+shade_mask(ax4, t20, occluded, [0.95 0.90 0.74], 0.45);
+for v = unique([schedule.receiver])
+    ageV = age(:, v);
+    ageV(~isfinite(ageV)) = cacheLimit + 1;
+    stairs(ax4, t20(cIdx), ageV, 'LineWidth', 1.9, 'DisplayName', sprintf('V%d age', v));
+end
+yline(ax4, cacheLimit, ':k', sprintf('Max cache = %d steps', cacheLimit), 'LineWidth', 1.2, ...
+    'LabelHorizontalAlignment', 'right', 'HandleVisibility', 'off');
+yticks(ax4, 0:(cacheLimit + 1));
+yticklabels(ax4, ["0 (fresh)", string(1:cacheLimit), "No obs"]);
 xlabel(ax4, 'Time (s)'); ylabel(ax4, 'Lead Obs Age (steps)');
-title(ax4, '(d) Radar Occlusion Cache & Unverified Fallback');
-legend(ax4, 'Location', 'north', 'Orientation', 'horizontal', 'Box', 'off', 'FontSize', 8.0);
+title(ax4, '(d) Radar Occlusion and Observation Cache');
+if ~isempty(schedule)
+    legend(ax4, 'Location', 'north', 'Orientation', 'horizontal', 'Box', 'off', 'FontSize', 8);
+end
 style_axis(ax4);
+
+if hasH0Crash
+    drawnow;
+    ax2.Units = 'normalized';
+    pos = ax2.Position;
+    inset = axes(fig, 'Position', [pos(1) + 0.55*pos(3), pos(2) + 0.10*pos(4), 0.42*pos(3), 0.33*pos(4)]);
+    hold(inset, 'on'); grid(inset, 'on');
+    plot(inset, SH0Crash.time(:), minGapCrash, ':', 'Color', [0.78 0.14 0.14], 'LineWidth', 1.4);
+    xlim(inset, [SH0Crash.time(1), SH0Crash.time(end)]);
+    ylim(inset, [min(minGapCrash) - 4, max(minGapCrash) + 4]);
+    yline(inset, 0, '-k');
+    title(inset, sprintf('Full h=0 trace, min %.2f m', min(minGapCrash)), 'FontSize', 7);
+    inset.FontSize = 7;
+end
 
 rec = export_pub_fig(fig, outputDir, 'Fig5_SafetyFilter_And_Envelope', ...
     'Short-horizon 3rd-order safety clipping, auto-CTH revocation safety, 5-step envelope margin, and occlusion cache');
@@ -687,7 +698,6 @@ end
 function rec = make_fig7_ablation_platoon_timing(ablationDir, platoon20Dir, outputDir)
 fprintf('  [7/7] Fig7_Ablation15_Platoon20_Timing...\n');
 Tabl = readtable(fullfile(ablationDir, 'Ablation_Metrics_ALL.csv'), 'Delimiter', ',', 'VariableNamingRule', 'preserve');
-Tp20 = readtable(fullfile(platoon20Dir, 'Platoon20_Metrics_ALL.csv'), 'Delimiter', ',', 'VariableNamingRule', 'preserve');
 ablLabels = string(Tabl.(Tabl.Properties.VariableNames{1}));
 
 fig = figure('Visible', 'off', 'Units', 'centimeters', 'Position', [2 2 23.0 14.5], 'Color', 'w');
@@ -716,51 +726,13 @@ edMatPlot = [edTpf(keepM), edTpl(keepM)];
 duMatPlot = [duTpf(keepM), duTpl(keepM)];
 xAbl = categorical(shortKeep); xAbl = reordercats(xAbl, shortKeep);
 
-% (a) 15-veh Spacing RMS (capped cleanly when CTH or baseline exceeds range, with exact labels)
-ax1 = nexttile(tl, 1); hold(ax1, 'on'); grid(ax1, 'on');
-nonCthMask = ~strcmp(shortKeep, 'c=0 CTH');
-if any(nonCthMask)
-    capEd = max(0.24, 1.28 * max(edMatPlot(nonCthMask, :), [], 'all'));
-else
-    capEd = max(0.24, 1.25 * max(edMatPlot, [], 'all'));
-end
-b1 = bar(ax1, xAbl, min(edMatPlot, capEd * 0.96), 'grouped');
-b1(1).FaceColor = [0.08 0.32 0.68]; b1(1).DisplayName = 'TPF';
-b1(2).FaceColor = [0.14 0.58 0.34]; b1(2).DisplayName = 'TPLF';
-ylim(ax1, [0, capEd * 1.10]);
-for r = 1:size(edMatPlot, 1)
-    if any(edMatPlot(r, :) > capEd * 0.96)
-        text(ax1, r, capEd * 1.01, sprintf('%.2f/%.2f', edMatPlot(r,1), edMatPlot(r,2)), ...
-            'HorizontalAlignment', 'center', 'FontSize', 7.2, 'Color', [0.25 0.25 0.25]);
-    end
-end
-ylabel(ax1, 'Spacing Error RMS (m)');
-title(ax1, '(a) 15-Veh Benchmark & Ablation: Spacing RMS');
-legend(ax1, 'Location', 'northeast', 'Box', 'off', 'FontSize', 8.3);
-style_axis(ax1);
-
-% (b) 15-veh Control Smoothness DeltaU_RMS
-ax2 = nexttile(tl, 2); hold(ax2, 'on'); grid(ax2, 'on');
-ztMask = ~ismember(shortKeep, {'Orig', 'Zhang'});
-if any(ztMask)
-    capDu = max(145, 1.32 * max(duMatPlot(ztMask, :), [], 'all'));
-else
-    capDu = max(145, 1.25 * max(duMatPlot, [], 'all'));
-end
-b2 = bar(ax2, xAbl, min(duMatPlot, capDu * 0.96), 'grouped');
-b2(1).FaceColor = [0.08 0.32 0.68]; b2(1).DisplayName = 'TPF';
-b2(2).FaceColor = [0.14 0.58 0.34]; b2(2).DisplayName = 'TPLF';
-ylim(ax2, [0, capDu * 1.10]);
-for r = 1:size(duMatPlot, 1)
-    if any(duMatPlot(r, :) > capDu * 0.96)
-        text(ax2, r, capDu * 1.01, sprintf('%.0f/%.0f', duMatPlot(r,1), duMatPlot(r,2)), ...
-            'HorizontalAlignment', 'center', 'FontSize', 7.2, 'Color', [0.25 0.25 0.25]);
-    end
-end
-ylabel(ax2, '\Delta u RMS (N\cdotm)');
-title(ax2, '(b) 15-Veh Benchmark & Ablation: Torque Smoothness');
-legend(ax2, 'Location', 'northeast', 'Box', 'off', 'FontSize', 8.3);
-style_axis(ax2);
+% (a)-(b) Plot the original RMS values on a logarithmic scale.
+ax1 = nexttile(tl, 1);
+plot_rms_bars(ax1, xAbl, edMatPlot, 'Spacing Error RMS (m)', ...
+    '(a) 15-Veh Benchmark & Ablation: Spacing RMS');
+ax2 = nexttile(tl, 2);
+plot_rms_bars(ax2, xAbl, duMatPlot, '\Delta u RMS (N\cdotm)', ...
+    '(b) 15-Veh Benchmark & Ablation: Torque Smoothness');
 
 % (c) 20-Veh Spatial Peak Spacing Error along Vehicle Index (SlowDrift_Combined)
 ax3 = nexttile(tl, 3); hold(ax3, 'on'); grid(ax3, 'on');
@@ -789,46 +761,27 @@ ax4 = nexttile(tl, 4); hold(ax4, 'on'); grid(ax4, 'on');
 scenPick = {'N20_TPF_NoAttack_V25','N20_TPF_Formal_FDI_Mixed','N20_TPF_SlowDrift_Combined', ...
             'N20_TPLF_SlowDrift_Combined','N20_TPLF_Occlusion_Brake_Disturb','N20_TPF_Occlusion_Brake_Disturb'};
 scenShort = {'TPF-Nom','TPF-FDI','TPF-Drift','TPLF-Drift','TPLF-Occ','TPF-Occ'};
-modMat = zeros(numel(scenPick), 5);
-rawTot = zeros(numel(scenPick), 1);
+timingFields = {'Ref_Mean_ms','Proj_Mean_ms','DMPC_Mean_ms','KKT_Mean_ms','Safety_Mean_ms','WinSettle_Mean_ms'};
+timingMeans = NaN(numel(scenPick), numel(timingFields));
+rawTot = NaN(numel(scenPick), 1);
 for k = 1:numel(scenPick)
-    ii = find(string(Tp20.(Tp20.Properties.VariableNames{1})) == scenPick{k}, 1);
-    if ~isempty(ii)
-        r = Tp20(ii, :);
-        modMat(k, :) = max(0, [zero_nan(r.Ref_P95_ms), zero_nan(r.Proj_P95_ms), ...
-            zero_nan(r.DMPC_P95_ms), zero_nan(r.KKT_P95_ms), ...
-            zero_nan(r.Safety_P95_ms) + zero_nan(r.WinSettle_P95_ms)]);
-        rawTot(k) = zero_nan(r.VehStep_P95_ms);
-    end
+    r = SummarizeCLGAExperimentMetrics(fullfile(platoon20Dir, [scenPick{k}, '.mat']), scenPick{k}, NaN);
+    timingMeans(k, :) = cellfun(@(f) r.(f), timingFields);
+    rawTot(k) = r.VehStep_P95_ms;
 end
-capLat = 115.0;
-modMatPlot = modMat;
-for k = 1:size(modMatPlot, 1)
-    sRow = sum(modMatPlot(k, :));
-    if sRow > capLat
-        modMatPlot(k, :) = modMatPlot(k, :) * (capLat / sRow);
-    end
+modNames = {'Ref+DPF','TermProj','MainDMPC','KKT-Grad','Safety','Settle'};
+for k = 1:numel(modNames)
+    plot(ax4, (1:numel(scenPick)) + (k-3.5)*0.09, timingMeans(:, k), '.', ...
+        'MarkerSize', 13, 'DisplayName', modNames{k});
 end
-xSc = categorical(scenShort); xSc = reordercats(xSc, scenShort);
-bT = bar(ax4, xSc, modMatPlot, 'stacked');
-modColors = [0.35 0.62 0.85; 0.84 0.36 0.16; 0.16 0.56 0.38; 0.58 0.32 0.68; 0.75 0.62 0.18];
-modNames  = {'Ref+DPF','TermProj','MainDMPC','KKT-Grad','Safety+Settle'};
-for m = 1:5
-    bT(m).FaceColor = modColors(m, :);
-    bT(m).DisplayName = modNames{m};
-end
-ylim(ax4, [0, 132.0]);
-for k = 1:numel(rawTot)
-    if sum(modMat(k, :)) > capLat
-        text(ax4, k, capLat + 5.5, sprintf('P95=%.0fms', rawTot(k)), ...
-            'HorizontalAlignment', 'center', 'FontSize', 7.3, 'Color', [0.72 0.15 0.15]);
-    end
-end
-yline(ax4, 100.0, '--r', 'T_s = 100 ms', 'LineWidth', 1.3, ...
-    'LabelHorizontalAlignment', 'left', 'LabelVerticalAlignment', 'bottom', 'HandleVisibility', 'off');
-ylabel(ax4, 'Per-Vehicle P95 Time (ms)');
-title(ax4, '(d) 20-Veh Per-Vehicle P95 Module Latency');
-legend(ax4, 'Location', 'northwest', 'Box', 'off', 'FontSize', 7.5, 'NumColumns', 2);
+plot(ax4, 1:numel(scenPick), rawTot, 'kd', 'MarkerFaceColor', 'k', 'DisplayName', 'Measured step P95');
+set(ax4, 'YScale', 'log', 'XTick', 1:numel(scenPick), 'XTickLabel', scenShort);
+xlim(ax4, [0.5, numel(scenPick) + 0.5]);
+yline(ax4, S20Tpf.Ts * 1e3, '--r', sprintf('T_s = %g ms', S20Tpf.Ts * 1e3), ...
+    'LabelHorizontalAlignment', 'left', 'HandleVisibility', 'off');
+ylabel(ax4, 'Per-Vehicle Time (ms)');
+title(ax4, '(d) Module Means and Measured Step P95');
+legend(ax4, 'Location', 'southoutside', 'Box', 'off', 'NumColumns', 4, 'FontSize', 7.2);
 style_axis(ax4);
 
 rec = export_pub_fig(fig, outputDir, 'Fig7_Ablation15_Platoon20_Timing', ...
@@ -838,6 +791,30 @@ end
 % =========================================================================
 % Helpers
 % =========================================================================
+function plot_rms_bars(ax, categories, values, yLabel, panelTitle)
+hold(ax, 'on'); grid(ax, 'on');
+positions = 1:numel(categories);
+b = bar(ax, positions, values, 'grouped');
+set(ax, 'XTick', positions, 'XTickLabel', string(categories), 'XTickLabelRotation', 20);
+b(1).FaceColor = [0.08 0.32 0.68]; b(1).DisplayName = 'TPF';
+b(2).FaceColor = [0.14 0.58 0.34]; b(2).DisplayName = 'TPLF';
+if all(isfinite(values) & values > 0, 'all')
+    base = min(values, [], 'all') / 1.35;
+    set(b, 'BaseValue', base);
+    set(ax, 'YScale', 'log');
+    ylim(ax, [base, max(values, [], 'all') * 2.2]);
+end
+for k = 1:numel(b)
+    text(ax, b(k).XEndPoints, b(k).YEndPoints * 1.06, compose('%.3g', values(:, k)'), ...
+        'Rotation', 90, 'HorizontalAlignment', 'left', 'VerticalAlignment', 'middle', 'FontSize', 6.5);
+end
+xlim(ax, [0, numel(positions) + 1]);
+ylabel(ax, yLabel);
+title(ax, panelTitle);
+legend(ax, 'Location', 'northeast', 'FontSize', 8);
+style_axis(ax);
+end
+
 function chosen = resolve_best_dir(resRoot, candidates)
 chosen = fullfile(resRoot, candidates{1});
 for k = 1:numel(candidates)
@@ -869,30 +846,25 @@ gaps = [S.x0(:) - P(:, 1), P(:, 1:end-1) - P(:, 2:end)];
 pk = max(abs(gaps(2:end, :) - S.d), [], 1);
 end
 
-function [tCov, minMarginV0, minMarginOrd] = compute_step5_envelope_margins(S)
+function [tCov, minMarginV0, minMarginOrd, nChecked, nViol, horizon] = compute_envelope_margins(S)
 cr = S.clga_results;
 pLb = cr.safety_p_lead_lb_hist;
-[Num_step, Num_veh, Ns] = size(pLb);
+[Num_step, Num_veh, horizon] = size(pLb);
 P = get_pos(S);
-kVec = (2:(Num_step - Ns + 1))';
+kVec = (2:(Num_step - horizon + 1))';
 tCov = (kVec - 1) * S.Ts;
-minMarginV0  = NaN(numel(kVec), 1);
-minMarginOrd = NaN(numel(kVec), 1);
+margins = NaN(numel(kVec), Num_veh);
 for idx = 1:numel(kVec)
     k = kVec(idx);
-    if cr.safety_status_hist(k, 1) == "proven_nonempty" && isfinite(pLb(k, 1, Ns))
-        minMarginV0(idx) = S.x0(k + Ns - 1) - pLb(k, 1, Ns);
-    end
-    mOrd = Inf;
-    for v = 2:Num_veh
-        if cr.safety_status_hist(k, v) == "proven_nonempty" && isfinite(pLb(k, v, Ns))
-            mOrd = min(mOrd, P(k + Ns - 1, v - 1) - pLb(k, v, Ns));
-        end
-    end
-    if isfinite(mOrd)
-        minMarginOrd(idx) = mOrd;
-    end
+    leadActual = [S.x0(k + horizon - 1), P(k + horizon - 1, 1:end-1)];
+    checked = cr.safety_status_hist(k, :) == "proven_nonempty" & ...
+        isfinite(pLb(k, :, horizon)) & isfinite(leadActual);
+    margins(idx, checked) = leadActual(checked) - pLb(k, checked, horizon);
 end
+nChecked = nnz(isfinite(margins));
+nViol = nnz(margins < -1e-10);
+minMarginV0 = margins(:, 1);
+minMarginOrd = min(margins(:, 2:end), [], 2, 'omitnan');
 end
 
 function shade_mask(ax, t, mask, color, alphaVal)
@@ -919,14 +891,6 @@ set(ax, 'FontName', 'Times New Roman', 'FontSize', 9.5, ...
     'LineWidth', 1.0, 'Box', 'on', 'TickDir', 'out', 'GridAlpha', 0.16, 'Layer', 'top');
 ax.Title.FontWeight = 'bold';
 ax.Title.FontSize = 10.0;
-end
-
-function y = zero_nan(x)
-if isempty(x) || ~isfinite(x)
-    y = 0;
-else
-    y = double(x);
-end
 end
 
 function rec = export_pub_fig(fig, outputDir, baseName, description)

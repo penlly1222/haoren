@@ -13,3 +13,9 @@ Desktop.ini
 
 # Local GitHub Release archive packages
 release_packages/
+
+# Small MATLAB inputs required by simulation and regression
+!DPF_ZT_DMPC_Final/Parameters/PlatoonParameter_15veh_T18.mat
+!DPF_ZT_DMPC_Final/Parameters/MainComparison_Manifest_20veh.mat
+!DPF_ZT_DMPC_Final/Parameters/RiskFusion_v2_Calibration.mat
+!DPF_ZT_DMPC_Final/tests/clga_v25/fixtures/CLGAV25_RegressionWindows.mat

@@ -1,0 +1,13 @@
+Step,Vehicle,KKTStatusFull,KKTStatusEarly,StartsFull,StartsEarly,FullLayer1_ms,EarlyLayer1_ms,MaxTargetComponentDelta,FullWitnessValid,EarlyWitnessValid
+42,3,weak_box_or_no_free_directions,weak_box_or_no_free_directions,6,1,415.6007,52.7118,0.109549845003535,1,1
+62,15,weak_box_or_no_free_directions,weak_box_or_no_free_directions,6,1,289.3996,32.4134,0.308309232812405,1,1
+76,8,weak_box_or_no_free_directions,weak_box_or_no_free_directions,6,1,284.5164,48.1395,0.00247542459353234,1,1
+91,16,weak_box_or_no_free_directions,weak_box_or_no_free_directions,6,1,324.5579,67.0534,0,1,1
+101,16,weak_box_or_no_free_directions,weak_box_or_no_free_directions,6,1,272.2385,20.1259,0,1,1
+112,10,weak_box_or_no_free_directions,weak_box_or_no_free_directions,6,1,352.0748,70.7669,0,1,1
+122,9,weak_box_or_no_free_directions,weak_box_or_no_free_directions,6,1,192.419,22.1169,0.0494104702626288,1,1
+132,12,weak_box_or_no_free_directions,weak_box_or_no_free_directions,6,1,324.487,41.9607,1.31689947835412e-09,1,1
+142,13,weak_box_or_no_free_directions,weak_box_or_no_free_directions,6,1,335.4707,69.2872,0.0113596310472488,1,1
+152,11,weak_box_or_no_free_directions,weak_box_or_no_free_directions,6,1,242.0375,61.0464,0,1,1
+164,15,weak_box_or_no_free_directions,weak_box_or_no_free_directions,6,1,280.9631,79.9232,3.00940072861522e-09,1,1
+181,16,accepted,accepted,6,1,218.7721,28.6357,0,1,1

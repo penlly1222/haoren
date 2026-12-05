@@ -9,6 +9,7 @@ function RunCLGAV25Round2Experiments(run_id, mode)
 %             disturbance + 20-veh TPLF Task 4 paired SlowDrift_Combined (Fixed vs Dynamic)
 %   "DIAG"  : Task 3 S1/S2 branch-aware FD & projection witness scope CSVs
 %             + Legacy 11-field compatibility regression vs baseline_pre_change
+%   "PAPER_DIAG": S1/S2 exports without requiring legacy baseline data.
 %   "MERGE" : Merge TPF + TPLF CSVs, extract SlowDrift (6,4)&(14,12) edge trajectories,
 %             extract Task 1 unstabilized cascade diagnostics & timing breakdown tables
 %   "ALL"   : Run TPF, TPLF, DIAG, MERGE sequentially.
@@ -67,8 +68,10 @@ end
 if mode == "ALL" || mode == "TPLF"
     run_topology_suite("TPLF", rootOut, param15File, param20File, paramMeta);
 end
-if mode == "ALL" || mode == "DIAG"
+if mode == "ALL" || mode == "DIAG" || mode == "PAPER_DIAG"
     run_s1_s2_branch_export(rootOut, param15File);
+end
+if mode == "ALL" || mode == "DIAG"
     run_legacy_11field_regression(rootOut, projectRoot, param15File);
 end
 if mode == "ALL" || mode == "MERGE"

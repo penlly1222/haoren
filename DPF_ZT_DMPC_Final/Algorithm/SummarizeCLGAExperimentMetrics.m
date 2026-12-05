@@ -57,6 +57,18 @@ edRms = sqrt(mean(se(ctrlIdx, :).^2, 'all', 'omitnan'));
 edPeak = max(abs(se(ctrlIdx, :)), [], 'all', 'omitnan');
 evRms = sqrt(mean(ve(ctrlIdx, :).^2, 'all', 'omitnan'));
 evPeak = max(abs(ve(ctrlIdx, :)), [], 'all', 'omitnan');
+% A receiver is directly attacked if any of its incoming scenario edges was active.
+attacked = false(1, Num_veh);
+if isfield(S, 'attack_configuration') && isfield(S.attack_configuration, 'attack_edges') && ...
+        ~isempty(S.attack_configuration.attack_edges) && isfield(S, 'attack_edge_history')
+    receivers = S.attack_configuration.attack_edges(:, 1);
+    active = any(S.attack_edge_history(ctrlIdx, :), 1);
+    attacked(receivers(active)) = true;
+end
+edAttackedRms = sqrt(mean(eD_ext(:, attacked).^2, 'all', 'omitnan'));
+edHealthyRms = sqrt(mean(eD_ext(:, ~attacked).^2, 'all', 'omitnan'));
+evLocalRms = sqrt(mean(eV_ext.^2, 'all', 'omitnan'));
+
 
 edPeakByVeh = max(abs(se(ctrlIdx, :)), [], 1);
 evPeakByVeh = max(abs(ve(ctrlIdx, :)), [], 1);
@@ -106,6 +118,21 @@ isCLGA = isfield(S, 'clga_results');
 % Time-headway error uses the headway actually applied on each vehicle-step.
 h_fb_used = 0.0;
 v_nom_used = 20.0;
+layer1KktAccepted = NaN;
+layer1KktOnActive = NaN;
+layer1KktMean = NaN;
+activeKktMean = NaN;
+activeTermFdMean = NaN;
+chainBreakWindows = NaN;
+timingMeans = NaN(1, 7);
+rawQ = zeros(0, 1);
+softQ = zeros(0, 1);
+deadzoneCount = 0;
+freezeDisturb = 0;
+freezeBranch = 0;
+hasGradientWindows = false;
+tauQ = NaN;
+
 if isCLGA && isfield(S, 'clga_options')
     if isfield(S.clga_options, 'fallbackTimeHeadway') && ~isempty(S.clga_options.fallbackTimeHeadway)
         h_fb_used = double(S.clga_options.fallbackTimeHeadway);
@@ -197,6 +224,8 @@ if isCLGA
     vehExceedTs = sum(vehTimes > Ts, 'all');
     meanTaskLoss = mean(cr.task_loss_hist(ctrlIdx, :), 'all', 'omitnan');
 
+    timingMeans = summarize_timing_means(cr, ctrlIdx, vehTimes);
+
     refP95    = get_field_pct(cr, 'ref_time_hist', ctrlIdx, 95);
     projP95   = get_field_pct(cr, 'proj_solve_time_hist', ctrlIdx, 95);
     projMax   = get_field_max(cr, 'proj_solve_time_hist', ctrlIdx);
@@ -212,6 +241,25 @@ if isCLGA
     winSetMax = get_field_max(cr, 'window_settle_time_hist', ctrlIdx);
 
     actProjMask = S.terminal_projection_used_history(ctrlIdx, :);
+    if isfield(cr, 'proj_layer1_kkt_status_hist')
+        kktStatus = cr.proj_layer1_kkt_status_hist(ctrlIdx, :);
+        layer1KktAccepted = nnz(actProjMask & kktStatus == "accepted");
+        kktMeasured = actProjMask & kktStatus ~= "" & kktStatus ~= "not_requested";
+        layer1KktOnActive = nnz(kktMeasured);
+        if any(kktMeasured, 'all') && isfield(cr, 'proj_layer1_sensitivity_time_hist')
+            elapsed = cr.proj_layer1_sensitivity_time_hist(ctrlIdx, :);
+            layer1KktMean = mean(elapsed(kktMeasured), 'omitnan');
+        end
+    end
+    if isfield(cr, 'kkt_step_time_hist')
+        elapsed = cr.kkt_step_time_hist(ctrlIdx, :);
+        activeKktMean = mean(elapsed(actProjMask), 'omitnan');
+    end
+    if isfield(cr, 'term_fd_time_hist')
+        elapsed = cr.term_fd_time_hist(ctrlIdx, :);
+        activeTermFdMean = mean(elapsed(actProjMask), 'omitnan');
+    end
+
     if any(actProjMask, 'all') && isfield(cr, 'proj_layer1_time_hist')
         l1Sub = cr.proj_layer1_time_hist(ctrlIdx, :);
         projL1MeanAct = mean(l1Sub(actProjMask), 'omitnan');
@@ -241,12 +289,34 @@ if isCLGA
     else
         cMin = min(cVals); cMean = mean(cVals); cMax = max(cVals);
     end
+    if isfield(S, 'clga_options') && isfield(S.clga_options, 'tauQ')
+        tauQ = S.clga_options.tauQ;
+    end
     updWinCnt = 0;
+    chainBreakWindows = 0;
     totalWinCnt = 0;
     for vv = 1:Num_veh
         wList = cr.window_records{vv};
         for ww = 1:numel(wList)
             totalWinCnt = totalWinCnt + 1;
+            w = wList{ww};
+            if isfield(w, 'closeReason') && w.closeReason == "grad_chain_broken_truncated"
+                chainBreakWindows = chainBreakWindows + 1;
+            end
+            if gradientEnabled && all(isfield(w, {'q_KKT', 'edgeGradValid', 'invalidReason'}))
+                hasGradientWindows = true;
+                valid = w.edgeGradValid & isfinite(w.q_KKT);
+                q = abs(w.q_KKT(valid));
+                rawQ = [rawQ; q(:)]; %#ok<AGROW>
+                if isfinite(tauQ)
+                    softQ = [softQ; max(q(:) - tauQ, 0)]; %#ok<AGROW>
+                    deadzoneCount = deadzoneCount + nnz(q <= tauQ);
+                end
+                reason = string(w.invalidReason(~w.edgeGradValid));
+                freezeDisturb = freezeDisturb + nnz(reason == "prediction_residual_above_tauPred");
+                freezeBranch = freezeBranch + nnz(reason == "terminal_branch_switch_unverified" | ...
+                    reason == "terminal_kink_direction_ambiguous");
+            end
             if any(abs(wList{ww}.cAfter - wList{ww}.cBefore) > 1e-9)
                 updWinCnt = updWinCnt + 1;
             end
@@ -295,12 +365,32 @@ end
 % alarm = lambda_run < 0.90 || gate == 0)
 [fprAll, fnrAll, fnrObs, fnrUnobs, nPosObs, nPosUnobs] = compute_detection_rates(S, ctrlIdx, isCLGA);
 
+if ~hasGradientWindows
+    freezeDisturb = NaN;
+    freezeBranch = NaN;
+end
+maxRawQ = NaN;
+maxSoftQ = NaN;
+deadzoneRate = NaN;
+if ~isempty(rawQ)
+    maxRawQ = max(rawQ);
+end
+if ~isempty(softQ)
+    maxSoftQ = max(softQ);
+    deadzoneRate = deadzoneCount / numel(softQ);
+end
+
 row = struct( ...
     'Label', string(label), ...
     'Topology', string(S.topology), ...
     'Method', string(S.method), ...
     'Num_veh', Num_veh, ...
     'WallTime_s', wallTimeSec, ...
+    'Ed_RMS_AttackedVeh', edAttackedRms, ...
+    'Ed_RMS_HealthyVeh', edHealthyRms, ...
+    'Ev_Local_RMS', evLocalRms, ...
+    'AttackedVehCount', nnz(attacked), ...
+    'HealthyVehCount', nnz(~attacked), ...
     'Ed_RMS', edRms, ...
     'Ed_Peak', edPeak, ...
     'Ed_CTH_RMS', edCthRms, ...
@@ -346,9 +436,25 @@ row = struct( ...
     'c_Min', cMin, ...
     'c_Mean', cMean, ...
     'c_Max', cMax, ...
+    'TauQ', tauQ, ...
+    'Grad_MaxAbsQ', maxRawQ, ...
+    'Grad_P95AbsQ', simple_pct(rawQ, 95), ...
+    'Grad_MaxAbsQSoft', maxSoftQ, ...
+    'DeadzoneWinEdgeRate', deadzoneRate, ...
+    'DeadzoneWinEdgeCount', deadzoneCount, ...
+    'ValidGradWinEdgeCount', numel(rawQ), ...
+    'FreezeCnt_DisturbTauPred', freezeDisturb, ...
+    'FreezeCnt_BranchSwitch', freezeBranch, ...
     'UpdatedWinCnt', updWinCnt, ...
     'TotalWinCnt', totalWinCnt, ...
     'VehStep_Med_ms', 1e3 * vehMed, ...
+    'Ref_Mean_ms', 1e3 * timingMeans(1), ...
+    'Proj_Mean_ms', 1e3 * timingMeans(2), ...
+    'DMPC_Mean_ms', 1e3 * timingMeans(3), ...
+    'Safety_Mean_ms', 1e3 * timingMeans(4), ...
+    'KKT_Mean_ms', 1e3 * timingMeans(5), ...
+    'WinSettle_Mean_ms', 1e3 * timingMeans(6), ...
+    'VehStep_Mean_ms', 1e3 * timingMeans(7), ...
     'VehStep_P95_ms', 1e3 * vehP95, ...
     'VehStep_Max_ms', 1e3 * vehMax, ...
     'VehSteps_Over_Ts', vehExceedTs, ...
@@ -365,6 +471,12 @@ row = struct( ...
     'DMPC_P95_ms', 1e3 * dmpcP95, ...
     'Safety_P95_ms', 1e3 * safeP95, ...
     'KKT_P95_ms', 1e3 * kktP95, ...
+    'ProjLayer1KktAcceptedCount', layer1KktAccepted, ...
+    'ProjLayer1KktAttemptCount', layer1KktOnActive, ...
+    'ProjLayer1KktMean_ms', 1e3 * layer1KktMean, ...
+    'ProjectedStep_KKT_Mean_ms', 1e3 * activeKktMean, ...
+    'ProjectedStep_TermFD_Mean_ms', 1e3 * activeTermFdMean, ...
+    'GradChainBreakWindows', chainBreakWindows, ...
     'KKT_Max_ms', 1e3 * kktMax, ...
     'WinSettle_P95_ms', 1e3 * winSetP95, ...
     'WinSettle_Max_ms', 1e3 * winSetMax, ...
@@ -444,6 +556,22 @@ if nPosObs > 0
 end
 if nPosUnobs > 0
     fnrUnobs = sum(~alarm & posUnobs, 'all') / nPosUnobs;
+end
+end
+
+function means = summarize_timing_means(cr, rows, total)
+fields = {'ref_time_hist', 'proj_solve_time_hist', 'dmpc_solve_time_hist', ...
+    'safety_time_hist', 'kkt_step_time_hist', 'window_settle_time_hist'};
+means = [NaN(1, numel(fields)), mean(total, 'all', 'omitnan')];
+samples = isfinite(total);
+if ~any(samples, 'all')
+    return
+end
+for k = 1:numel(fields)
+    if isfield(cr, fields{k})
+        elapsed = cr.(fields{k})(rows, :);
+        means(k) = mean(elapsed(samples));
+    end
 end
 end
 

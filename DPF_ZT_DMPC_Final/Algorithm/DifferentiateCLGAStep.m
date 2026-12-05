@@ -184,6 +184,13 @@ elseif Np == 1 && all(isfinite(proj.C_ybar), 'all') && all(isfinite(proj.C_x), '
             invalidReason(m) = "nonfinite_shifted_terminal_sensitivity";
         end
     end
+elseif isfield(clgaOpts, 'terminalDiffMode') && clgaOpts.terminalDiffMode == "analytical_layer1_kkt" && ...
+        isfield(proj, 'layer1KktStatus') && proj.layer1KktStatus == "accepted"
+    DyStar = proj.C_ybar * DyBar + proj.C_x * Sx;
+    termSensMode = "analytical_layer1_kkt";
+    termDiffScheme(:) = "analytical_layer1_kkt";
+    termSensValid = chainValidIn & all(isfinite(DyStar), 1);
+    invalidReason(chainValidIn & ~termSensValid) = "nonfinite_shifted_terminal_sensitivity";
 else
     % Eq. (20a): branch-aware joint directional FD on actual ProjectCLGATerminal map
     tFdStart = tic;
@@ -194,6 +201,9 @@ else
     termDiffMode = "strict_forward_consistent";
     if isfield(clgaOpts, 'terminalDiffMode') && ~isempty(clgaOpts.terminalDiffMode)
         termDiffMode = lower(string(clgaOpts.terminalDiffMode));
+        if termDiffMode == "analytical_layer1_kkt"
+            termDiffMode = "strict_forward_consistent";
+        end
     end
 
     fdProjOpts = clgaOpts;
@@ -203,6 +213,8 @@ else
             fdProjOpts.(pFields{pf}) = stepRec.projOptsUsed.(pFields{pf});
         end
     end
+
+    fdProjOpts.terminalDiffMode = termDiffMode;
 
     if termDiffMode == "fast_single_start"
         termSensMode = "active_projection_directional_fd_fast_single_start";
@@ -217,7 +229,11 @@ else
         % Strict forward-consistent path: identical warm start, reachability check,
         % multi-start rule, Layer-2 witness selection, and tie-break rule as forward step.
         termSensMode = "active_projection_directional_fd";
-        if isfield(stepRec, 'u0_warm') && ~isempty(stepRec.u0_warm) && all(isfinite(stepRec.u0_warm))
+        if isfield(stepRec, 'terminalProjectionU0') && ~isempty(stepRec.terminalProjectionU0) && ...
+                (~isfield(stepRec, 'u0_warm') || ~isequal(stepRec.terminalProjectionU0, stepRec.u0_warm))
+            u0_fd_warm = stepRec.terminalProjectionU0;
+            u0WarmSource = "nominal_terminal_projection_seed";
+        elseif isfield(stepRec, 'u0_warm') && ~isempty(stepRec.u0_warm) && all(isfinite(stepRec.u0_warm))
             u0_fd_warm = double(stepRec.u0_warm(:));
             u0WarmSource = "nominal_step_u0_warm";
         else
@@ -496,7 +512,7 @@ if gradientBlockReason == "" && stepRec.solveOk && stepRec.planValid && proj.val
     if licqOk && ~weakBox
         K = [H_L, C_mat'; C_mat, zeros(nCon, nCon)];
         kktCondRaw = cond(K);
-        [Kscaled, kktScale] = equilibrate_kkt(K);
+        [Kscaled, kktScale] = EquilibrateCLGAKKT(K);
         kktCond = cond(Kscaled);
         if isfinite(kktCond) && (kktCond <= clgaOpts.kktCondTol)
             RHS = [RHS_top; RHS_con];
@@ -525,7 +541,7 @@ if gradientBlockReason == "" && stepRec.solveOk && stepRec.planValid && proj.val
         RHS_red = U_r' * RHS_con;
         K_red = [H_L, C_red'; C_red, zeros(rRank, rRank)];
         kktCondRaw = cond(K_red);
-        [Kscaled, kktScale] = equilibrate_kkt(K_red);
+        [Kscaled, kktScale] = EquilibrateCLGAKKT(K_red);
         kktCond = cond(Kscaled);
         if isfinite(kktCond) && (kktCond <= clgaOpts.kktCondTol)
             RHS_rfull = [RHS_top; RHS_red];
@@ -731,22 +747,6 @@ end
 % =========================================================================
 % Exact Analytical 2nd Derivatives of Lagrangian: H_L and d(grad_U L)/dX0
 % =========================================================================
-function [Kscaled, scale] = equilibrate_kkt(K)
-% Symmetric diagonal equilibration preserves the original KKT system.
-% Residuals are still checked against K in physical units after the solve.
-scale = ones(size(K, 1), 1);
-Kscaled = K;
-for k = 1:12
-    rowNorm = max(abs(Kscaled), [], 2);
-    if any(~isfinite(rowNorm) | rowNorm <= 0)
-        break
-    end
-    adjustment = 1 ./ sqrt(rowNorm);
-    Kscaled = adjustment .* Kscaled .* adjustment';
-    scale = scale .* adjustment;
-end
-end
-
 function [H_L, dGradL_dX0] = compute_lagrangian_second_derivs_exact(ro, U, nu, spec)
 Np = spec.Np;
 Ts = spec.Ts;

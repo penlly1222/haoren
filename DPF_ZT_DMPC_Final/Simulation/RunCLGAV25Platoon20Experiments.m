@@ -1,4 +1,4 @@
-function tbl = RunCLGAV25Platoon20Experiments(topologyFilter, run_id, skipExisting, caseFilter)
+function tbl = RunCLGAV25Platoon20Experiments(topologyFilter, run_id, skipExisting, caseFilter, caseOverrides)
 % RunCLGAV25Platoon20Experiments Section 6 N=20 extended platoon experiments
 % for both TPF and TPLF topologies.
 %
@@ -37,8 +37,15 @@ end
 if nargin < 4 || isempty(caseFilter)
     caseFilter = strings(0, 1);
 else
-    caseFilter = string(caseFilter(:));
+    caseFilter = string(caseFilter);
+    caseFilter = caseFilter(:);
 end
+
+if nargin < 5 || isempty(caseOverrides)
+    caseOverrides = struct();
+end
+validateattributes(caseOverrides, {'struct'}, {'scalar'});
+overrideFields = fieldnames(caseOverrides);
 
 outDir = fullfile(projectRoot, 'results_clga_v25', run_id);
 if ~exist(outDir, 'dir')
@@ -82,26 +89,7 @@ scenSlowComb = struct( ...
     'half_open_attack_intervals', true);
 
 % Base CLGA V2.5 formal config (including verified Round 10 degraded-comm CTH)
-baseV25 = struct( ...
-    'enabled', true, ...
-    'enableUpdate', true, ...
-    'initialAuthorization', 0.5, ...
-    'chiCap', 1.0, ...
-    'windowLength', 10, ...
-    'minValidSamples', 5, ...
-    'learningRate', 5.0, ...
-    'tauQ', 1e-3, ...
-    'deltaMax', 0.15, ...
-    'rhoSens', 1.0, ...
-    'fallbackTimeHeadway', 0.8, ...
-    'fallbackNominalSpeed', 20.0, ...
-    'fallbackCTHActivationMode', "degraded_communication", ...
-    'fallbackCTHRampTime', 0.8, ...
-    'dMin', 5.0, ...
-    'safetyHorizon', 5, ...
-    'leadWorstBrake', -6.0, ...
-    'v0WorstBrake', -6.0, ...
-    'radarSeed', 202601);
+[~, baseV25] = CLGADefaultOptions("paper_formal");
 
 % Occlusion + hard braking + mild plant disturbance (on steps 60..80)
 disturbVec = zeros(181, 1);
@@ -156,6 +144,10 @@ for tt = 1:numel(topos)
         end
         cScen = cases{cc, 2};
         cOpts = cases{cc, 3};
+        for k = 1:numel(overrideFields)
+            key = overrideFields{k};
+            cOpts.(key) = caseOverrides.(key);
+        end
         tag = sprintf('N20_%s_%s', char(topo), cName);
         expectedMat = fullfile(outDir, [tag, '.mat']);
         if skipExisting && isfile(expectedMat)
@@ -204,6 +196,7 @@ for tt = 1:numel(topos)
     end
 end
 
+assert(~isempty(rows), 'CLGA:NoMatchingPlatoonCases', 'No cases matched the provided topology and case filters.');
 tbl = struct2table(rows);
 if isempty(caseFilter)
     csvFile = fullfile(outDir, sprintf('Platoon20_Metrics_%s.csv', char(topologyFilter)));

@@ -97,6 +97,12 @@ if ~nom.disturbanceVerified
     invalidReason(:) = "pending_verification_unknown_disturbance";
 else
     for m = 1:nIn
+        if isfield(clgaOpts, 'resetWindowOnGradChainBreak') && ...
+                clgaOpts.resetWindowOnGradChainBreak && clgaOpts.enableGradient && H > 0 && ...
+                ~nom.edgeGradValidMat(end, m)
+            invalidReason(m) = nom.invalidReasonMat(end, m);
+            continue
+        end
         if validSampleCount == 0
             invalidReason(m) = "no_valid_loss_samples";
             continue
@@ -297,8 +303,10 @@ if ~nom.disturbanceVerified
 elseif applyUpdate
     trustMeanVec = trustSumVec ./ max(1, trustCntVec);
     trustMeanVec(trustCntVec == 0) = NaN;
-    [cNext, updateInfo] = compute_authorization_update( ...
-        c_eval, q_KKT, edgeValid, validSampleCount, gateOpenCount, winOneSidedSign, clgaOpts, trustMeanVec);
+    updateOpts = clgaOpts;
+    updateOpts.enableUpdate = true; % Explicit replay request computes a hypothetical update.
+    [cNext, updateInfo] = UpdateCLGAAuthorization( ...
+        c_eval, q_KKT, edgeValid, validSampleCount, gateOpenCount, winOneSidedSign, updateOpts, trustMeanVec);
 else
     cNext = c_eval;
     updateInfo = struct( ...
@@ -354,6 +362,10 @@ nIn = size(snap.edgeKeys, 1);
 X_cur = reshape(double(snap.X0), 1, 3);
 Xa_cur = double(snap.Xa);
 u0_cur = double(snap.u0_warm(:));
+terminalWitnessSeed = [];
+if isfield(snap, 'terminalWitnessSeed')
+    terminalWitnessSeed = snap.terminalWitnessSeed;
+end
 uPrev_cur = double(snap.uApplied_prev);
 trustCur = snap.trustState;
 if isfield(snap, 'h_fb_prev') && ~isempty(snap.h_fb_prev) && isfinite(snap.h_fb_prev)
@@ -419,7 +431,8 @@ for h = 1:H
         'F', snap.F, ...
         'G', snap.G, ...
         'h_fb_prev', hFbCur, ...
-        'cth_degraded_prev', cthDegradedCur);
+        'cth_degraded_prev', cthDegradedCur, ...
+        'terminalWitnessSeed', terminalWitnessSeed);
     [disturbVal, disturbSrc, disturbCat, distOk] = resolve_step_disturbance(ex, clgaOpts, replayOpts);
     vehicleCtx.plantDisturbAccel = disturbVal;
     plantDisturbHist(h) = disturbVal;
@@ -436,6 +449,7 @@ for h = 1:H
     % Run the EXACT same StepCLGAVehicle pipeline as online runners
     st = StepCLGAVehicle(vehicleCtx, ex.rxRecords, obsRecords, ex.trustedRefs, ...
         c_branch, trustCur, u0_cur, snap.lb, snap.ub, leadSafetyObs, uPrev_cur, clgaOpts);
+    terminalWitnessSeed = st.nextTerminalWitnessSeed;
 
     % Regenerate k+1 independent radar evaluation reference from X_next
     evalNext = regenerate_eval_obs(ex.evalNextMeta, st.X_next);
@@ -668,84 +682,6 @@ end
 % =========================================================================
 % Eq. (39): Deterministic Deadzone Projected Authorization Update
 % =========================================================================
-function [cNext, info] = compute_authorization_update(cCurr, qGrad, edgeValid, validCount, gateOpenCount, winOneSidedSign, clgaOpts, trustMeanVec)
-if nargin < 8
-    trustMeanVec = NaN(size(cCurr));
-end
-nIn = numel(cCurr);
-cNext = cCurr;
-qSoft = zeros(1, nIn);
-delta = zeros(1, nIn);
-updatedMask = false(1, nIn);
-frozenReason = repmat("", 1, nIn);
-
-if validCount < clgaOpts.minValidSamples
-    frozenReason(:) = "insufficient_valid_samples";
-    info = struct('applied', false, 'qSoft', qSoft, 'delta', delta, ...
-        'updatedEdgeMask', updatedMask, 'updatedEdgeCount', 0, 'frozenReason', frozenReason);
-    return
-end
-
-if isfield(clgaOpts, 'authorizationUpdateRule') && string(clgaOpts.authorizationUpdateRule) == "trust_heuristic"
-    for m = 1:nIn
-        if gateOpenCount(m) == 0
-            frozenReason(m) = "gate_closed_full_window";
-            continue
-        end
-        if ~isfinite(trustMeanVec(m))
-            frozenReason(m) = "trust_history_unavailable";
-            continue
-        end
-        rawStep = min(max(clgaOpts.chiCap * trustMeanVec(m), 0.0), clgaOpts.chiCap) - cCurr(m);
-        delta(m) = min(max(rawStep, -clgaOpts.deltaMax), clgaOpts.deltaMax);
-        cNext(m) = min(max(cCurr(m) + delta(m), 0.0), clgaOpts.chiCap);
-        updatedMask(m) = abs(cNext(m) - cCurr(m)) > 1e-12;
-    end
-    info = struct('applied', any(updatedMask), 'qSoft', qSoft, 'delta', delta, ...
-        'updatedEdgeMask', updatedMask, 'updatedEdgeCount', sum(updatedMask), 'frozenReason', frozenReason);
-    return
-end
-
-for m = 1:nIn
-    if gateOpenCount(m) == 0
-        frozenReason(m) = "gate_closed_full_window";
-        continue
-    end
-    if ~edgeValid(m) || ~isfinite(qGrad(m))
-        frozenReason(m) = "edge_gradient_invalid";
-        continue
-    end
-    qm = qGrad(m);
-    qSoft(m) = sign(qm) * max(abs(qm) - clgaOpts.tauQ, 0.0);
-    rawStep = -clgaOpts.learningRate * qSoft(m);
-    % Enforce one-sided direction compatibility when non-smooth branch switch occurred
-    if isnan(winOneSidedSign(m))
-        qSoft(m) = 0;
-        frozenReason(m) = "conflicting_onesided_directions";
-        continue
-    elseif winOneSidedSign(m) > 0 && rawStep < 0
-        qSoft(m) = 0;
-        frozenReason(m) = "onesided_right_inconsistent_with_decrease";
-        continue
-    elseif winOneSidedSign(m) < 0 && rawStep > 0
-        qSoft(m) = 0;
-        frozenReason(m) = "onesided_left_inconsistent_with_increase";
-        continue
-    end
-    delta(m) = min(max(rawStep, -clgaOpts.deltaMax), clgaOpts.deltaMax);
-    cNext(m) = min(max(cCurr(m) + delta(m), 0.0), clgaOpts.chiCap);
-    updatedMask(m) = true;
-end
-
-info = struct( ...
-    'applied', any(updatedMask), ...
-    'qSoft', qSoft, ...
-    'delta', delta, ...
-    'updatedEdgeMask', updatedMask, ...
-    'updatedEdgeCount', sum(updatedMask), ...
-    'frozenReason', frozenReason);
-end
-
 function [val, src, cat, ok] = resolve_step_disturbance(ex, clgaOpts, replayOpts)
 % Resolve per-step plant acceleration disturbance scalar for nominal and FD branches.
 % Strictly distinguishes 3 provenance categories:

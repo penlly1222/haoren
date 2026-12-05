@@ -28,7 +28,6 @@ for m = 1:nIn
     rx  = rxRecords(m);
     obs = obsRecords(m);
     ek  = reshape(double(rx.edgeKey), 1, 2);
-    tp  = fill_trust_defaults(rx.senderTrustParams);
 
     pktValid = logical(rx.packetReceived) && ...
         isnumeric(rx.Xmsg_abs) && ismatrix(rx.Xmsg_abs) && ...
@@ -38,8 +37,13 @@ for m = 1:nIn
         isscalar(obs.pos_obs) && isfinite(obs.pos_obs) && ...
         isscalar(obs.vel_obs) && isfinite(obs.vel_obs);
 
-    dpf = eval_single_edge(rx, obs, pktValid, obsValid, Ts, tp, ...
-        T_hist_in(m), gate_prev_in(m), clgaOpts);
+    if isfield(clgaOpts, 'admissionMode') && clgaOpts.admissionMode == "packet_gate_only"
+        dpf = packet_gate_admission(pktValid, obsValid);
+    else
+        tp = fill_trust_defaults(rx.senderTrustParams);
+        dpf = eval_single_edge(rx, obs, pktValid, obsValid, Ts, tp, ...
+            T_hist_in(m), gate_prev_in(m), clgaOpts);
+    end
 
     % Eq. (4) invariant check
     assert(dpf.lambdaRun >= 0 && dpf.lambdaTer >= 0 && ...
@@ -59,6 +63,17 @@ for m = 1:nIn
 end
 
 trustStateOut = struct('T_hist', T_hist_out, 'gateState', gate_out);
+end
+
+function dpf = packet_gate_admission(pktValid, obsValid)
+gate = double(pktValid);
+mask = struct('packetValid', pktValid, 'obsValid', obsValid, ...
+    'shiftValid', false, 'phyValid', false, 'firstPacketNoOverlap', false);
+dpf = struct('R_obs', NaN, 'R_shift', NaN, 'R_data', NaN, 'R_phy', NaN, ...
+    'R_dp', NaN, 'R_term', NaN, 'R_kin', NaN, 'R_acc', NaN, 'R_jerk', NaN, ...
+    'T_inst', gate, 'T_inst_term', gate, 'T_hist', gate, 'T_term', gate, ...
+    'lambdaRun', 1, 'lambdaTer', 1, 'gate', gate, ...
+    'evidenceMask', mask, 'evidenceStatus', "packet_gate_only");
 end
 
 function dpf = eval_single_edge(rx, obs, pktValid, obsValid, Ts, tp, T_hist_prev, gate_prev, clgaOpts)
