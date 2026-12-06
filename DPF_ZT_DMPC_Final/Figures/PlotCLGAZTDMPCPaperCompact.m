@@ -1,0 +1,433 @@
+function out = PlotCLGAZTDMPCPaperCompact(sourceRunId, outputRunId, auditOnly)
+% Draw and verify the compact paper figures using archived experiment data.
+if nargin < 1 || isempty(sourceRunId), sourceRunId = 'paper_5fig_20261205'; end
+if nargin < 2 || isempty(outputRunId), outputRunId = 'paper_5fig_compact_20261205'; end
+if nargin < 3, auditOnly = false; end
+assert(~isempty(regexpi(char(outputRunId),'^paper_5fig_compact_(?!plan_)[a-z0-9_]+$','once')) ...
+    && ~strcmpi(sourceRunId,outputRunId),'CLGA:UnsafeCompactOutput','Use a dedicated compact output directory.');
+root = fullfile(fileparts(fileparts(mfilename('fullpath'))),'results_clga_v25');
+aux = fullfile(root,sourceRunId,'aux_data');
+formal = fullfile(root,'paper_unified_20261202_platoon20');
+abl = fullfile(root,'paper_unified_20261202_ablation15');
+outDir = fullfile(root,outputRunId);
+figureDir = fullfile(outDir,'figures');
+if ~auditOnly && ~isfolder(figureDir), mkdir(figureDir); end
+S = load(fullfile(aux,'ab_cd_decision.mat'),'decision'); D = S.decision;
+assert(isequal(D.selectedGroups,["C","D"]),'CLGA:CompactDesign','This paper layout uses the C/D comparison.');
+
+P = [0 82 155;200 55 45;89 89 89;217 217 217;46 139 87;31 90 153;217 107 39]/255;
+names = ["Fig1_Platoon20_TrackingComparison","Fig2_ClosedLoopGradientAuthorization", ...
+    "Fig3_TerminalFeasibility_And_Safety","Fig4_ClosedLoopGradientVerification","Fig5_CoreMechanismAblation"];
+sizes = [17.6 9.6;16.0 12.2;17.6 5.4;17.6 6.2;17.6 5.6];
+panels = [4,4,3,2,2];
+build = {@(f) tracking(f,D,P,fullfile(outDir,'original_dmpc_n20')),@(f) authorization(f,D,formal,P), ...
+    @(f) safety(f,aux,formal,P),@(f) gradient(f,aux,P),@(f) ablation(f,abl,P)};
+rows = cell(5,12);
+for k = 1:5
+    w = sizes(k,1); h = sizes(k,2);
+    fig = figure('Visible','off','Color','w','Units','centimeters','Position',[1 1 w h], ...
+        'DefaultAxesFontName','Times New Roman','DefaultTextFontName','Times New Roman', ...
+        'DefaultLegendFontName','Times New Roman');
+    clean = onCleanup(@() close(fig));
+    build{k}(fig);
+    if k==1
+        trackingScale = getappdata(fig,'TrackingScale');
+        rmappdata(fig,'TrackingScale');
+    end
+    expected = getappdata(fig,'CompactExpected');
+    rmappdata(fig,'CompactExpected');
+    set(findall(fig,'-property','FontWeight'),'FontWeight','normal');
+    drawnow;
+    base = fullfile(figureDir,names(k));
+    if ~auditOnly
+        args = {'Units','centimeters','Width',w,'Height',h,'Padding','figure','BackgroundColor','white'};
+        savefig(fig,base + ".fig");
+        exportgraphics(fig,base + ".pdf",'ContentType','vector',args{:});
+        exportgraphics(fig,base + ".png",'Resolution',300,args{:});
+    end
+    rows(k,:) = verify_figure(base + ".fig",names(k),panels(k),expected);
+    clear clean
+end
+checks = cell2table(rows,'VariableNames',{'Name','Panels','Insets','CheckedPoints','MaxAbsDiff', ...
+    'ForbiddenTerms','NonTimesAxes','BoldObjects','BoxedLegends','VerticalGridAxes','OtherStyleFailures','Passed'});
+if ~auditOnly, writetable(checks,fullfile(outDir,'Figure5_Compact_DataChecks.csv')); end
+assert(all(checks.Passed),'CLGA:CompactFigureAudit','The compact figure audit did not pass.');
+assert(checks.CheckedPoints(1)==2220 && all(checks.MaxAbsDiff==0), ...
+    'CLGA:CompactFigureAudit','The figure data do not exactly match their sources.');
+out = struct('outputDir',outDir,'figureDir',figureDir,'names',names,'checks',checks, ...
+    'trackingScale',trackingScale);
+end
+
+function tracking(f,D,P,originalDir)
+files = squeeze(D.files(:,1,D.selection));
+topologies = ["TPF"; "TPLF"];
+axisTop = zeros(2,2);
+lateGap = zeros(2,1);
+labels = {'$E_d^{\max}$ (m)','$E_v^{\max}$ (m/s)'};
+xy = [0.087 0.576 0.375 0.302;0.581 0.576 0.375 0.302; ...
+      0.087 0.162 0.375 0.302;0.581 0.162 0.375 0.302];
+for j = 1:2
+    [L,ed,v] = tracks(files(j,2));
+    [B,ed0,v0] = tracks(files(j,1));
+    [O,edOrig,vOrig] = tracks(fullfile(originalDir,'N20_'+topologies(j)+'_SlowDrift_OriginalDMPC.mat'));
+    assert(numel(L.time)==181 && isequal(L.time,B.time,O.time));
+    signals = [max(abs(ed),[],2),max(abs(v),[],2)];
+    baseline = [max(abs(ed0),[],2),max(abs(v0),[],2)];
+    original = [max(abs(edOrig),[],2),max(abs(vOrig),[],2)];
+    lateGap(j) = max(abs(signals(L.time>=12,1)-baseline(L.time>=12,1)));
+    spans = intervals(L.time,any(string(L.attack_effective_type_history)~="none",2));
+    assert(isequal(spans,[2.5 6;6.5 10.5;11 16]));
+    for k = 1:2
+        n = 2*(j-1)+k;
+        xl = ''; if j==2, xl='Time (s)'; end
+        ax = panel(f,xy(n,:),xl,labels{k});
+        peak = max([signals(:,k);baseline(:,k);original(:,k)]);
+        requested = 1.05*peak/4;
+        stepChoices = [1 2 2.5 4 5 10]*10^floor(log10(requested));
+        tick = stepChoices(find(stepChoices>=requested,1));
+        axisTop(j,k) = tick*ceil(1.05*peak/tick);
+        xlim(ax,[0 18]); xticks(ax,0:3:18);
+        ylim(ax,[0 axisTop(j,k)]); yticks(ax,0:tick:axisTop(j,k));
+        fill = shade(ax,spans,ylim(ax),P(4,:),0.28);
+        h3 = curve(ax,O.time,original(:,k),P(3,:),':',1.15);
+        h2 = curve(ax,B.time,baseline(:,k),P(2,:),'--',1.20);
+        h1 = curve(ax,L.time,signals(:,k),P(1,:),'-',1.25);
+        if j==1, letter(ax,n,0.054); else, letter(ax,n,0.106); end
+        if n==1
+            key = legend_key(ax,[h1 h2 h3 fill], ...
+                {'CLGA-ZT-DMPC','Fixed authorization','Original DMPC','Attack intervals'},4,'north');
+            key.ItemTokenSize = [12 7];
+        end
+    end
+end
+center_key(key,0.940);
+assert(key.Position(1)>0 && sum(key.Position([1 3]))<1 && sum(key.Position([2 4]))<1);
+setappdata(f,'TrackingScale',table(topologies,axisTop(:,1),axisTop(:,2),lateGap,lateGap./axisTop(:,1), ...
+    'VariableNames',{'Topology','SpacingAxisMax','VelocityAxisMax','LateSpacingGap','LateSpacingAxisShare'}));
+end
+
+function authorization(f,D,formal,P)
+[S,ed] = tracks(D.files(1,1,D.selection(2)));
+[F,e0] = tracks(D.files(1,1,D.selection(1)));
+[N,en] = tracks(fullfile(formal,'N20_TPF_SlowDrift_NoDirGrad.mat'));
+c = S.clga_results; t = S.time(:); tc = t(2:end);
+edge = find(all(S.attack_configuration.attack_edges==[6 4],2),1);
+assert(~isempty(edge));
+planned = S.attack_configuration.attack_pulses(edge);
+spans = [planned.start_time(:) planned.end_time(:)];
+mask = string(S.attack_effective_type_history(2:end,edge))=="slow_drift";
+assert(isequal(intervals(t,[false;mask]),spans) && all(c.gate_hist(2:end,6,4)==1));
+delta = zeros(numel(tc),2);
+for k = find(mask)'
+    n = S.attack_pulse_index_history(k+1,edge);
+    age = tc(k)-planned.start_time(n)+S.Ts;
+    delta(k,:) = S.attack_data_scale_history(k+1,edge) * S.clga_options.slowDriftRate * max(age,0);
+end
+labels = {'Injected bias','$\widehat{q}_{6,4}[m]$','$c_{6,4}$','$e_{d,6}$ (m)'};
+ax = gobjects(1,4);
+for k=1:4
+    xl = ''; if k==4, xl='Time (s)'; end
+    ax(k)=panel(f,[0.135,0.134+(4-k)*0.206,0.815,0.134],xl,labels{k});
+    xlim(ax(k),[-0.25 18.25]); xticks(ax(k),0:3:18);
+    if k<4, xticklabels(ax(k),{}); end
+    text(ax(k),0.015,0.94,sprintf('(%c)','a'+k-1),'Units','normalized', ...
+        'VerticalAlignment','top','Clipping','off','FontSize',8.5,'Tag','CompactPanelLetter');
+end
+linkaxes(ax,'x');
+ylim(ax(1),[-0.04 1.22]); yticks(ax(1),[0 0.5 1]);
+shade(ax(1),spans,ylim(ax(1)),P(4,:),0.28);
+h1=curve(ax(1),tc,delta(:,1),P(1,:),'-',1.20);
+h2=curve(ax(1),tc,delta(:,2),P(3,:),'--',1.15);
+keyA=legend_key(ax(1),[h1 h2],{'$\delta p_{6,4}$ (m)','$\delta v_{6,4}$ (m/s)'},2,'northeast');
+
+w = c.window_records{6}; nw=numel(w);
+q=zeros(nw,1); tw=q; upd=false(nw,1); dead=upd; frozen=upd;
+tau=S.clga_options.tauQ;
+for j=1:nw
+    rec=w{j}; i=find(all(rec.snapshot.edgeKeys==[6 4],2),1);
+    flag=CLGA5FigWindowStats(rec,tau);
+    q(j)=rec.q_KKT(i); tw(j)=rec.exogTape(end).time;
+    upd(j)=flag.updated(i); dead(j)=flag.deadzone(i); frozen(j)=flag.frozen(i);
+end
+assert(nw==18 && max(abs(tw-(1:18)'))<1e-12 && nnz(upd)==6 && nnz(dead)==12 && ~any(frozen));
+z=asinh(q/tau); ticks=[-0.002 0 0.001 0.01 0.04];
+ylim(ax(2),[asinh(ticks(1)/tau)-0.30 max(z)+0.90]);
+yticks(ax(2),asinh(ticks/tau)); yticklabels(ax(2),{'$-0.002$','$0$','$0.001$','$0.01$','$0.04$'});
+shade(ax(2),spans,ylim(ax(2)),P(4,:),0.28);
+band=shade(ax(2),[-0.25 18.25],asinh([-1 1]),P(4,:),0.42);
+threshold(ax(2),0,P(3,:),'-',0.55);
+curve(ax(2),tw,z,[0.62 0.62 0.62],'-',0.75);
+up=points(ax(2),tw(upd),z(upd),22,P(1,:),true);
+holdPt=points(ax(2),tw(dead),z(dead),22,P(3,:),false);
+keyB=legend_key(ax(2),[up holdPt band],{'Update','Dead-zone hold','$|q|\leq\tau_q$'},3,'northeast');
+
+ylim(ax(3),[0.05 1.08]); yticks(ax(3),[0.2 0.5 0.8 1]);
+shade(ax(3),spans,ylim(ax(3)),P(4,:),0.28);
+U=stairs(ax(3),tc,c.c_hist(2:end,6,4),'-','Color',P(1,:),'LineWidth',1.25);
+B=stairs(ax(3),F.time(2:end),F.clga_results.c_hist(2:end,6,4),'--','Color',P(2,:),'LineWidth',1.20);
+G=stairs(ax(3),N.time(2:end),N.clga_results.c_hist(2:end,6,4),':','Color',P(3,:),'LineWidth',1.15);
+check(U,{'XData','YData'},{tc,c.c_hist(2:end,6,4)});
+check(B,{'XData','YData'},{F.time(2:end),F.clga_results.c_hist(2:end,6,4)});
+check(G,{'XData','YData'},{N.time(2:end),N.clga_results.c_hist(2:end,6,4)});
+keyC = legend_key(ax(3),[U B G],{'CLGA-ZT-DMPC','Fixed authorization','No-dir.-grad.'},3,'north');
+
+ylim(ax(4),[-0.78 0.32]); yticks(ax(4),[-0.6 -0.3 0 0.3]);
+shade(ax(4),spans,ylim(ax(4)),P(4,:),0.28);
+threshold(ax(4),0,P(3,:),'-',0.55);
+curve(ax(4),N.time,en(:,6),P(3,:),':',1.15);
+curve(ax(4),F.time,e0(:,6),P(2,:),'--',1.20);
+curve(ax(4),t,ed(:,6),P(1,:),'-',1.25);
+center_key(keyA,0.902); center_key(keyB,0.697); center_key(keyC,0.956);
+end
+
+function safety(f,aux,formal,P)
+R=load(fullfile(aux,'ReachableSet_SingleState.mat'));
+Q=load(fullfile(aux,'SafetyInterval_S2.mat'));
+axesPos=[0.080 0.275 0.237 0.640;0.405 0.275 0.236 0.640;0.731 0.275 0.241 0.640];
+a=panel(f,axesPos(1,:),'$p_T-p_c$ (m)','$v_T-v_c$ (m/s)');
+b=panel(f,axesPos(2,:),'Time (s)','Torque (kN$\cdot$m)');
+c=panel(f,axesPos(3,:),'Time (s)','Min. spacing (m)');
+B=[R.yBoundary;R.yBoundary(1,:)]-R.center;
+assert(size(B,1)==73 && all(R.equilibriumResidual<=1e-4) && all(R.boundResidual<=1e-8));
+pa=R.yBar_unreach-R.center; pb=R.yStar_proj-R.center; pc=R.yBar_reach-R.center;
+fill_polygon(a,B(:,1),B(:,2),P(1,:),0.22,'none');
+hb=curve(a,B(:,1),B(:,2),P(1,:),'-',1.20);
+delta=pb-pa;
+arr=quiver(a,pa(1),pa(2),delta(1),delta(2),0,'Color',P(2,:),'LineWidth',1.05,'MaxHeadSize',0.20);
+check(arr,{'XData','YData','UData','VData'},{pa(1),pa(2),delta(1),delta(2)});
+ha=points(a,pa(1),pa(2),23,P(2,:),false);
+hp=points(a,pb(1),pb(2),23,P(2,:),true);
+hi=points(a,pc(1),pc(2),23,P(5,:),true,'d');
+xlim(a,[-8 19]); ylim(a,[-6.7 7.9]); xticks(a,[-5 0 5 10 15]); yticks(a,-6:3:6);
+ka=legend_key(a,[hb ha hp hi],{'$\partial\mathcal{Y}_T(X_0)$','$\bar{y}_T$','$y_T^\star$','Identity'},1,'northeast');
+ka.ItemTokenSize=[10 6];
+
+xy=[Q.time;flipud(Q.time)];
+bounds=[Q.uSafeLower;flipud(Q.uSafeUpper)]/1e3;
+hs=fill_polygon(b,xy,bounds,P(5,:),0.20,'none');
+curve(b,Q.time,Q.uSafeLower/1e3,P(5,:),':',0.65);
+curve(b,Q.time,Q.uSafeUpper/1e3,P(5,:),':',0.65);
+hc=curve(b,Q.time,Q.uCmd/1e3,P(2,:),'--o',1.20,'w');
+hu=curve(b,Q.time,Q.uApplied/1e3,P(1,:),'-s',1.25,P(1,:));
+xlim(b,[0.08 0.62]); xticks(b,0.1:0.1:0.6); ylim(b,[-4.0 4.2]); yticks(b,-4:2:4);
+legend_key(b,[hs hc hu],{'Safe set','$u_3^{\mathrm{cmd}}$','$u_3^{\mathrm{A}}$'},1,'southwest');
+
+files=["N20_TPF_Occlusion_Brake_Disturb","N20_TPLF_Occlusion_Brake_Disturb","N20_TPF_NoAttack_FallbackOnly"]+".mat";
+h=gobjects(1,3); widths=[1.25 1.20 1.15]; styles={'-','--','-.'}; colors=[1 2 5];
+for j=1:3
+    [S,~,~,G]=tracks(fullfile(formal,files(j)));
+    h(j)=curve(c,S.time,min(G,[],2),P(colors(j),:),styles{j},widths(j));
+    if j==1, dmin=S.clga_options.dMin; end
+end
+threshold(c,dmin,P(3,:),'--',0.80);
+text(c,17.7,dmin+0.47,sprintf('$d_{\\min}=%g\\,\\mathrm{m}$',dmin),'Interpreter','latex', ...
+    'HorizontalAlignment','right','VerticalAlignment','bottom','FontSize',7.8);
+xlim(c,[0 18]); xticks(c,0:4.5:18); ylim(c,[3.5 21.5]); yticks(c,5:5:20);
+kc=legend_key(c,h,{'TPF hard brake','TPLF hard brake','TPF degraded + auto-CTH'},1,'southwest');
+drawnow;
+kc.Position(2)=0.406;
+for j=1:3, aa=[a b c]; letter(aa(j),j,0.174); end
+end
+
+function gradient(f,aux,P)
+A=load(fullfile(aux,'GradientAudit_6Mod_Branches.mat'));
+T=A.fd; F=A.refinement;
+mid=abs(T.Eps-1e-4)<1e-12;
+x=T.StrictKKT(mid); y=T.ClosedLoopFD(mid); signOK=sign(x)==sign(y);
+assert(numel(x)==8 && all(signOK) && nnz(x>0)==4 && nnz(x<0)==4 ...
+    && all((T.Case(mid)=="S2")==(x>0)));
+a=panel(f,[0.098 0.258 0.370 0.645],'$|q_{\mathrm{KKT}}|$','$|q_{\mathrm{FD}}|$ ($\epsilon=10^{-4}$)');
+b=panel(f,[0.592 0.258 0.374 0.645],'Perturbation step $\epsilon$','Relative error $E_q$');
+span=[3e-3 10]; set(a,'XScale','log','YScale','log');
+xlim(a,span); ylim(a,span); xticks(a,10.^(-2:1)); yticks(a,10.^(-2:1));
+diagLine=curve(a,span,span,[0.65 0.65 0.65],'--',0.85);
+pos=points(a,x(x>0),y(x>0),32,P(1,:),true);
+neg=points(a,abs(x(x<0)),abs(y(x<0)),36,P(2,:),false);
+neg.LineWidth=1.15;
+legend_key(a,[pos neg diagLine],{'S2 ($q>0$)','S1 ($q<0$)','$y=x$'},1,'northwest');
+
+valid=T.FDScheme~="both_sides_branch_switched";
+assert(height(T)==24 && nnz(valid)==23 && all(T.Eps(~valid)==1e-3));
+E=[1e-3 1e-4 1e-5];
+lo=zeros(1,3); med=lo; hi=lo;
+for i=1:3
+    mask=valid & T.Eps==E(i); e=T.StrictRelErrVsFD(mask);
+    lo(i)=min(e); med(i)=median(e); hi(i)=max(e);
+end
+set(b,'XScale','log','YScale','log','XDir','reverse');
+xlim(b,[6e-6 1.8e-3]); ylim(b,[1e-7 3e-2]); xticks(b,sort(E)); yticks(b,[1e-7 1e-5 1e-3 1e-1]);
+fill_polygon(b,[E fliplr(E)],[lo fliplr(hi)],P(1,:),0.22,'none');
+points(b,T.Eps(valid),T.StrictRelErrVsFD(valid),12,[0.65 0.65 0.65],true);
+hm=curve(b,E,med,P(1,:),'-o',1.25,P(1,:));
+hx=curve(b,E,hi,P(2,:),'--s',1.20,'w');
+idx=abs(F.Eps-7.8125e-5)<1e-12;
+assert(nnz(idx)==1);
+ref=points(b,F.Eps(idx),F.RelativeError(idx),23,P(3,:),true,'d');
+threshold(b,1e-2,[0.55 0.55 0.55],'--',0.65);
+text(b,3.9e-4,1.15e-2,'1\%','Interpreter','latex','VerticalAlignment','bottom','FontSize',7.8);
+kb=legend_key(b,[hm hx ref],{'Median','Max','Refined S1'},3,'north');
+drawnow;
+p=kb.Position; p(1)=b.Position(1)+(b.Position(3)-p(3))/2; p(2)=0.955-p(4)/2; kb.Position=p;
+letter(a,1,0.154); letter(b,2,0.154);
+end
+
+function ablation(f,abl,P)
+topologies=["TPF","TPLF"];
+methods=["DualChannel_Fixed","RunningOnly_Update","DualChannel_NoTermGrad","DualChannel_Update"];
+J=zeros(4,2); U=J;
+for k=1:2
+    for j=1:4
+        label=topologies(k)+"_"+methods(j);
+        M=SummarizeCLGAExperimentMetrics(fullfile(abl,label+".mat"),label,NaN);
+        J(j,k)=1e3*M.CommonTaskLoss_Fix20; U(j,k)=M.DeltaU_RMS;
+    end
+end
+data={J,U}; labels={'$J_{\mathrm{fix20}}$ ($\times 10^{-3}$)','$\mathrm{RMS}(\Delta u)$ (N$\cdot$m)'};
+ticks={0:0.5:1.5,[0 50 100 140]}; limits=[1.85 148];
+for j=1:2
+    a=panel(f,[0.096+(j-1)*0.502 0.218 0.367 0.615],'',labels{j});
+    Y=data{j};
+    h=bar(a,1:4,Y,0.71,'grouped','EdgeColor',[0.2 0.2 0.2],'LineWidth',0.55);
+    for k=1:2
+        h(k).FaceColor=P(5+k,:);
+        check(h(k),{'XData','YData'},{1:4,Y(:,k)});
+    end
+    xlim(a,[0.45 4.55]); xticks(a,1:4); xticklabels(a,{'M0','M1','M2','M3'});
+    a.XTickLabelRotation=0; yticks(a,ticks{j}); ylim(a,[0 limits(j)]);
+    for k=1:2
+        y=h(k).YEndPoints;
+        offsets=max(0.018*limits(j),ticks{j}(1)-y);
+        near=any(abs(y(:)+offsets(:)-ticks{j})<0.03*limits(j),2)';
+        offsets(near)=offsets(near)+0.035*limits(j);
+        format='%.3f'; if j==2, format='%.1f'; end
+        text(a,h(k).XEndPoints,y+offsets,compose(format,y),'HorizontalAlignment','center', ...
+            'VerticalAlignment','bottom','FontSize',7.0);
+    end
+    if j==1, key=legend_key(a,h,{'TPF','TPLF'},2,'north'); end
+    letter(a,j,0.116);
+end
+center_key(key,0.922);
+end
+
+function a=panel(f,pos,x,y)
+a=axes(f,'Units','normalized','Position',pos,'Tag','CompactDataPanel', ...
+    'FontName','Times New Roman','FontWeight','normal','FontSize',8, ...
+    'Box','on','LineWidth',0.70,'TickDir','in','TickLength',[0.014 0.02],'Layer','top', ...
+    'XColor','k','YColor','k','XGrid','off','YGrid','on','GridAlpha',0.20, ...
+    'GridColor',[0.78 0.78 0.78],'GridLineStyle','-','XMinorGrid','off','YMinorGrid','off', ...
+    'TickLabelInterpreter','latex','NextPlot','add');
+xlabel(a,x,'Interpreter','latex','FontSize',8.5);
+ylabel(a,y,'Interpreter','latex','FontSize',8.5);
+end
+
+function letter(ax,k,drop)
+text(ax,0.5,-drop/ax.Position(4),sprintf('(%c)','a'+k-1),'Units','normalized', ...
+    'HorizontalAlignment','center','VerticalAlignment','top','Clipping','off','FontSize',8.5,'Tag','CompactPanelLetter');
+end
+
+function lg=legend_key(a,h,names,cols,place)
+lg=legend(a,h,names,'FontName','Times New Roman','FontSize',7.8,'Interpreter','latex','Box','off', ...
+    'NumColumns',cols,'Location',place,'AutoUpdate','off');
+lg.ItemTokenSize=[14 7];
+end
+
+function center_key(lg,y)
+drawnow;
+p=lg.Position; p(1)=(1-p(3))/2; p(2)=y-p(4)/2; lg.Position=p;
+end
+
+function h=curve(a,x,y,color,lineStyle,width,markerFace)
+h=plot(a,x,y,lineStyle,'Color',color,'LineWidth',width);
+if nargin==7, set(h,'MarkerFaceColor',markerFace,'MarkerSize',3.8); end
+check(h,{'XData','YData'},{x,y});
+end
+
+function h=points(a,x,y,sizePt,color,filled,marker)
+if nargin<7, marker='o'; end
+h=scatter(a,x,y,sizePt,marker,'MarkerEdgeColor',color,'LineWidth',0.90);
+if filled, h.MarkerFaceColor=color; end
+check(h,{'XData','YData'},{x,y});
+end
+
+function h=fill_polygon(a,x,y,color,alpha,edge)
+h=patch(a,x,y,color,'FaceAlpha',alpha,'EdgeColor',edge,'HandleVisibility','off');
+check(h,{'XData','YData'},{x,y});
+end
+
+function h=shade(a,spans,lim,color,alpha)
+for i=1:size(spans,1)
+    x=spans(i,[1 2 2 1]); y=lim([1 1 2 2]);
+    hp=fill_polygon(a,x,y,color,alpha,'none');
+    if i==1, h=hp; end
+end
+end
+
+function threshold(a,value,color,style,width)
+h=yline(a,value,style,'Color',color,'LineWidth',width,'HandleVisibility','off');
+check(h,{'Value'},{value});
+end
+
+function spans=intervals(t,mask)
+t=t(:); change=diff([false;mask(:);false]);
+ends=find(change==-1);
+next=[t; t(end)+median(diff(t))];
+spans=[t(change(1:end-1)==1),min(next(ends),t(end))];
+end
+
+function [S,ed,ev,gaps]=tracks(path)
+S=load(path);
+if isfield(S,'Position'), p=S.Position; else, p=S.Postion; end
+gaps=[S.x0(:)-p(:,1),p(:,1:end-1)-p(:,2:end)];
+ed=gaps-S.d; ev=S.Velocity-S.v0(:);
+end
+
+function check(h,properties,source)
+fig=ancestor(h,'figure');
+expected=getappdata(fig,'CompactExpected');
+key=sprintf('CompactDatum_%03d',numel(expected)+1);
+h.Tag=key;
+record=struct('Tag',key,'Properties',{properties},'Source',{source});
+if isempty(expected), expected=record; else, expected(end+1)=record; end
+setappdata(fig,'CompactExpected',expected);
+end
+
+function row=verify_figure(file,name,count,expected)
+fig=openfig(file,'new','invisible'); clean=onCleanup(@() close(fig));
+ax=findall(fig,'Type','axes','Tag','CompactDataPanel');
+other=numel(findall(fig,'Type','axes'))-numel(ax);
+letters=findall(fig,'Type','text','Tag','CompactPanelLetter');
+badTerms=0; bold=0; bad=double(numel(letters)~=count); worst=0; number=0;
+for h=reshape(findall(fig),1,[])
+    if isprop(h,'FontWeight'), bold=bold+strcmpi(h.FontWeight,'bold'); end
+    for prop={'String','DisplayName','XTickLabel','YTickLabel'}
+        if ~isprop(h,prop{1}), continue; end
+        v=h.(prop{1});
+        if ischar(v) || isstring(v) || iscellstr(v)
+            badTerms=badTerms+nnz(contains(lower(string(v)),["v2.5","legacy","round10"]));
+        end
+    end
+end
+for a=reshape(ax,1,[])
+    bad=bad+~(strcmp(a.Box,'on') && abs(a.LineWidth-0.70)<1e-12 && a.FontSize==8 ...
+        && strcmp(a.TickDir,'in') && strcmp(a.YGrid,'on') && abs(a.GridAlpha-0.20)<1e-12 ...
+        && isempty(a.Title.String) && a.XLabel.FontSize==8.5 && a.YLabel.FontSize==8.5);
+end
+wrongFonts=nnz(~strcmpi({ax.FontName},'Times New Roman'));
+lg=findall(fig,'Type','legend'); boxes=nnz(strcmp({lg.Box},'on'));
+vertical=nnz(strcmp({ax.XGrid},'on'));
+for e=expected
+    h=findall(fig,'Tag',e.Tag); assert(isscalar(h),'Missing or duplicate data tag %s.',e.Tag);
+    for p=1:numel(e.Properties)
+        v=h.(e.Properties{p}); s=e.Source{p};
+        if ~isequaln(v(:),s(:))
+            assert(numel(v)==numel(s) && isequal(isnan(v(:)),isnan(s(:))));
+            valid=isfinite(v(:)) & isfinite(s(:));
+            if ~isequaln(v(~valid),s(~valid)), worst=Inf; end
+            delta=abs(v(valid)-s(valid)); worst=max([worst;delta(:)]);
+        end
+    end
+    number=number+numel(e.Source{end});
+end
+passed=numel(ax)==count && other==0 && worst<1e-12 && ~any([badTerms,bold,bad,wrongFonts,boxes,vertical]);
+row={name,numel(ax),other,number,worst,badTerms,wrongFonts,bold,boxes,vertical,bad,passed};
+end

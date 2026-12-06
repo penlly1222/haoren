@@ -186,7 +186,7 @@ if is_proposed
     end
 end
 attack_cfg=struct('position_bias',5.0,'velocity_bias',3.0,'physics_tail_length',3, ...
-    'physics_acc_excess',0.5,'data_weight',1.0,'physics_weight',1.0);
+    'physics_acc_excess',0.5,'data_weight',1.0,'physics_weight',1.0,'slow_drift_rate',[0.35,0.25]);
 
 % Public edge-wise histories. Original keeps these as NaN to make the lack
 % of Zero-Trust mechanics explicit in downstream audits.
@@ -406,7 +406,7 @@ for step=2:step_end
                                 sender_attack_params,pulse_attack_cfg);
                         end
                     else
-                        [Xcomm,Xmsg_eval]=ApplyOriginalAttack(Xmsg_eval,Xcomm,veh,sender,sched,scenario,attack_cfg,Tim_step);
+                        [Xcomm,Xmsg_eval]=ApplyOriginalAttack(Xmsg_eval,Xcomm,veh,sender,sched,scenario,attack_cfg,Tim_step,t_now);
                     end
                     Xused_abs=Xmsg_eval;
                     Xhold_state{veh,sender}=Xmsg_eval;

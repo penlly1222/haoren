@@ -1,0 +1,8 @@
+Name,Passed,Failed,Incomplete,Duration,Details
+TestRAADDMPCReproduction/testDynamicsTableIIAndJacobian,1,0,0,0.2652825,
+TestRAADDMPCReproduction/testChannelAnchorsAndMonotonicity,1,0,0,0.0295283,
+TestRAADDMPCReproduction/testAttentionStableAndMonotone,1,0,0,0.0281214,
+TestRAADDMPCReproduction/testCVExtrapolationAndOffsets,1,0,0,0.0107618,
+TestRAADDMPCReproduction/testLeaderClosedForm,1,0,0,0.0209781,
+TestRAADDMPCReproduction/testEightVehicleShortFeasibleRunAndCommonDelay,1,0,0,0.7328442,
+TestRAADDMPCReproduction/testMetricsHandCalculation,1,0,0,0.0483108,

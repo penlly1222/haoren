@@ -1888,3 +1888,52 @@ verifyEqual(testCase,classification.updated,[false,true,false]);
 verifyEqual(testCase,classification.deadzone,[true,false,false]);
 verifyEqual(testCase,classification.frozen,[false,false,true]);
 end
+
+function testPaper5FigCompactDispatchAndStyleAudit(testCase)
+source = 'paper_5fig_20261205';
+output = 'paper_5fig_compact_20261205';
+verifyError(testCase,@() PlotFigures("clga_paper_5fig_compact",source,"invalid"),'CLGA:UnsafeCompactOutput');
+project = fileparts(which('SetupPaths'));
+path = fullfile(project,'results_clga_v25',output,'figures');
+result = PlotFigures("clga_paper_5fig_compact",source,output,numel(dir(fullfile(path,'*.fig')))==5);
+c = result.checks;
+verifyEqual(testCase,c.Panels,[4;4;3;2;2]);
+verifyEqual(testCase,c.CheckedPoints(1),2220);
+verifyEqual(testCase,c{:,{'Insets','ForbiddenTerms','NonTimesAxes','BoldObjects','BoxedLegends','VerticalGridAxes'}},zeros(5,6));
+verifyLessThan(testCase,max(c.MaxAbsDiff),1e-12);
+verifyTrue(testCase,all(c.Passed));
+end
+function testOriginalAttackSlowDriftParity(testCase)
+Ts = 0.1;
+message = [(100:107)', (21:28)'];
+comm = message - [40, 0];
+scenario = struct('attack_edges', [6 4], 'attack_starts', 2.5, ...
+    'attack_pulses', struct('start_time', [2.5 11]));
+cfg = struct('position_bias', 5, 'velocity_bias', 3, ...
+    'physics_tail_length', 3, 'physics_acc_excess', 0.5);
+sched = struct('active', true, 'effective_type', "slow_drift", ...
+    'data_scale', 0.7, 'physics_scale', 0.6, 'pulse_index', 1);
+for pulse = 1:2
+    sched.pulse_index = pulse;
+    startTime = scenario.attack_pulses.start_time(pulse);
+    for tNow = startTime + [0 0.2 0.9]
+        elapsed = max(0, tNow-startTime+Ts);
+        pBias = 0.7*0.35*elapsed;
+        vBias = 0.7*0.25*elapsed;
+        tau = (0:7)'*Ts;
+        [actualComm, actualMsg] = ApplyOriginalAttack( ...
+            message, comm, 6, 4, sched, scenario, cfg, Ts, tNow);
+        verifyEqual(testCase, actualMsg, [message(:,1)+pBias+tau*vBias, message(:,2)+vBias]);
+        verifyEqual(testCase, actualComm, [comm(:,1)+pBias+tau*vBias, comm(:,2)+vBias]);
+    end
+end
+verifyError(testCase, @() ApplyOriginalAttack(message, comm, 6, 4, sched, scenario, cfg, Ts), ...
+    'CLGA:OriginalAttackTimeRequired');
+for kind = ["mixed", "data_bias", "physics_envelope", "none"]
+    sched.effective_type = kind;
+    [c8, m8] = ApplyOriginalAttack(message, comm, 6, 4, sched, scenario, cfg, Ts);
+    [c9, m9] = ApplyOriginalAttack(message, comm, 6, 4, sched, scenario, cfg, Ts, 12.2);
+    verifyEqual(testCase, typecast(c8(:), 'uint64'), typecast(c9(:), 'uint64'));
+    verifyEqual(testCase, typecast(m8(:), 'uint64'), typecast(m9(:), 'uint64'));
+end
+end

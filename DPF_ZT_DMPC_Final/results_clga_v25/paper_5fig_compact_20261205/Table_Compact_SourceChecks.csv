@@ -1,0 +1,158 @@
+Table,Item,Source,CheckedValues,MaxAbsDiff
+I,TPF / Original DMPC,"raw benchmark MAT",6,0
+I,TPF / Original DMPC,"archived performance CSV",5,3.97903932025656e-13
+I,TPF / Zhang et al.,"raw benchmark MAT",6,0
+I,TPF / Zhang et al.,"archived performance CSV",5,3.41060513164848e-13
+I,TPF / DPF-ZT,"raw benchmark MAT",6,0
+I,TPF / DPF-ZT,"archived performance CSV",5,4.9737991503207e-13
+I,TPF / Fallback-Only,"raw benchmark MAT",6,0
+I,TPF / Fallback-Only,"archived performance CSV",5,1.4210854715202e-14
+I,TPF / M0: Fixed,"raw benchmark MAT",6,0
+I,TPF / M0: Fixed,"archived performance CSV",5,3.5527136788005e-14
+I,TPF / M1: Running-only,"raw benchmark MAT",6,0
+I,TPF / M1: Running-only,"archived performance CSV",5,4.12114786740858e-13
+I,TPF / M2: No term. grad.,"raw benchmark MAT",6,0
+I,TPF / M2: No term. grad.,"archived performance CSV",5,3.5527136788005e-14
+I,TPF / No-dir.-grad.,"raw benchmark MAT",6,0
+I,TPF / No-dir.-grad.,"archived performance CSV",5,1.4210854715202e-14
+I,TPF / M3: CLGA-ZT-DMPC,"raw benchmark MAT",6,0
+I,TPF / M3: CLGA-ZT-DMPC,"archived performance CSV",5,2.8421709430404e-14
+I,TPLF / Original DMPC,"raw benchmark MAT",6,0
+I,TPLF / Original DMPC,"archived performance CSV",5,2.8421709430404e-14
+I,TPLF / Zhang et al.,"raw benchmark MAT",6,0
+I,TPLF / Zhang et al.,"archived performance CSV",5,3.41060513164848e-13
+I,TPLF / DPF-ZT,"raw benchmark MAT",6,0
+I,TPLF / DPF-ZT,"archived performance CSV",5,1.4210854715202e-14
+I,TPLF / Fallback-Only,"raw benchmark MAT",6,0
+I,TPLF / Fallback-Only,"archived performance CSV",5,3.5527136788005e-15
+I,TPLF / M0: Fixed,"raw benchmark MAT",6,0
+I,TPLF / M0: Fixed,"archived performance CSV",5,3.5527136788005e-14
+I,TPLF / M1: Running-only,"raw benchmark MAT",6,0
+I,TPLF / M1: Running-only,"archived performance CSV",5,2.8421709430404e-14
+I,TPLF / M2: No term. grad.,"raw benchmark MAT",6,0
+I,TPLF / M2: No term. grad.,"archived performance CSV",5,3.5527136788005e-14
+I,TPLF / No-dir.-grad.,"raw benchmark MAT",6,0
+I,TPLF / No-dir.-grad.,"archived performance CSV",5,3.5527136788005e-14
+I,TPLF / M3: CLGA-ZT-DMPC,"raw benchmark MAT",6,0
+I,TPLF / M3: CLGA-ZT-DMPC,"archived performance CSV",5,1.4210854715202e-14
+II,Schedule 1,"attack_configuration",6,0
+II,Schedule 2,"attack_configuration",6,0
+II,Schedule 3,"attack_configuration",6,0
+II,Schedule 4,"attack_configuration",6,0
+II,A / TPF / Slow drift,"raw factorial MAT",5,0
+II,A / TPF / Slow drift,"factorial decision MAT",5,0
+II,A / TPF / Mixed FDI,"raw factorial MAT",5,0
+II,A / TPF / Mixed FDI,"factorial decision MAT",5,0
+II,A / TPLF / Slow drift,"raw factorial MAT",5,0
+II,A / TPLF / Slow drift,"factorial decision MAT",5,0
+II,A / TPLF / Mixed FDI,"raw factorial MAT",5,0
+II,A / TPLF / Mixed FDI,"factorial decision MAT",5,0
+II,B / TPF / Slow drift,"raw factorial MAT",5,0
+II,B / TPF / Slow drift,"factorial decision MAT",5,0
+II,B / TPF / Mixed FDI,"raw factorial MAT",5,0
+II,B / TPF / Mixed FDI,"factorial decision MAT",5,0
+II,B / TPLF / Slow drift,"raw factorial MAT",5,0
+II,B / TPLF / Slow drift,"factorial decision MAT",5,0
+II,B / TPLF / Mixed FDI,"raw factorial MAT",5,0
+II,B / TPLF / Mixed FDI,"factorial decision MAT",5,0
+II,C / TPF / Slow drift,"raw factorial MAT",5,0
+II,C / TPF / Slow drift,"factorial decision MAT",5,0
+II,C / TPF / Mixed FDI,"raw factorial MAT",5,0
+II,C / TPF / Mixed FDI,"factorial decision MAT",5,0
+II,C / TPLF / Slow drift,"raw factorial MAT",5,0
+II,C / TPLF / Slow drift,"factorial decision MAT",5,0
+II,C / TPLF / Mixed FDI,"raw factorial MAT",5,0
+II,C / TPLF / Mixed FDI,"factorial decision MAT",5,0
+II,D / TPF / Slow drift,"raw factorial MAT",5,0
+II,D / TPF / Slow drift,"factorial decision MAT",5,0
+II,D / TPF / Mixed FDI,"raw factorial MAT",5,0
+II,D / TPF / Mixed FDI,"factorial decision MAT",5,0
+II,D / TPLF / Slow drift,"raw factorial MAT",5,0
+II,D / TPLF / Slow drift,"factorial decision MAT",5,0
+II,D / TPLF / Mixed FDI,"raw factorial MAT",5,0
+II,D / TPLF / Mixed FDI,"factorial decision MAT",5,0
+II,Orig. / TPF / Slow drift,"independent raw trajectory metrics",7,0
+II,Orig. / TPLF / Slow drift,"independent raw trajectory metrics",7,0
+III,Terminal witness,"three archived residual histories",3,0
+III,Safety interval,"saved S2 safety audit",3,0
+III,Degraded minimum gap,"saved fixed and automatic headway trajectories",2,0
+III,Five-step envelope,"recorded predecessor lower envelopes",4,0
+III,Radar cache,"finite observation ages",1,0
+III,Six modules,"saved absolute errors and normalization denominators",12,0
+III,TPF nominal,"branch status and gradient-valid histories",5,0
+III,TPF drift,"branch status and gradient-valid histories",5,0
+III,TPLF brake,"branch status and gradient-valid histories",5,0
+III,TPF brake,"branch status and gradient-valid histories",5,0
+III,Refined FD and validity counts,"archived cross-scale and refinement CSV",5,0
+III,Threshold case 1,"authorization change computed from completed windows",1,0
+III,Threshold case 1,"authorization history extrema",1,0
+III,Threshold case 2,"authorization change computed from completed windows",1,0
+III,Threshold case 2,"authorization history extrema",1,0
+III,Threshold case 3,"authorization change computed from completed windows",1,0
+III,Threshold case 4,"authorization change computed from completed windows",1,0
+III,Threshold case 4,"authorization history extrema",1,0
+III,Threshold case 5,"authorization change computed from completed windows",1,0
+III,Threshold case 5,"authorization history extrema",1,0
+III,Threshold case 6,"authorization change computed from completed windows",1,0
+III,Threshold case 7,"authorization change computed from completed windows",1,0
+III,Threshold case 7,"authorization history extrema",1,0
+III,Threshold case 8,"authorization change computed from completed windows",1,0
+III,Threshold case 8,"authorization history extrema",1,0
+III,Threshold case 9,"authorization change computed from completed windows",1,0
+III,Threshold case 10,"authorization change computed from completed windows",1,0
+III,Threshold case 10,"authorization history extrema",1,0
+III,Threshold case 11,"authorization change computed from completed windows",1,0
+III,Threshold case 11,"authorization history extrema",1,0
+III,Threshold case 12,"authorization change computed from completed windows",1,0
+III,Threshold case 13,"authorization change computed from completed windows",1,0
+III,Threshold case 13,"authorization history extrema",1,0
+III,Threshold case 14,"authorization change computed from completed windows",1,0
+III,Threshold case 14,"authorization history extrema",1,0
+III,Threshold case 15,"authorization change computed from completed windows",1,0
+III,Threshold case 16,"authorization change computed from completed windows",1,0
+III,Threshold case 16,"authorization history extrema",1,0
+III,Threshold case 17,"authorization change computed from completed windows",1,0
+III,Threshold case 17,"authorization history extrema",1,0
+III,Threshold case 18,"authorization change computed from completed windows",1,0
+III,strict_archive,"archived complete timing, gap, edge validity and control",4,2.30926389122033e-14
+III,analytical,"archived complete timing, gap, edge validity and control",4,2.27373675443232e-13
+III,analytical_warm_early,"archived complete timing, gap, edge validity and control",4,4.2632564145606e-14
+III,analytical_warm_early_reset,"archived complete timing, gap, edge validity and control",4,1.13686837721616e-13
+1,Ed_RMS,"published CSV readback",18,4.44089209850063e-16
+1,Ev_RMS,"published CSV readback",18,2.44249065417534e-15
+1,DeltaU_RMS,"published CSV readback",18,4.9737991503207e-13
+1,J_fix20_x1e3,"published CSV readback",18,4.2632564145606e-14
+1,UpdatedWinCnt,"published CSV readback",18,0
+1,MaxAbsQ,"published CSV readback",18,4.16333634234434e-17
+2,Receiver,"published CSV readback",22,0
+2,Sender,"published CSV readback",22,0
+2,Start1_s,"published CSV readback",22,0
+2,End1_s,"published CSV readback",22,0
+2,Start2_s,"published CSV readback",22,0
+2,End2_s,"published CSV readback",22,0
+2,Ed_RMS_Attacked,"published CSV readback",22,4.9960036108132e-16
+2,Ed_RMS_Healthy,"published CSV readback",22,4.71844785465692e-16
+2,Ev_Local_RMS,"published CSV readback",22,4.9960036108132e-16
+2,J_fix20_x1e3,"published CSV readback",22,1.24344978758018e-14
+2,RealizedUpdateEdges,"published CSV readback",22,0
+3,Value,"published CSV readback",31,2.8421709430404e-14
+3,Reference,"published CSV readback",31,0
+3,S1,"published CSV readback",31,2.37169225231204e-20
+3,S2,"published CSV readback",31,2.71050543121376e-20
+3,Maximum,"published CSV readback",31,2.71050543121376e-20
+3,Interior,"published CSV readback",31,2.8421709430404e-14
+3,Analytical,"published CSV readback",31,4.44089209850063e-16
+3,StrictFD,"published CSV readback",31,2.1316282072803e-14
+3,ActiveSafety,"published CSV readback",31,0
+3,Invalid,"published CSV readback",31,1.06581410364015e-14
+3,Valid,"published CSV readback",31,1.4210854715202e-14
+3,TauQ,"published CSV readback",31,0
+3,AblationUpdatedWindows,"published CSV readback",31,0
+3,FullUpdatedWindows,"published CSV readback",31,0
+3,MaxAblationDrift,"published CSV readback",31,4.44692297308508e-21
+3,Cases,"published CSV readback",31,0
+3,VehStep_P95_ms,"published CSV readback",31,0
+3,MinSpacing_m,"published CSV readback",31,0
+3,GradEdgeValidRate,"published CSV readback",31,0
+3,J_fix20_x1e3,"published CSV readback",31,2.8421709430404e-14
+3,Exceeds100ms,"published CSV readback",31,0

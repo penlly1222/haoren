@@ -1,0 +1,35 @@
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=\textwidth]{Fig1_Platoon20_TrackingComparison.pdf}
+\caption{Maximum absolute spacing and velocity errors under the same 20-vehicle slow-drift schedule for Original DMPC (Zheng et al.), Fixed authorization (C), and CLGA-ZT-DMPC (D). C and D use the same DPF admission. (a)--(b) TPF. (c)--(d) TPLF. The left and right columns show spacing and velocity with topology-specific vertical scales. Shading denotes recorded activity at [2.5, 6.0)~s, [6.5, 10.5)~s, [11.0, 16.0)~s.}
+\label{fig:clga-compact-1}
+\end{figure*}
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=\textwidth]{Fig2_ClosedLoopGradientAuthorization.pdf}
+\caption{Window-aligned authorization on edge $6\leftarrow4$. (a) Archived position and velocity injection; $g_{6,4}=1$. (b) Signed $\operatorname{asinh}(q/\tau_q)$ scale with physical gradient tick labels, 18 windows, 6 updates, 12 dead-zone holds and 0 invalid or frozen windows. Markers use physical window end times. (c) Realized authorization. (d) Spacing error of V6. Shading marks [2.5, 5.5)~s, [11.0, 13.5)~s.}
+\label{fig:clga-compact-2}
+\end{figure*}
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=\textwidth]{Fig3_TerminalFeasibility_And_Safety.pdf}
+\caption{Terminal feasibility and safety. (a) Seventy-two verified radial solutions from a single fixed state, together with the unreachable candidate, its corrected target and a reachable identity case. (b) Certified torque interval, command and executed input in the S2 V3 window. (c) Minimum spacing in the brake and automatic-headway cases. Supplementary residual and fixed-distance checks appear in Table~III.}
+\label{fig:clga-compact-3}
+\end{figure*}
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=\textwidth]{Fig4_ClosedLoopGradientVerification.pdf}
+\caption{Closed-loop sensitivity verification. (a) Gradient magnitudes on logarithmic axes, with signs matching on 8 of 8 edges at $\epsilon=10^{-4}$. (b) Range, median and maximum of 23 valid differences out of 24; the invalid branch switch occurs at $10^{-3}$. The diamond is the refined one-sided result at $7.8125\times 10^{-5}$ (relative error $6.304\times 10^{-5}$).}
+\label{fig:clga-compact-4}
+\end{figure*}
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=\textwidth]{Fig5_CoreMechanismAblation.pdf}
+\caption{Fifteen-vehicle mechanism ablation. (a) Common fixed-spacing task loss. (b) RMS control variation. M0: Fixed authorization; M1: Running-only; M2: No terminal gradient; M3: CLGA-ZT-DMPC. Without terminal sensitivity, M2 gradients stay below $\tau_q$ (zero updates, Table~I), so M2 coincides with M0.}
+\label{fig:clga-compact-5}
+\end{figure*}
+

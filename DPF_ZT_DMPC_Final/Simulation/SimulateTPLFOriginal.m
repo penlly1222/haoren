@@ -24,18 +24,22 @@ if nargin < 6 || isempty(diagnosticOverride)
 end
 exact_zheng_reproduction = false;
 allow_non20 = false;
+allow_custom_scenario = false;
 if isstruct(diagnosticOverride) && isfield(diagnosticOverride, 'exact_zheng_reproduction')
     exact_zheng_reproduction = logical(diagnosticOverride.exact_zheng_reproduction);
 end
 if isstruct(diagnosticOverride) && isfield(diagnosticOverride, 'allow_non20')
     allow_non20 = logical(diagnosticOverride.allow_non20);
 end
+if isstruct(diagnosticOverride) && isfield(diagnosticOverride, 'allow_custom_scenario')
+    allow_custom_scenario = logical(diagnosticOverride.allow_custom_scenario);
+end
 expDir = fileparts(mfilename('fullpath'));
 rootDir = fileparts(expDir);
 SetupPaths();
 load(parameterFile);
 if ~exact_zheng_reproduction
-    validate_main_scenario(scenario, allow_non20, Num_veh);
+    validate_main_scenario(scenario, allow_non20, Num_veh, allow_custom_scenario);
 end
 if ~exact_zheng_reproduction
     assert((Num_veh == 15 || allow_non20) && abs(Tim_step - 0.1) < 1e-12 && ...
@@ -94,7 +98,7 @@ options = optimset('Display', 'off', 'TolFun', tol_opt, 'MaxIter', 2000, ...
     'RelLineSrchBndDuration', 1);
 attackCfg = struct('position_bias', 5.0, 'velocity_bias', 3.0, ...
     'physics_tail_length', 3, 'physics_acc_excess', 0.5, ...
-    'data_weight', 1.0, 'physics_weight', 1.0);
+    'data_weight', 1.0, 'physics_weight', 1.0, 'slow_drift_rate', [0.35,0.25]);
 attackEdgeHistory = false(Num_step, size(scenario.attack_edges, 1));
 attackPulseIndexHistory = zeros(size(attackEdgeHistory));
 attackDataScaleHistory = ones(size(attackEdgeHistory));
@@ -187,7 +191,7 @@ for step = 2:step_end
                     packet_age_history(step,veh,sender)=packet_age_state(veh,sender);
                 else
                     [Xcomm,Xmsg_eval] = ApplyOriginalAttack(Xmsg_nom, Xcomm, ...
-                        veh, sender, schedule, scenario, attackCfg, Tim_step);
+                        veh, sender, schedule, scenario, attackCfg, Tim_step, tNow);
                     Xused_abs=Xmsg_eval;
                     Xhold_state{veh,sender}=Xmsg_eval;
                     packet_age_state(veh,sender)=0;
@@ -301,7 +305,7 @@ if ~exist(outputDir, 'dir')
     mkdir(outputDir);
 end
 resultPath = fullfile(outputDir, [char(runTag) '.mat']);
-save(resultPath, 'Num_veh', 'Tim_step', 'Ts', 'Time_sim', 'T_end', ...
+save(resultPath, 'Num_veh', 'Tim_step', 'Ts', 'Time_sim', 'T_end', 'time', ...
     'Num_step', 'Num_control_steps', 'Np', 'N', 'Postion', 'Position', 'Pa', 'Va', 'ua', 'Xend', 'Vend', ...
     'Velocity', 'Torque', 'U', 'Cost', 'Exitflg', 'fallback_used', 'd', ...
     'a0', 'x0', 'v0', 'sim_end', 'spacingError', 'velocityError', ...
@@ -347,7 +351,18 @@ schedule = struct('edges', scenario.attack_edges, ...
     'physics_scale', physicsScale, 'pulses', scenario.attack_pulses);
 end
 
-function validate_main_scenario(scenario, allow_non20, Num_veh)
+function validate_main_scenario(scenario, allow_non20, Num_veh, allow_custom_scenario)
+if allow_custom_scenario
+    edges = scenario.attack_edges;
+    assert(size(edges,2)==2 && all(isfinite(edges),'all') && ...
+        all(edges==fix(edges),'all') && all(edges(:,1)<=Num_veh) && ...
+        all(edges(:,2)>=1) && all(ismember(edges(:,1)-edges(:,2),[1 2])) && ...
+        size(unique(edges,'rows'),1)==size(edges,1), ...
+        'Original TPLF custom scenario contains an invalid attack edge.');
+    assert(numel(scenario.attack_pulses)==size(edges,1), ...
+        'Original TPLF custom scenario requires pulse metadata for each edge.');
+    return;
+end
 if string(scenario.attack_type) == "none" && isempty(scenario.attack_edges)
     return;
 end

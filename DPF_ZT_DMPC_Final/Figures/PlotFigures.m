@@ -26,6 +26,11 @@ elseif strcmpi(string(kind), "clga_paper_5fig_ieee")
     SetupPaths();
     [varargout{1:nargout}] = PlotCLGAZTDMPCPaperIEEE(varargin{:});
     return
+elseif strcmpi(string(kind), "clga_paper_5fig_compact")
+    addpath(expDir,'-begin');
+    SetupPaths();
+    [varargout{1:nargout}] = PlotCLGAZTDMPCPaperCompact(varargin{:});
+    return
 elseif strcmpi(string(kind), "clga_paper")
     addpath(expDir,'-begin');
     SetupPaths();

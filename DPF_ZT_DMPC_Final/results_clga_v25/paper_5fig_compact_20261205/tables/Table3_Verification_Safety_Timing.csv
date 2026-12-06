@@ -1,0 +1,32 @@
+Block,Measure,Value,Reference,Unit,Module,S1,S2,Maximum,Condition,Interior,Analytical,StrictFD,ActiveSafety,Invalid,Valid,TauQ,AblationUpdatedWindows,FullUpdatedWindows,MaxAblationDrift,Cases,Variant,TimingSource,VehStep_P95_ms,MinSpacing_m,GradEdgeValidRate,J_fix20_x1e3,Exceeds100ms
+A,"Terminal position residual",0.999978415734404,1,tol,,NaN,NaN,NaN,,NaN,NaN,NaN,NaN,NaN,NaN,NaN,NaN,NaN,NaN,NaN,,,NaN,NaN,NaN,NaN,NaN
+A,"Terminal velocity residual",0.495978870702629,1,tol,,NaN,NaN,NaN,,NaN,NaN,NaN,NaN,NaN,NaN,NaN,NaN,NaN,NaN,NaN,,,NaN,NaN,NaN,NaN,NaN
+A,"Terminal torque equilibrium residual",0.0043839048657901,1,tol,,NaN,NaN,NaN,,NaN,NaN,NaN,NaN,NaN,NaN,NaN,NaN,NaN,NaN,NaN,,,NaN,NaN,NaN,NaN,NaN
+A,"S2 V3 certified",6,6,steps,,NaN,NaN,NaN,,NaN,NaN,NaN,NaN,NaN,NaN,NaN,NaN,NaN,NaN,NaN,,,NaN,NaN,NaN,NaN,NaN
+A,"S2 V3 interventions",2,6,steps,,NaN,NaN,NaN,,NaN,NaN,NaN,NaN,NaN,NaN,NaN,NaN,NaN,NaN,NaN,,,NaN,NaN,NaN,NaN,NaN
+A,"Degraded gap (c=0, h=0)",-45.9888290356198,NaN,m,,NaN,NaN,NaN,,NaN,NaN,NaN,NaN,NaN,NaN,NaN,NaN,NaN,NaN,NaN,,,NaN,NaN,NaN,NaN,NaN
+A,"Degraded gap (c=0, auto-CTH)",19.802904881848,NaN,m,,NaN,NaN,NaN,,NaN,NaN,NaN,NaN,NaN,NaN,NaN,NaN,NaN,NaN,NaN,,,NaN,NaN,NaN,NaN,NaN
+A,"V0 envelope violations",0,176,windows,,NaN,NaN,NaN,,NaN,NaN,NaN,NaN,NaN,NaN,NaN,NaN,NaN,NaN,NaN,,,NaN,NaN,NaN,NaN,NaN
+A,"Follower envelope violations",0,3334,windows,,NaN,NaN,NaN,,NaN,NaN,NaN,NaN,NaN,NaN,NaN,NaN,NaN,NaN,NaN,,,NaN,NaN,NaN,NaN,NaN
+A,"Maximum radar observation age",5,NaN,steps,,NaN,NaN,NaN,,NaN,NaN,NaN,NaN,NaN,NaN,NaN,NaN,NaN,NaN,NaN,,,NaN,NaN,NaN,NaN,NaN
+B1,"",NaN,NaN,,Dy*,1.73585038301786e-06,1.72457808930587e-11,1.73585038301786e-06,,NaN,NaN,NaN,NaN,NaN,NaN,NaN,NaN,NaN,NaN,NaN,,,NaN,NaN,NaN,NaN,NaN
+B1,"",NaN,NaN,,DU*,3.69209374628895e-05,9.96265252605558e-05,9.96265252605558e-05,,NaN,NaN,NaN,NaN,NaN,NaN,NaN,NaN,NaN,NaN,NaN,,,NaN,NaN,NaN,NaN,NaN
+B1,"",NaN,NaN,,Du^A,3.35652812685658e-05,3.33052258164348e-05,3.35652812685658e-05,,NaN,NaN,NaN,NaN,NaN,NaN,NaN,NaN,NaN,NaN,NaN,,,NaN,NaN,NaN,NaN,NaN
+B1,"",NaN,NaN,,Sx,2.60059236482427e-05,3.62860371612869e-05,3.62860371612869e-05,,NaN,NaN,NaN,NaN,NaN,NaN,NaN,NaN,NaN,NaN,NaN,,,NaN,NaN,NaN,NaN,NaN
+B1,"",NaN,NaN,,Sa,1.92518945736852e-06,5.21617248428502e-06,5.21617248428502e-06,,NaN,NaN,NaN,NaN,NaN,NaN,NaN,NaN,NaN,NaN,NaN,,,NaN,NaN,NaN,NaN,NaN
+B1,"",NaN,NaN,,Dloss,2.15286488388614e-05,3.46148398427507e-05,3.46148398427507e-05,,NaN,NaN,NaN,NaN,NaN,NaN,NaN,NaN,NaN,NaN,NaN,,,NaN,NaN,NaN,NaN,NaN
+B2,"",NaN,NaN,,,NaN,NaN,NaN,TPF nominal,100,0,0,0,0,100,NaN,NaN,NaN,NaN,NaN,,,NaN,NaN,NaN,NaN,NaN
+B2,"",NaN,NaN,,,NaN,NaN,NaN,TPF drift,100,0,0,0,0,100,NaN,NaN,NaN,NaN,NaN,,,NaN,NaN,NaN,NaN,NaN
+B2,"",NaN,NaN,,,NaN,NaN,NaN,TPLF brake,80.6306306306306,0,6.17117117117117,0,13.1981981981982,86.8018018018018,NaN,NaN,NaN,NaN,NaN,,,NaN,NaN,NaN,NaN,NaN
+B2,"",NaN,NaN,,,NaN,NaN,NaN,TPF brake,48.2132132132132,0.42042042042042,25.6756756756757,0,25.6906906906907,74.3093093093093,NaN,NaN,NaN,NaN,NaN,,,NaN,NaN,NaN,NaN,NaN
+B3,"",NaN,NaN,,,NaN,NaN,NaN,,NaN,NaN,NaN,NaN,NaN,NaN,0.001,0,79,0,6,,,NaN,NaN,NaN,NaN,NaN
+B3,"",NaN,NaN,,,NaN,NaN,NaN,,NaN,NaN,NaN,NaN,NaN,NaN,1e-05,0,234,0,6,,,NaN,NaN,NaN,NaN,NaN
+B3,"",NaN,NaN,,,NaN,NaN,NaN,,NaN,NaN,NaN,NaN,NaN,NaN,0,719,472,1.61980612101154e-06,6,,,NaN,NaN,NaN,NaN,NaN
+B4,"Matched gradient signs",8,8,edges,,NaN,NaN,NaN,,NaN,NaN,NaN,NaN,NaN,NaN,NaN,NaN,NaN,NaN,NaN,,,NaN,NaN,NaN,NaN,NaN
+B4,"Branch-consistent differences",23,24,samples,,NaN,NaN,NaN,,NaN,NaN,NaN,NaN,NaN,NaN,NaN,NaN,NaN,NaN,NaN,,,NaN,NaN,NaN,NaN,NaN
+B4,"Refined one-sided step",7.8125e-05,NaN,1,,NaN,NaN,NaN,,NaN,NaN,NaN,NaN,NaN,NaN,NaN,NaN,NaN,NaN,NaN,,,NaN,NaN,NaN,NaN,NaN
+B4,"Refined one-sided relative error",6.30425235669849e-05,NaN,1,,NaN,NaN,NaN,,NaN,NaN,NaN,NaN,NaN,NaN,NaN,NaN,NaN,NaN,NaN,,,NaN,NaN,NaN,NaN,NaN
+C,"",NaN,NaN,,,NaN,NaN,NaN,,NaN,NaN,NaN,NaN,NaN,NaN,NaN,NaN,NaN,NaN,NaN,strict_archive,archived_reference,2583.7209,14.150177995456,0.743093093093093,173.725344247406,1
+C,"",NaN,NaN,,,NaN,NaN,NaN,,NaN,NaN,NaN,NaN,NaN,NaN,NaN,NaN,NaN,NaN,NaN,analytical,new_parallel_run,1652.1197,14.150177995456,0.743093093093093,173.725344247406,1
+C,"",NaN,NaN,,,NaN,NaN,NaN,,NaN,NaN,NaN,NaN,NaN,NaN,NaN,NaN,NaN,NaN,NaN,analytical_warm_early,new_parallel_run,502.842,13.2419066249481,0.688438438438438,206.406409673286,1
+C,"",NaN,NaN,,,NaN,NaN,NaN,,NaN,NaN,NaN,NaN,NaN,NaN,NaN,NaN,NaN,NaN,NaN,analytical_warm_early_reset,new_parallel_run,650.21,13.3396083777863,0.811711711711712,212.105208947097,1
