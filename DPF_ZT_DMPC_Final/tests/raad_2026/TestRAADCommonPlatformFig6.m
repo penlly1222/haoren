@@ -71,10 +71,11 @@ classdef TestRAADCommonPlatformFig6 < matlab.unittest.TestCase
 
         function testGate3MechanismContrastAndAttackMargins(testCase)
             T = testCase.SummaryTbl;
-            % SlowDrift_Combined edge-weight mechanism verification
-            S_raad = load(fullfile(testCase.OutDir, 'data', 'N20_TPF_SlowDrift_Combined_RAAD_Adapted.mat'));
-            S_clga = load(fullfile(testCase.RootDir, 'results_clga_v25', ...
-                'paper_unified_20261202_platoon20', 'N20_TPF_SlowDrift_Combined.mat'));
+            % SlowDrift_Combined edge-weight mechanism verification (spaced T=30s)
+            spacedDir = fullfile(testCase.RootDir, 'results_clga_v25', ...
+                'paper_5fig_compact_20261205', 'slowdrift_spaced_t30');
+            S_raad = load(fullfile(spacedDir, 'N20_TPF_SlowDriftSpacedT30_RAAD_Adapted.mat'));
+            S_clga = load(fullfile(spacedDir, 'N20_TPF_SlowDriftSpacedT30_GroupD_CLGADPF.mat'));
             % Packet-loss edge 10<-9 during [4.5, 6.0) s (steps 46..60)
             wRaadPL = S_raad.attention_weight_hist(46:60, 10, 9);
             wr = S_clga.clga_results.w_run_hist;

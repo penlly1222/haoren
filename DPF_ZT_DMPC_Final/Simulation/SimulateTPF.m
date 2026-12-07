@@ -57,8 +57,12 @@ terminal_admission_mode="shared";
 save_original_failure_snapshots=false;
 capture_violation_events=zeros(0,2);
 allow_non20=false;
+allow_custom_horizon=false;
 if isstruct(diagnostic_override) && isfield(diagnostic_override,'allow_non20') && ~isempty(diagnostic_override.allow_non20)
     allow_non20=logical(diagnostic_override.allow_non20);
+end
+if isstruct(diagnostic_override) && isfield(diagnostic_override,'allow_custom_horizon') && ~isempty(diagnostic_override.allow_custom_horizon)
+    allow_custom_horizon=logical(diagnostic_override.allow_custom_horizon);
 end
 if is_proposed
     if isstruct(diagnostic_override)
@@ -127,7 +131,7 @@ if ~exist('seed','var')
     seed=[];
 end
 if ~(exact_zheng_reproduction && tpf_reference_mode=="zheng")
-    assert((Num_veh==15 || allow_non20) && abs(Tim_step-0.1)<1e-12 && abs(Time_sim-18)<1e-12, ...
+    assert((Num_veh==15 || allow_non20) && abs(Tim_step-0.1)<1e-12 && (abs(Time_sim-18)<1e-12 || allow_custom_horizon), ...
         'TPF runner requires N=15, Ts=0.1 s and T=18 s unless an explicit dimension override is supplied.');
 end
 scenario=normalize_scenario(scenario);

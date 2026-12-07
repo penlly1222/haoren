@@ -39,36 +39,28 @@ II,Schedule 1,"attack_configuration",6,0
 II,Schedule 2,"attack_configuration",6,0
 II,Schedule 3,"attack_configuration",6,0
 II,Schedule 4,"attack_configuration",6,0
-II,A / TPF / Slow drift,"raw factorial MAT",5,0
-II,A / TPF / Slow drift,"factorial decision MAT",5,0
+II,A / TPF / Slow drift,"raw spaced T=30s MAT",5,0
 II,A / TPF / Mixed FDI,"raw factorial MAT",5,0
 II,A / TPF / Mixed FDI,"factorial decision MAT",5,0
-II,A / TPLF / Slow drift,"raw factorial MAT",5,0
-II,A / TPLF / Slow drift,"factorial decision MAT",5,0
+II,A / TPLF / Slow drift,"raw spaced T=30s MAT",5,0
 II,A / TPLF / Mixed FDI,"raw factorial MAT",5,0
 II,A / TPLF / Mixed FDI,"factorial decision MAT",5,0
-II,B / TPF / Slow drift,"raw factorial MAT",5,0
-II,B / TPF / Slow drift,"factorial decision MAT",5,0
+II,B / TPF / Slow drift,"raw spaced T=30s MAT",5,0
 II,B / TPF / Mixed FDI,"raw factorial MAT",5,0
 II,B / TPF / Mixed FDI,"factorial decision MAT",5,0
-II,B / TPLF / Slow drift,"raw factorial MAT",5,0
-II,B / TPLF / Slow drift,"factorial decision MAT",5,0
+II,B / TPLF / Slow drift,"raw spaced T=30s MAT",5,0
 II,B / TPLF / Mixed FDI,"raw factorial MAT",5,0
 II,B / TPLF / Mixed FDI,"factorial decision MAT",5,0
-II,C / TPF / Slow drift,"raw factorial MAT",5,0
-II,C / TPF / Slow drift,"factorial decision MAT",5,0
+II,C / TPF / Slow drift,"raw spaced T=30s MAT",5,0
 II,C / TPF / Mixed FDI,"raw factorial MAT",5,0
 II,C / TPF / Mixed FDI,"factorial decision MAT",5,0
-II,C / TPLF / Slow drift,"raw factorial MAT",5,0
-II,C / TPLF / Slow drift,"factorial decision MAT",5,0
+II,C / TPLF / Slow drift,"raw spaced T=30s MAT",5,0
 II,C / TPLF / Mixed FDI,"raw factorial MAT",5,0
 II,C / TPLF / Mixed FDI,"factorial decision MAT",5,0
-II,D / TPF / Slow drift,"raw factorial MAT",5,0
-II,D / TPF / Slow drift,"factorial decision MAT",5,0
+II,D / TPF / Slow drift,"raw spaced T=30s MAT",5,0
 II,D / TPF / Mixed FDI,"raw factorial MAT",5,0
 II,D / TPF / Mixed FDI,"factorial decision MAT",5,0
-II,D / TPLF / Slow drift,"raw factorial MAT",5,0
-II,D / TPLF / Slow drift,"factorial decision MAT",5,0
+II,D / TPLF / Slow drift,"raw spaced T=30s MAT",5,0
 II,D / TPLF / Mixed FDI,"raw factorial MAT",5,0
 II,D / TPLF / Mixed FDI,"factorial decision MAT",5,0
 II,Orig. / TPF / Slow drift,"independent raw trajectory metrics",7,0
@@ -131,9 +123,9 @@ III,analytical_warm_early_reset,"archived complete timing, gap, edge validity an
 2,Start2_s,"published CSV readback",22,0
 2,End2_s,"published CSV readback",22,0
 2,Ed_RMS_Attacked,"published CSV readback",22,4.9960036108132e-16
-2,Ed_RMS_Healthy,"published CSV readback",22,4.71844785465692e-16
+2,Ed_RMS_Healthy,"published CSV readback",22,4.16333634234434e-16
 2,Ev_Local_RMS,"published CSV readback",22,4.9960036108132e-16
-2,J_fix20_x1e3,"published CSV readback",22,1.24344978758018e-14
+2,J_fix20_x1e3,"published CSV readback",22,4.21884749357559e-15
 2,RealizedUpdateEdges,"published CSV readback",22,0
 3,Value,"published CSV readback",31,2.8421709430404e-14
 3,Reference,"published CSV readback",31,0

@@ -18,9 +18,10 @@ assert(isequal(D.selectedGroups,["C","D"]),'CLGA:CompactDesign','This paper layo
 P = [0 82 155;200 55 45;89 89 89;217 217 217;46 139 87;31 90 153;217 107 39]/255;
 names = ["Fig1_Platoon20_TrackingComparison","Fig2_ClosedLoopGradientAuthorization", ...
     "Fig3_TerminalFeasibility_And_Safety","Fig4_ClosedLoopGradientVerification","Fig5_CoreMechanismAblation"];
-sizes = [17.6 9.6;16.0 12.2;17.6 5.4;17.6 6.2;17.6 5.6];
-panels = [4,4,3,2,2];
-build = {@(f) tracking(f,D,P,fullfile(outDir,'original_dmpc_n20')),@(f) authorization(f,D,formal,P), ...
+sizes = [17.6 9.8;17.6 6.1;17.6 5.8;17.6 6.4;17.6 6.0];
+panels = [4,3,3,2,2];
+spacedDir = fullfile(outDir,'slowdrift_spaced_t30');
+build = {@(f) tracking(f,D,P,fullfile(outDir,'original_dmpc_n20'),spacedDir),@(f) authorization(f,spacedDir,P), ...
     @(f) safety(f,aux,formal,P),@(f) gradient(f,aux,P),@(f) ablation(f,abl,P)};
 rows = cell(5,12);
 for k = 1:5
@@ -52,31 +53,46 @@ checks = cell2table(rows,'VariableNames',{'Name','Panels','Insets','CheckedPoint
     'ForbiddenTerms','NonTimesAxes','BoldObjects','BoxedLegends','VerticalGridAxes','OtherStyleFailures','Passed'});
 if ~auditOnly, writetable(checks,fullfile(outDir,'Figure5_Compact_DataChecks.csv')); end
 assert(all(checks.Passed),'CLGA:CompactFigureAudit','The compact figure audit did not pass.');
-assert(checks.CheckedPoints(1)==2220 && all(checks.MaxAbsDiff==0), ...
+assert(checks.CheckedPoints(1)==3692 && all(checks.MaxAbsDiff==0), ...
     'CLGA:CompactFigureAudit','The figure data do not exactly match their sources.');
 out = struct('outputDir',outDir,'figureDir',figureDir,'names',names,'checks',checks, ...
     'trackingScale',trackingScale);
 end
 
-function tracking(f,D,P,originalDir)
+function tracking(f,D,P,originalDir,spacedDir)
 files = squeeze(D.files(:,1,D.selection));
 topologies = ["TPF"; "TPLF"];
 axisTop = zeros(2,2);
 lateGap = zeros(2,1);
-labels = {'$E_d^{\max}$ (m)','$E_v^{\max}$ (m/s)'};
-xy = [0.087 0.576 0.375 0.302;0.581 0.576 0.375 0.302; ...
-      0.087 0.162 0.375 0.302;0.581 0.162 0.375 0.302];
+labels = {'$E_d^{\max}$ (m)','$E_{v,\mathrm{loc}}^{\max}$ (m/s)'};
+subtitles = ["TPF spacing error","TPF local velocity error","TPLF spacing error","TPLF local velocity error"];
+xy = [0.087 0.580 0.375 0.315;0.581 0.580 0.375 0.315; ...
+      0.087 0.148 0.375 0.315;0.581 0.148 0.375 0.315];
+% Distinct curve-independent pastel fills for the 2 top-level attack classes: FDI & Packet loss
+attackColors = [166 94 196; 245 176 36]/255;
+attackAlphas = [0.18, 0.28];
 for j = 1:2
-    [L,ed,v] = tracks(files(j,2));
-    [B,ed0,v0] = tracks(files(j,1));
-    [O,edOrig,vOrig] = tracks(fullfile(originalDir,'N20_'+topologies(j)+'_SlowDrift_OriginalDMPC.mat'));
-    assert(numel(L.time)==181 && isequal(L.time,B.time,O.time));
+    [~,edRefD,~,~,vRefD] = tracks(files(j,2));
+    [~,edRefC,~,~,vRefC] = tracks(files(j,1));
+    [~,edRefO,~,~,vRefO] = tracks(fullfile(originalDir,'N20_'+topologies(j)+'_SlowDrift_OriginalDMPC.mat'));
+    [L,ed,~,~,v] = tracks(fullfile(spacedDir,'N20_'+topologies(j)+'_SlowDriftSpacedT30_GroupD_CLGADPF.mat'));
+    [B,ed0,~,~,v0] = tracks(fullfile(spacedDir,'N20_'+topologies(j)+'_SlowDriftSpacedT30_GroupC_FixedDPF.mat'));
+    [O,edOrig,~,~,vOrig] = tracks(fullfile(spacedDir,'N20_'+topologies(j)+'_SlowDriftSpacedT30_OriginalDMPC.mat'));
+    assert(numel(L.time)==301 && isequal(L.time,B.time,O.time));
+    % Exact Wave-1 causal prefix identity [0, 10.9] s against original archive
+    assert(max(abs(ed(1:110,:)-edRefD(1:110,:)),[],'all')<1e-10 && max(abs(v(1:110,:)-vRefD(1:110,:)),[],'all')<1e-10);
+    assert(max(abs(ed0(1:110,:)-edRefC(1:110,:)),[],'all')<1e-10 && max(abs(v0(1:110,:)-vRefC(1:110,:)),[],'all')<1e-10);
+    assert(max(abs(edOrig(1:110,:)-edRefO(1:110,:)),[],'all')<1e-10 && max(abs(vOrig(1:110,:)-vRefO(1:110,:)),[],'all')<1e-10);
     signals = [max(abs(ed),[],2),max(abs(v),[],2)];
     baseline = [max(abs(ed0),[],2),max(abs(v0),[],2)];
     original = [max(abs(edOrig),[],2),max(abs(vOrig),[],2)];
-    lateGap(j) = max(abs(signals(L.time>=12,1)-baseline(L.time>=12,1)));
-    spans = intervals(L.time,any(string(L.attack_effective_type_history)~="none",2));
-    assert(isequal(spans,[2.5 6;6.5 10.5;11 16]));
+    lateGap(j) = max(abs(signals(L.time>=17.5 & L.time<=25,1)-baseline(L.time>=17.5 & L.time<=25,1)));
+    attHist = string(L.attack_effective_type_history);
+    spans = intervals(L.time,any(attHist~="none",2));
+    assert(isequal(spans,[2.5 6;6.5 10.5;17.5 22.5]));
+    fdiAllSpans = intervals(L.time,any(attHist=="slow_drift" | attHist=="mixed",2));
+    plSpans     = intervals(L.time,any(attHist=="packet_loss",2));
+    assert(isequal(fdiAllSpans,[2.5 5.5;6.5 10.5;17.5 22.5]) && isequal(plSpans,[4.5 6;18.5 19.5]));
     for k = 1:2
         n = 2*(j-1)+k;
         xl = ''; if j==2, xl='Time (s)'; end
@@ -86,30 +102,35 @@ for j = 1:2
         stepChoices = [1 2 2.5 4 5 10]*10^floor(log10(requested));
         tick = stepChoices(find(stepChoices>=requested,1));
         axisTop(j,k) = tick*ceil(1.05*peak/tick);
-        xlim(ax,[0 18]); xticks(ax,0:3:18);
+        xlim(ax,[0 30]); xticks(ax,0:5:30);
         ylim(ax,[0 axisTop(j,k)]); yticks(ax,0:tick:axisTop(j,k));
-        fill = shade(ax,spans,ylim(ax),P(4,:),0.28);
+        hFDI = shade(ax,fdiAllSpans,ylim(ax),attackColors(1,:),attackAlphas(1));
+        hPL  = shade(ax,plSpans,    ylim(ax),attackColors(2,:),attackAlphas(2));
         h3 = curve(ax,O.time,original(:,k),P(3,:),':',1.15);
         h2 = curve(ax,B.time,baseline(:,k),P(2,:),'--',1.20);
         h1 = curve(ax,L.time,signals(:,k),P(1,:),'-',1.25);
-        if j==1, letter(ax,n,0.054); else, letter(ax,n,0.106); end
+        if j==1, drop=0.056; else, drop=0.105; end
+        letter(ax,n,drop,subtitles(n));
         if n==1
-            key = legend_key(ax,[h1 h2 h3 fill], ...
-                {'CLGA-ZT-DMPC','Fixed authorization','Original DMPC','Attack intervals'},4,'north');
-            key.ItemTokenSize = [12 7];
+            key = legend_key(ax,[h1 h2 h3 hFDI hPL], ...
+                {'CLGA-ZT-DMPC','Fixed authorization','Original DMPC','FDI','Packet loss'},5,'north');
+            key.Orientation = 'horizontal';
+            key.NumColumns = 5;
+            key.ItemTokenSize = [13 7];
         end
     end
 end
-center_key(key,0.940);
-assert(key.Position(1)>0 && sum(key.Position([1 3]))<1 && sum(key.Position([2 4]))<1);
+center_key(key,0.950);
+assert(key.Position(1)>0 && sum(key.Position([1 3]))<1 && sum(key.Position([2 4]))<1 ...
+    && key.Position(2) > xy(1,2) + xy(1,4) + 0.008);
 setappdata(f,'TrackingScale',table(topologies,axisTop(:,1),axisTop(:,2),lateGap,lateGap./axisTop(:,1), ...
     'VariableNames',{'Topology','SpacingAxisMax','VelocityAxisMax','LateSpacingGap','LateSpacingAxisShare'}));
 end
 
-function authorization(f,D,formal,P)
-[S,ed] = tracks(D.files(1,1,D.selection(2)));
-[F,e0] = tracks(D.files(1,1,D.selection(1)));
-[N,en] = tracks(fullfile(formal,'N20_TPF_SlowDrift_NoDirGrad.mat'));
+function authorization(f,spacedDir,P)
+[S,ed] = tracks(fullfile(spacedDir,'N20_TPF_SlowDriftSpacedT30_GroupD_CLGADPF.mat'));
+[F,e0] = tracks(fullfile(spacedDir,'N20_TPF_SlowDriftSpacedT30_GroupC_FixedDPF.mat'));
+[N,en] = tracks(fullfile(spacedDir,'N20_TPF_SlowDriftSpacedT30_NoDirGrad.mat'));
 c = S.clga_results; t = S.time(:); tc = t(2:end);
 edge = find(all(S.attack_configuration.attack_edges==[6 4],2),1);
 assert(~isempty(edge));
@@ -117,73 +138,82 @@ planned = S.attack_configuration.attack_pulses(edge);
 spans = [planned.start_time(:) planned.end_time(:)];
 mask = string(S.attack_effective_type_history(2:end,edge))=="slow_drift";
 assert(isequal(intervals(t,[false;mask]),spans) && all(c.gate_hist(2:end,6,4)==1));
-delta = zeros(numel(tc),2);
-for k = find(mask)'
-    n = S.attack_pulse_index_history(k+1,edge);
-    age = tc(k)-planned.start_time(n)+S.Ts;
-    delta(k,:) = S.attack_data_scale_history(k+1,edge) * S.clga_options.slowDriftRate * max(age,0);
-end
-labels = {'Injected bias','$\widehat{q}_{6,4}[m]$','$c_{6,4}$','$e_{d,6}$ (m)'};
-ax = gobjects(1,4);
-for k=1:4
-    xl = ''; if k==4, xl='Time (s)'; end
-    ax(k)=panel(f,[0.135,0.134+(4-k)*0.206,0.815,0.134],xl,labels{k});
-    xlim(ax(k),[-0.25 18.25]); xticks(ax(k),0:3:18);
-    if k<4, xticklabels(ax(k),{}); end
-    text(ax(k),0.015,0.94,sprintf('(%c)','a'+k-1),'Units','normalized', ...
-        'VerticalAlignment','top','Clipping','off','FontSize',8.5,'Tag','CompactPanelLetter');
-end
-linkaxes(ax,'x');
-ylim(ax(1),[-0.04 1.22]); yticks(ax(1),[0 0.5 1]);
-shade(ax(1),spans,ylim(ax(1)),P(4,:),0.28);
-h1=curve(ax(1),tc,delta(:,1),P(1,:),'-',1.20);
-h2=curve(ax(1),tc,delta(:,2),P(3,:),'--',1.15);
-keyA=legend_key(ax(1),[h1 h2],{'$\delta p_{6,4}$ (m)','$\delta v_{6,4}$ (m/s)'},2,'northeast');
 
-w = c.window_records{6}; nw=numel(w);
-q=zeros(nw,1); tw=q; upd=false(nw,1); dead=upd; frozen=upd;
-tau=S.clga_options.tauQ;
-for j=1:nw
-    rec=w{j}; i=find(all(rec.snapshot.edgeKeys==[6 4],2),1);
-    flag=CLGA5FigWindowStats(rec,tau);
-    q(j)=rec.q_KKT(i); tw(j)=rec.exogTape(end).time;
-    upd(j)=flag.updated(i); dead(j)=flag.deadzone(i); frozen(j)=flag.frozen(i);
+% Verify all 30 window records on edge 6<-4
+w = c.window_records{6}; nw = numel(w);
+q = zeros(nw,1); tw = q; upd = false(nw,1); dead = upd; frozen = upd;
+tau = S.clga_options.tauQ;
+for j = 1:nw
+    rec = w{j}; i = find(all(rec.snapshot.edgeKeys==[6 4],2),1);
+    flag = CLGA5FigWindowStats(rec,tau);
+    q(j) = rec.q_KKT(i); tw(j) = rec.exogTape(end).time;
+    upd(j) = flag.updated(i); dead(j) = flag.deadzone(i); frozen(j) = flag.frozen(i);
 end
-assert(nw==18 && max(abs(tw-(1:18)'))<1e-12 && nnz(upd)==6 && nnz(dead)==12 && ~any(frozen));
-z=asinh(q/tau); ticks=[-0.002 0 0.001 0.01 0.04];
-ylim(ax(2),[asinh(ticks(1)/tau)-0.30 max(z)+0.90]);
-yticks(ax(2),asinh(ticks/tau)); yticklabels(ax(2),{'$-0.002$','$0$','$0.001$','$0.01$','$0.04$'});
-shade(ax(2),spans,ylim(ax(2)),P(4,:),0.28);
-band=shade(ax(2),[-0.25 18.25],asinh([-1 1]),P(4,:),0.42);
-threshold(ax(2),0,P(3,:),'-',0.55);
-curve(ax(2),tw,z,[0.62 0.62 0.62],'-',0.75);
-up=points(ax(2),tw(upd),z(upd),22,P(1,:),true);
-holdPt=points(ax(2),tw(dead),z(dead),22,P(3,:),false);
-keyB=legend_key(ax(2),[up holdPt band],{'Update','Dead-zone hold','$|q|\leq\tau_q$'},3,'northeast');
+assert(nw==30 && max(abs(tw-(1:30)'))<1e-12 && nnz(upd)==6 && nnz(dead)==24 && ~any(frozen));
 
-ylim(ax(3),[0.05 1.08]); yticks(ax(3),[0.2 0.5 0.8 1]);
-shade(ax(3),spans,ylim(ax(3)),P(4,:),0.28);
-U=stairs(ax(3),tc,c.c_hist(2:end,6,4),'-','Color',P(1,:),'LineWidth',1.25);
-B=stairs(ax(3),F.time(2:end),F.clga_results.c_hist(2:end,6,4),'--','Color',P(2,:),'LineWidth',1.20);
-G=stairs(ax(3),N.time(2:end),N.clga_results.c_hist(2:end,6,4),':','Color',P(3,:),'LineWidth',1.15);
-check(U,{'XData','YData'},{tc,c.c_hist(2:end,6,4)});
-check(B,{'XData','YData'},{F.time(2:end),F.clga_results.c_hist(2:end,6,4)});
-check(G,{'XData','YData'},{N.time(2:end),N.clga_results.c_hist(2:end,6,4)});
-keyC = legend_key(ax(3),[U B G],{'CLGA-ZT-DMPC','Fixed authorization','No-dir.-grad.'},3,'north');
+% Unified Fig. 1 / Fig. 6 FDI lavender shading + sleek 1x3 layout (Cause -> Action -> Effect)
+shadeFDI = [166 94 196]/255; alphaFDI = 0.18;
+xy = [0.080 0.255 0.240 0.605; 0.407 0.255 0.240 0.605; 0.734 0.255 0.240 0.605];
+labels = {'$\widehat{q}_{6,4}[m]$', '$c_{6,4}$', '$|e_{d,6}|$ (m)'};
+subtitles = ["Closed-loop gradient", "Realized authorization", "V6 spacing error"];
+ax = gobjects(1,3);
+for k = 1:3
+    ax(k) = panel(f, xy(k,:), 'Time (s)', labels{k});
+    xlim(ax(k), [0 30]); xticks(ax(k), 0:10:30);
+    letter(ax(k), k, 0.160, subtitles(k));
+end
 
-ylim(ax(4),[-0.78 0.32]); yticks(ax(4),[-0.6 -0.3 0 0.3]);
-shade(ax(4),spans,ylim(ax(4)),P(4,:),0.28);
-threshold(ax(4),0,P(3,:),'-',0.55);
-curve(ax(4),N.time,en(:,6),P(3,:),':',1.15);
-curve(ax(4),F.time,e0(:,6),P(2,:),'--',1.20);
-curve(ax(4),t,ed(:,6),P(1,:),'-',1.25);
-center_key(keyA,0.902); center_key(keyB,0.697); center_key(keyC,0.956);
+% (a) Linear-scale window sensitivity gradient (peaks only on FDI waves; flat 0 on quiet cruise)
+ylim(ax(1), [-0.004 0.049]); yticks(ax(1), 0:0.01:0.04);
+shade(ax(1), spans, ylim(ax(1)), shadeFDI, alphaFDI);
+threshold(ax(1), 0, P(3,:), '-', 0.55);
+hb = bar(ax(1), tw, q, 0.72, 'FaceColor', P(1,:), 'EdgeColor', 'none');
+check(hb, {'XData','YData'}, {tw, q});
+text(ax(1), 6.0,  q(6)  + 0.0015, sprintf('%.3f', q(6)),  'HorizontalAlignment', 'center', ...
+    'VerticalAlignment', 'bottom', 'FontSize', 6.8, 'Color', P(1,:));
+text(ax(1), 20.0, q(20) + 0.0015, sprintf('%.3f', q(20)), 'HorizontalAlignment', 'center', ...
+    'VerticalAlignment', 'bottom', 'FontSize', 6.8, 'Color', P(1,:));
+
+% (b) Realized authorization c_{6,4}: CLGA down-weights (0.50->0.32->0.20), Fixed flat, No-dir. climbs to 1.0
+ylim(ax(2), [0.08 1.12]); yticks(ax(2), [0.2 0.5 0.8 1.0]);
+hFDI = shade(ax(2), spans, ylim(ax(2)), shadeFDI, alphaFDI);
+G = stairs(ax(2), N.time(2:end), N.clga_results.c_hist(2:end,6,4), ':',  'Color', P(3,:), 'LineWidth', 1.15);
+B = stairs(ax(2), F.time(2:end), F.clga_results.c_hist(2:end,6,4), '--', 'Color', P(2,:), 'LineWidth', 1.20);
+U = stairs(ax(2), tc,            c.c_hist(2:end,6,4),              '-',  'Color', P(1,:), 'LineWidth', 1.30);
+check(U, {'XData','YData'}, {tc, c.c_hist(2:end,6,4)});
+check(B, {'XData','YData'}, {F.time(2:end), F.clga_results.c_hist(2:end,6,4)});
+check(G, {'XData','YData'}, {N.time(2:end), N.clga_results.c_hist(2:end,6,4)});
+text(ax(2), 11.8, 0.355, '0.32', 'HorizontalAlignment', 'center', 'VerticalAlignment', 'bottom', 'FontSize', 6.8, 'Color', P(1,:));
+text(ax(2), 25.5, 0.235, '0.20', 'HorizontalAlignment', 'center', 'VerticalAlignment', 'bottom', 'FontSize', 6.8, 'Color', P(1,:));
+
+% (c) Absolute V6 spacing error |e_{d,6}| (lower is better, matching Fig. 1 & Fig. 6)
+ylim(ax(3), [0 0.82]); yticks(ax(3), 0:0.2:0.8);
+shade(ax(3), spans, ylim(ax(3)), shadeFDI, alphaFDI);
+curve(ax(3), N.time, abs(en(:,6)), P(3,:), ':',  1.15);
+curve(ax(3), F.time, abs(e0(:,6)), P(2,:), '--', 1.20);
+curve(ax(3), t,      abs(ed(:,6)), P(1,:), '-',  1.30);
+second = find(t >= spans(2,1));
+pkCLGA  = max(abs(ed(second,6)));
+pkFixed = max(abs(e0(second,6)));
+pkNoDir = max(abs(en(second,6)));
+gainFixed = 100*(1 - pkCLGA/pkFixed);
+gainNoDir = 100*(1 - pkCLGA/pkNoDir);
+text(ax(3), 21.8, 0.61, {sprintf('-%.0f%% vs. Fixed', gainFixed), sprintf('-%.0f%% vs. No-dir.', gainNoDir)}, ...
+    'HorizontalAlignment', 'center', 'VerticalAlignment', 'bottom', 'FontSize', 6.8, 'Color', P(1,:));
+
+key = legend_key(ax(2), [U B G hFDI], {'CLGA-ZT-DMPC', 'Fixed authorization', 'No-dir.-grad.', 'FDI'}, 4, 'north');
+key.Orientation = 'horizontal';
+key.NumColumns = 4;
+key.ItemTokenSize = [12 7];
+center_key(key, 0.938);
+assert(key.Position(1)>0 && sum(key.Position([1 3]))<1 && sum(key.Position([2 4]))<1 ...
+    && key.Position(2) > xy(1,2) + xy(1,4) + 0.008);
 end
 
 function safety(f,aux,formal,P)
 R=load(fullfile(aux,'ReachableSet_SingleState.mat'));
 Q=load(fullfile(aux,'SafetyInterval_S2.mat'));
-axesPos=[0.080 0.275 0.237 0.640;0.405 0.275 0.236 0.640;0.731 0.275 0.241 0.640];
+axesPos=[0.080 0.284 0.237 0.623;0.405 0.284 0.236 0.623;0.731 0.284 0.241 0.623];
 a=panel(f,axesPos(1,:),'$p_T-p_c$ (m)','$v_T-v_c$ (m/s)');
 b=panel(f,axesPos(2,:),'Time (s)','Torque (kN$\cdot$m)');
 c=panel(f,axesPos(3,:),'Time (s)','Min. spacing (m)');
@@ -198,9 +228,10 @@ check(arr,{'XData','YData','UData','VData'},{pa(1),pa(2),delta(1),delta(2)});
 ha=points(a,pa(1),pa(2),23,P(2,:),false);
 hp=points(a,pb(1),pb(2),23,P(2,:),true);
 hi=points(a,pc(1),pc(2),23,P(5,:),true,'d');
-xlim(a,[-8 19]); ylim(a,[-6.7 7.9]); xticks(a,[-5 0 5 10 15]); yticks(a,-6:3:6);
-ka=legend_key(a,[hb ha hp hi],{'$\partial\mathcal{Y}_T(X_0)$','$\bar{y}_T$','$y_T^\star$','Identity'},1,'northeast');
-ka.ItemTokenSize=[10 6];
+xlim(a,[-8 32]); ylim(a,[-6.7 8.5]); xticks(a,[-5 0 10 20 30]); yticks(a,-6:3:6);
+ka=legend_key(a,[hb ha hp hi],{'$\partial\mathcal{Y}_T(X_0)$ (reachable)', ...
+    '$\bar{y}_T$ (unreachable)','$y_T^\star$ (projected)','Identity (feasible)'},1,'northeast');
+ka.FontSize=7.2; ka.ItemTokenSize=[8 6];
 
 xy=[Q.time;flipud(Q.time)];
 bounds=[Q.uSafeLower;flipud(Q.uSafeUpper)]/1e3;
@@ -210,7 +241,9 @@ curve(b,Q.time,Q.uSafeUpper/1e3,P(5,:),':',0.65);
 hc=curve(b,Q.time,Q.uCmd/1e3,P(2,:),'--o',1.20,'w');
 hu=curve(b,Q.time,Q.uApplied/1e3,P(1,:),'-s',1.25,P(1,:));
 xlim(b,[0.08 0.62]); xticks(b,0.1:0.1:0.6); ylim(b,[-4.0 4.2]); yticks(b,-4:2:4);
-legend_key(b,[hs hc hu],{'Safe set','$u_3^{\mathrm{cmd}}$','$u_3^{\mathrm{A}}$'},1,'southwest');
+kb=legend_key(b,[hs hc hu],{'Safe set','$u_3^{\mathrm{cmd}}$ (nominal)', ...
+    '$u_3^{\mathrm{A}}$ (safe applied)'},1,'southwest');
+kb.FontSize=7.2; kb.ItemTokenSize=[10 6];
 
 files=["N20_TPF_Occlusion_Brake_Disturb","N20_TPLF_Occlusion_Brake_Disturb","N20_TPF_NoAttack_FallbackOnly"]+".mat";
 h=gobjects(1,3); widths=[1.25 1.20 1.15]; styles={'-','--','-.'}; colors=[1 2 5];
@@ -226,7 +259,9 @@ xlim(c,[0 18]); xticks(c,0:4.5:18); ylim(c,[3.5 21.5]); yticks(c,5:5:20);
 kc=legend_key(c,h,{'TPF hard brake','TPLF hard brake','TPF degraded + auto-CTH'},1,'southwest');
 drawnow;
 kc.Position(2)=0.406;
-for j=1:3, aa=[a b c]; letter(aa(j),j,0.174); end
+letter(a,1,0.165,"Terminal reachable-set projection");
+letter(b,2,0.165,"Safety-filter torque clamping");
+letter(c,3,0.165,"Collision-free spacing margin");
 end
 
 function gradient(f,aux,P)
@@ -264,11 +299,12 @@ idx=abs(F.Eps-7.8125e-5)<1e-12;
 assert(nnz(idx)==1);
 ref=points(b,F.Eps(idx),F.RelativeError(idx),23,P(3,:),true,'d');
 threshold(b,1e-2,[0.55 0.55 0.55],'--',0.65);
-text(b,3.9e-4,1.15e-2,'1\%','Interpreter','latex','VerticalAlignment','bottom','FontSize',7.8);
+text(b,3.25e-4,1.15e-2,'1\%','Interpreter','latex','VerticalAlignment','bottom','FontSize',7.8);
 kb=legend_key(b,[hm hx ref],{'Median','Max','Refined S1'},3,'north');
 drawnow;
 p=kb.Position; p(1)=b.Position(1)+(b.Position(3)-p(3))/2; p(2)=0.955-p(4)/2; kb.Position=p;
-letter(a,1,0.154); letter(b,2,0.154);
+letter(a,1,0.154,"KKT vs. FD magnitude and sign");
+letter(b,2,0.154,"Step-size relative error");
 end
 
 function ablation(f,abl,P)
@@ -283,9 +319,11 @@ for k=1:2
     end
 end
 data={J,U}; labels={'$J_{\mathrm{fix20}}$ ($\times 10^{-3}$)','$\mathrm{RMS}(\Delta u)$ (N$\cdot$m)'};
+descriptors=["Fixed auth.","Running only","No term. grad.","CLGA (full)"];
+subtitles=["Unified task loss","Control variation"];
 ticks={0:0.5:1.5,[0 50 100 140]}; limits=[1.85 148];
 for j=1:2
-    a=panel(f,[0.096+(j-1)*0.502 0.218 0.367 0.615],'',labels{j});
+    a=panel(f,[0.096+(j-1)*0.502 0.273 0.367 0.560],'',labels{j});
     Y=data{j};
     h=bar(a,1:4,Y,0.71,'grouped','EdgeColor',[0.2 0.2 0.2],'LineWidth',0.55);
     for k=1:2
@@ -294,6 +332,8 @@ for j=1:2
     end
     xlim(a,[0.45 4.55]); xticks(a,1:4); xticklabels(a,{'M0','M1','M2','M3'});
     a.XTickLabelRotation=0; yticks(a,ticks{j}); ylim(a,[0 limits(j)]);
+    text(a,1:4,repmat(-0.162*limits(j),1,4),descriptors, ...
+        'HorizontalAlignment','center','VerticalAlignment','top','Clipping','off','FontSize',7.0);
     for k=1:2
         y=h(k).YEndPoints;
         offsets=max(0.018*limits(j),ticks{j}(1)-y);
@@ -304,7 +344,7 @@ for j=1:2
             'VerticalAlignment','bottom','FontSize',7.0);
     end
     if j==1, key=legend_key(a,h,{'TPF','TPLF'},2,'north'); end
-    letter(a,j,0.116);
+    letter(a,j,0.205,subtitles(j));
 end
 center_key(key,0.922);
 end
@@ -320,8 +360,8 @@ xlabel(a,x,'Interpreter','latex','FontSize',8.5);
 ylabel(a,y,'Interpreter','latex','FontSize',8.5);
 end
 
-function letter(ax,k,drop)
-text(ax,0.5,-drop/ax.Position(4),sprintf('(%c)','a'+k-1),'Units','normalized', ...
+function letter(ax,k,drop,subtitle)
+text(ax,0.5,-drop/ax.Position(4),sprintf('(%c) %s','a'+k-1,subtitle),'Units','normalized', ...
     'HorizontalAlignment','center','VerticalAlignment','top','Clipping','off','FontSize',8.5,'Tag','CompactPanelLetter');
 end
 
@@ -374,11 +414,12 @@ next=[t; t(end)+median(diff(t))];
 spans=[t(change(1:end-1)==1),min(next(ends),t(end))];
 end
 
-function [S,ed,ev,gaps]=tracks(path)
+function [S,ed,ev,gaps,evLoc]=tracks(path)
 S=load(path);
 if isfield(S,'Position'), p=S.Position; else, p=S.Postion; end
 gaps=[S.x0(:)-p(:,1),p(:,1:end-1)-p(:,2:end)];
 ed=gaps-S.d; ev=S.Velocity-S.v0(:);
+evLoc=[S.v0(:),S.Velocity(:,1:end-1)]-S.Velocity;
 end
 
 function check(h,properties,source)

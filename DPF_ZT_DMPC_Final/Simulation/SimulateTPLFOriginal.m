@@ -25,6 +25,7 @@ end
 exact_zheng_reproduction = false;
 allow_non20 = false;
 allow_custom_scenario = false;
+allow_custom_horizon = false;
 if isstruct(diagnosticOverride) && isfield(diagnosticOverride, 'exact_zheng_reproduction')
     exact_zheng_reproduction = logical(diagnosticOverride.exact_zheng_reproduction);
 end
@@ -33,6 +34,9 @@ if isstruct(diagnosticOverride) && isfield(diagnosticOverride, 'allow_non20')
 end
 if isstruct(diagnosticOverride) && isfield(diagnosticOverride, 'allow_custom_scenario')
     allow_custom_scenario = logical(diagnosticOverride.allow_custom_scenario);
+end
+if isstruct(diagnosticOverride) && isfield(diagnosticOverride, 'allow_custom_horizon')
+    allow_custom_horizon = logical(diagnosticOverride.allow_custom_horizon);
 end
 expDir = fileparts(mfilename('fullpath'));
 rootDir = fileparts(expDir);
@@ -43,7 +47,7 @@ if ~exact_zheng_reproduction
 end
 if ~exact_zheng_reproduction
     assert((Num_veh == 15 || allow_non20) && abs(Tim_step - 0.1) < 1e-12 && ...
-        abs(Time_sim - 18) < 1e-12, ...
+        (abs(Time_sim - 18) < 1e-12 || allow_custom_horizon), ...
         'Original TPLF requires N=15, Ts=0.1 s and T=18 s unless an explicit dimension override is supplied.');
 end
 if ~exist('seed', 'var')

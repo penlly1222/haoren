@@ -1,14 +1,14 @@
 \begin{figure*}[!t]
 \centering
 \includegraphics[width=\textwidth]{Fig1_Platoon20_TrackingComparison.pdf}
-\caption{Maximum absolute spacing and velocity errors under the same 20-vehicle slow-drift schedule for Original DMPC (Zheng et al.), Fixed authorization (C), and CLGA-ZT-DMPC (D). C and D use the same DPF admission. (a)--(b) TPF. (c)--(d) TPLF. The left and right columns show spacing and velocity with topology-specific vertical scales. Shading denotes recorded activity at [2.5, 6.0)~s, [6.5, 10.5)~s, [11.0, 16.0)~s.}
+\caption{Maximum absolute adjacent spacing error $E_d^{\max}$ and local inter-vehicle velocity error $E_{v,\mathrm{loc}}^{\max}=\max_i|v_{i-1}-v_i|$ (aligned with the TPF predecessor objective, $J_{\mathrm{fix20}}$, and Table~II) under the 20-vehicle two-wave combined schedule ($T=30$~s) for Original DMPC (Zheng et al.), Fixed authorization (C), and CLGA-ZT-DMPC (D). (a)--(b) TPF. (c)--(d) TPLF. Translucent color-coded bands mark exact active intervals by attack class (as shown in the legend): FDI [2.5, 5.5)~s, [6.5, 10.5)~s, [17.5, 22.5)~s (combining slow-drift and mixed FDI detailed in Table~II) and packet loss [4.5, 6.0)~s, [18.5, 19.5)~s, with blended tints indicating simultaneous attacks and unattacked gaps left white, including the 7.0~s synchronized middle window ($[10.5, 17.5)$~s) and the 7.5~s final stabilization plateau ($[22.5, 30.0]$~s).}
 \label{fig:clga-compact-1}
 \end{figure*}
 
 \begin{figure*}[!t]
 \centering
 \includegraphics[width=\textwidth]{Fig2_ClosedLoopGradientAuthorization.pdf}
-\caption{Window-aligned authorization on edge $6\leftarrow4$. (a) Archived position and velocity injection; $g_{6,4}=1$. (b) Signed $\operatorname{asinh}(q/\tau_q)$ scale with physical gradient tick labels, 18 windows, 6 updates, 12 dead-zone holds and 0 invalid or frozen windows. Markers use physical window end times. (c) Realized authorization. (d) Spacing error of V6. Shading marks [2.5, 5.5)~s, [11.0, 13.5)~s.}
+\caption{Window-aligned closed-loop gradient authorization on unobservable edge $6\leftarrow4$ ($g_{6,4}=1$ throughout, FDI shading on [2.5, 5.5)~s, [17.5, 20.0)~s matching Fig.~1). (a) Linear-scale window sensitivity gradient $\widehat{q}_{6,4}[m]$ across 30 windows (6 updates, 24 dead-zone holds, 0 invalid/frozen), peaking at $+0.041$ and $+0.025$ during the two FDI waves and remaining zero during attack-free cruise. (b) Realized authorization $c_{6,4}$: CLGA-ZT-DMPC steps down ($0.50\to0.32\to0.20$), Fixed stays at $0.50$, and No-dir.-grad. erroneously rises to $1.00$. (c) Absolute V6 spacing error $|e_{d,6}|$, where CLGA-ZT-DMPC cuts the Wave~2 peak by 28\% versus Fixed and 52\% versus No-dir.-grad.}
 \label{fig:clga-compact-2}
 \end{figure*}
 

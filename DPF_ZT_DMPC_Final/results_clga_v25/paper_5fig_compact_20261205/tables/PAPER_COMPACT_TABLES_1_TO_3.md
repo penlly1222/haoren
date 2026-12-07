@@ -31,35 +31,35 @@ TPF M1 achieves spacing RMS 0.039 m. Its common loss and control variation are 2
 
 | Receiver | Sender | Attack | Start1_s | End1_s | Start2_s | End2_s |
 | --- | --- | --- | --- | --- | --- | --- |
-| 6 | 4 | slow drift | 2.5 | 5.5 | 11 | 13.5 |
-| 10 | 9 | packet loss | 4.5 | 6 | 12 | 13 |
-| 14 | 12 | slow drift | 6.5 | 9.5 | 13.5 | 16 |
-| 18 | 17 | Mixed FDI | 8.5 | 10.5 | 14 | 15.5 |
+| 6 | 4 | slow drift | 2.5 | 5.5 | 17.5 | 20 |
+| 10 | 9 | packet loss | 4.5 | 6 | 18.5 | 19.5 |
+| 14 | 12 | slow drift | 6.5 | 9.5 | 20 | 22.5 |
+| 18 | 17 | Mixed FDI | 8.5 | 10.5 | 20.5 | 22 |
 
 ### B. Factorial comparison
 
 | Group | Topology | Scenario | Attacked RMS (m) | Healthy RMS (m) | Local speed RMS (m/s) | Jfix20 (x10^-3) | Updated edges |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| A | TPF | Slow drift | 0.481188 | 0.165462 | 0.234735 | 5.13503 | 0 |
+| A | TPF | Slow drift | 0.375413 | 0.130202 | 0.185998 | 3.12812 | 0 |
 | A | TPF | Mixed FDI | 0.250533 | 0.204993 | 0.249012 | 9.34474 | 0 |
-| A | TPLF | Slow drift | 0.291461 | 0.0892955 | 0.140852 | 2.80968 | 0 |
+| A | TPLF | Slow drift | 0.225611 | 0.0690404 | 0.109362 | 1.68026 | 0 |
 | A | TPLF | Mixed FDI | 0.137165 | 0.0581741 | 0.103649 | 3.24152 | 0 |
-| B | TPF | Slow drift | 0.450573 | 0.168234 | 0.237902 | 5.17053 | 172 |
+| B | TPF | Slow drift | 0.330508 | 0.128962 | 0.178393 | 3.00029 | 179 |
 | B | TPF | Mixed FDI | 0.19851 | 0.193116 | 0.208374 | 6.24572 | 243 |
-| B | TPLF | Slow drift | 0.291014 | 0.0900768 | 0.147968 | 2.86361 | 45 |
+| B | TPLF | Slow drift | 0.215178 | 0.0665223 | 0.10832 | 1.7267 | 47 |
 | B | TPLF | Mixed FDI | 0.0766257 | 0.0363667 | 0.060963 | 1.2611 | 64 |
-| C | TPF | Slow drift | 0.201351 | 0.142298 | 0.144125 | 1.46953 | 0 |
+| C | TPF | Slow drift | 0.157677 | 0.111722 | 0.113827 | 0.903532 | 0 |
 | C | TPF | Mixed FDI | 0.17869 | 0.139388 | 0.149843 | 1.36542 | 0 |
-| C | TPLF | Slow drift | 0.0766287 | 0.0297062 | 0.0413069 | 0.277788 | 0 |
+| C | TPLF | Slow drift | 0.0593735 | 0.0230207 | 0.0320473 | 0.166821 | 0 |
 | C | TPLF | Mixed FDI | 0.0231965 | 0.0206581 | 0.0285753 | 0.186027 | 0 |
-| D | TPF | Slow drift | 0.192563 | 0.137971 | 0.139283 | 1.33744 | 150 |
+| D | TPF | Slow drift | 0.150524 | 0.107626 | 0.109116 | 0.813254 | 147 |
 | D | TPF | Mixed FDI | 0.17495 | 0.136196 | 0.145895 | 1.30535 | 166 |
-| D | TPLF | Slow drift | 0.0710664 | 0.028304 | 0.0390081 | 0.250915 | 24 |
+| D | TPLF | Slow drift | 0.055096 | 0.0219401 | 0.0302732 | 0.150598 | 24 |
 | D | TPLF | Mixed FDI | 0.0223134 | 0.0204743 | 0.0281711 | 0.180872 | 29 |
-| Orig. | TPF | Slow drift | 0.757057 | 0.20185 | 0.331319 | 11.3099 | -- |
-| Orig. | TPLF | Slow drift | 0.4898 | 0.163527 | 0.230834 | 5.15839 | -- |
+| Orig. | TPF | Slow drift | 0.585983 | 0.156228 | 0.256143 | 6.72286 | -- |
+| Orig. | TPLF | Slow drift | 0.378978 | 0.126491 | 0.178384 | 3.07339 | -- |
 
-A and B use packet admission; C and D share DPF admission. Fixed and gradient authorization start at 0.5. D reduces common loss in all four C/D cases. B reduces mixed-FDI loss by 33.2--61.1% relative to A. Under slow drift, Original DMPC minimum gaps (TPF/TPLF) are 16.256/17.516 m with 59/27 nonpositive solver exits.
+A and B use packet admission; C and D share DPF admission. Fixed and gradient authorization start at 0.5. D reduces common loss in all four C/D cases. B reduces mixed-FDI loss by 33.2--61.1% relative to A. Under slow drift, Original DMPC minimum gaps (TPF/TPLF) are 16.256/17.516 m with 61/29 nonpositive solver exits.
 
 ## Table III. Numerical verification, safety and timing
 
