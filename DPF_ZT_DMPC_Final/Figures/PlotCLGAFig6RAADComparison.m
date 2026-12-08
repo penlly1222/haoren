@@ -37,9 +37,9 @@ fig = figure('Visible', 'off', 'Color', 'w', 'Units', 'centimeters', 'Position',
     'DefaultLegendFontName', 'Times New Roman');
 clean = onCleanup(@() close(fig));
 
-% Crisp 2x2 layout matching Fig. 1 proportions:
-%   Top row:    (a) Packet-loss link weight   | (b) Zero-delay FDI link weight
-%   Bottom row: (c) Zero-delay FDI error      | (d) Cross-regime unified task loss
+% Crisp 2x2 layout matching Fig. 1 proportions (CLGA-ZT-DMPC vs. RAAD-DMPC adapted):
+%   Top row:    (a) Packet-loss link weight (10<-9) | (b) Unobservable FDI link weight (6<-4)
+%   Bottom row: (c) Zero-delay FDI spacing error    | (d) Cross-regime unified task loss
 xy = [0.087 0.578 0.375 0.312; 0.581 0.578 0.375 0.312; ...
       0.087 0.145 0.375 0.312; 0.581 0.145 0.375 0.312];
 
@@ -51,45 +51,53 @@ assert(isequal(L_sd.time(:), R_sd.time(:)));
 
 [L_fdi, ed_L_fdi] = tracks(fullfile(p20Dir, 'N20_TPF_Formal_FDI_Mixed.mat'));
 [R_fdi, ed_R_fdi] = tracks(fullfile(dataDir, 'N20_TPF_Formal_FDI_Mixed_RAAD_Adapted.mat'));
-[O_fdi, ed_O_fdi] = tracks(fullfile(dataDir, 'N20_TPF_Formal_FDI_Mixed_OriginalDMPC_Equal.mat'));
-assert(isequal(L_fdi.time(:), R_fdi.time(:), O_fdi.time(:)));
+assert(isequal(L_fdi.time(:), R_fdi.time(:)));
 
 tc = L_sd.time(2:end); tc = tc(:);
 wr = L_sd.clga_results.w_run_hist;
-wCLGA_10_9  = wr(2:end, 10, 9)  ./ max(wr(2:end, 10, 9)  + wr(2:end, 10, 8),  1e-12);
-wCLGA_18_17 = wr(2:end, 18, 17) ./ max(wr(2:end, 18, 17) + wr(2:end, 18, 16), 1e-12);
-wRAAD_10_9  = R_sd.attention_weight_hist(2:end, 10, 9);
-wRAAD_18_17 = R_sd.attention_weight_hist(2:end, 18, 17);
-plSpans  = [4.5 6.0; 18.5 19.5];
-fdiSpans = [8.5 10.5; 20.5 22.0];
+wCLGA_10_9 = wr(2:end, 10, 9) ./ max(wr(2:end, 10, 9) + wr(2:end, 10, 8), 1e-12);
+wCLGA_6_4  = wr(2:end,  6, 4) ./ max(wr(2:end,  6, 4) + wr(2:end,  6, 5), 1e-12);
+wRAAD_10_9 = R_sd.attention_weight_hist(2:end, 10, 9);
+wRAAD_6_4  = R_sd.attention_weight_hist(2:end,  6, 4);
+
+% Verify exact attack spans and unobservable gate-open condition on edge 6<-4
+edgePL  = find(all(L_sd.attack_configuration.attack_edges == [10 9], 2), 1);
+edgeFDI = find(all(L_sd.attack_configuration.attack_edges == [6 4], 2), 1);
+assert(~isempty(edgePL) && ~isempty(edgeFDI));
+plSpans  = [L_sd.attack_configuration.attack_pulses(edgePL).start_time(:), ...
+            L_sd.attack_configuration.attack_pulses(edgePL).end_time(:)];
+fdiSpans = [L_sd.attack_configuration.attack_pulses(edgeFDI).start_time(:), ...
+            L_sd.attack_configuration.attack_pulses(edgeFDI).end_time(:)];
+assert(isequal(plSpans, [4.5 6.0; 18.5 19.5]) && isequal(fdiSpans, [2.5 5.5; 17.5 20.0]));
+assert(all(L_sd.clga_results.gate_hist(2:end, 6, 4) == 1));
 
 % =========================================================================
-% Panel (a): Link weight under Packet Loss (edge 10<-9) — BOTH methods drop it
+% Panel (a): Link weight under Packet Loss (edge 10<-9)
 % =========================================================================
 ax1 = panel(fig, xy(1, :), '', 'Normalized link weight');
 xlim(ax1, [0 30]); xticks(ax1, 0:5:30);
-ylim(ax1, [0 0.85]); yticks(ax1, 0:0.2:0.8);
-shade(ax1, plSpans, [0 0.85], shadePL, alphaPL);
+ylim(ax1, [0 0.80]); yticks(ax1, 0:0.2:0.8);
+shade(ax1, plSpans, [0 0.80], shadePL, alphaPL);
 curve(ax1, tc, wRAAD_10_9, P(2, :), '--', 1.25);
 curve(ax1, tc, wCLGA_10_9, P(1, :), '-',  1.30);
-text(ax1, 12.25, 0.72, 'Both drop bad link', 'HorizontalAlignment', 'center', ...
+text(ax1, 12.25, 0.68, 'Weight approaches zero', 'HorizontalAlignment', 'center', ...
     'VerticalAlignment', 'middle', 'FontSize', 7.1, 'Color', [0.22 0.22 0.22]);
 letter(ax1, 1, 0.056, "Packet-loss link weight (10\leftarrow9)");
 
 % =========================================================================
-% Panel (b): Link weight under Zero-Delay FDI (edge 18<-17) — RAAD is blind
+% Panel (b): Link weight under Unobservable FDI (edge 6<-4, matching Fig. 2)
 % =========================================================================
 ax2 = panel(fig, xy(2, :), '', 'Normalized link weight');
 xlim(ax2, [0 30]); xticks(ax2, 0:5:30);
-ylim(ax2, [0 0.85]); yticks(ax2, 0:0.2:0.8);
-shade(ax2, fdiSpans, [0 0.85], shadeFDI, alphaFDI);
-curve(ax2, tc, wRAAD_18_17, P(2, :), '--', 1.25);
-curve(ax2, tc, wCLGA_18_17, P(1, :), '-',  1.30);
-text(ax2, 15.0, 0.70, 'RAAD stays $\approx 0.56$ (misses FDI)', 'HorizontalAlignment', 'center', ...
-    'VerticalAlignment', 'middle', 'FontSize', 7.2, 'Color', P(2, :), 'Interpreter', 'latex');
-text(ax2, 15.6, 0.18, {'CLGA suppresses', 'to $\approx 0.03$'}, 'HorizontalAlignment', 'center', ...
-    'VerticalAlignment', 'middle', 'FontSize', 7.0, 'Color', P(1, :), 'Interpreter', 'latex');
-letter(ax2, 2, 0.056, "Zero-delay FDI link weight (18\leftarrow17)");
+ylim(ax2, [0 0.80]); yticks(ax2, 0:0.2:0.8);
+shade(ax2, fdiSpans, [0 0.80], shadeFDI, alphaFDI);
+curve(ax2, tc, wRAAD_6_4, P(2, :), '--', 1.25);
+curve(ax2, tc, wCLGA_6_4, P(1, :), '-',  1.30);
+text(ax2, 12.0, 0.56, 'RAAD: $\approx 0.43$', 'HorizontalAlignment', 'center', ...
+    'VerticalAlignment', 'middle', 'FontSize', 7.1, 'Color', P(2, :), 'Interpreter', 'latex');
+text(ax2, 12.0, 0.19, 'CLGA: $0.50\rightarrow 0.28$', 'HorizontalAlignment', 'center', ...
+    'VerticalAlignment', 'middle', 'FontSize', 7.1, 'Color', P(1, :), 'Interpreter', 'latex');
+letter(ax2, 2, 0.056, "Unobservable FDI link weight (6\leftarrow4)");
 
 % =========================================================================
 % Panel (c): Zero-delay 5-edge Mixed FDI tracking error (Formal_FDI_Mixed)
@@ -98,7 +106,6 @@ ax3 = panel(fig, xy(3, :), 'Time (s)', '$E_d^{\max}$ (m)');
 t3 = L_fdi.time(:);
 yL3 = max(abs(ed_L_fdi), [], 2);
 yR3 = max(abs(ed_R_fdi), [], 2);
-yO3 = max(abs(ed_O_fdi), [], 2);
 fdiTypeHist = string(L_fdi.attack_effective_type_history);
 assert(all(fdiTypeHist(:) == "none" | fdiTypeHist(:) == "mixed"), ...
     'CLGA:Fig6UnexpectedAttackType', 'Expected pure FDI attack types in Formal_FDI_Mixed.');
@@ -108,19 +115,18 @@ ylim(ax3, [0 4.0]); yticks(ax3, 0:1:4);
 hFDI = shade(ax3, spansFdi, [0 4.0], shadeFDI, alphaFDI);
 hPLKey = patch(ax3, [NaN NaN NaN NaN], [NaN NaN NaN NaN], shadePL, ...
     'FaceAlpha', alphaPL, 'EdgeColor', 'none', 'HandleVisibility', 'off');
-hO = curve(ax3, t3, yO3, P(3, :), ':',  1.20);
 hR = curve(ax3, t3, yR3, P(2, :), '--', 1.25);
 hL = curve(ax3, t3, yL3, P(1, :), '-',  1.30);
 text(ax3, 17.5, 3.15, sprintf('RAAD: %.2f m', max(yR3)), 'HorizontalAlignment', 'right', ...
-    'VerticalAlignment', 'middle', 'FontSize', 7.0, 'Color', P(2, :));
+    'VerticalAlignment', 'middle', 'FontSize', 7.1, 'Color', P(2, :));
 text(ax3, 17.5, 0.90, sprintf('CLGA: %.2f m', max(yL3)), 'HorizontalAlignment', 'right', ...
-    'VerticalAlignment', 'middle', 'FontSize', 7.0, 'Color', P(1, :));
+    'VerticalAlignment', 'middle', 'FontSize', 7.1, 'Color', P(1, :));
 letter(ax3, 3, 0.105, "Spacing error under zero-delay FDI");
-topKey = legend_key(ax3, [hL hR hO hFDI hPLKey], ...
-    {'CLGA-ZT-DMPC', 'RAAD-DMPC (adapted)', 'Original DMPC', 'FDI', 'Packet loss'}, 5, 'north');
+topKey = legend_key(ax3, [hL hR hFDI hPLKey], ...
+    {'CLGA-ZT-DMPC', 'RAAD-DMPC (adapted)', 'FDI', 'Packet loss'}, 4, 'north');
 topKey.Orientation = 'horizontal';
-topKey.NumColumns = 5;
-topKey.ItemTokenSize = [12 7];
+topKey.NumColumns = 4;
+topKey.ItemTokenSize = [13 7];
 
 % =========================================================================
 % Panel (d): Cross-regime unified closed-loop task loss J_fix20 (log scale)
@@ -129,32 +135,31 @@ ax4 = panel(fig, xy(4, :), 'Test regime', '$J_{\mathrm{fix20}}$ ($\times 10^{-3}
 T = readtable(fullfile(tableDir, 'Table_Fig6_RAAD2026_Summary.csv'), 'TextType', 'string');
 scenKeys = ["NoAttack", "EarlyPacketLoss", "SlowDrift_Combined", "Formal_FDI_Mixed"];
 scenLabels = {'No attack', 'Packet loss', 'Combined', 'Mixed FDI'};
-methKeys = ["CLGA-ZT-DMPC", "RAAD-DMPC (adapted)", "Original DMPC"];
-Ybar = zeros(4, 3);
+methKeys = ["CLGA-ZT-DMPC", "RAAD-DMPC (adapted)"];
+Ybar = zeros(4, 2);
 for si = 1:4
-    for mi = 1:3
+    for mi = 1:2
         idx = T.Scenario == scenKeys(si) & T.Method == methKeys(mi);
         assert(nnz(idx) == 1, 'Missing summary row for %s / %s', scenKeys(si), methKeys(mi));
         Ybar(si, mi) = T.J_fix20_x1e3(idx);
     end
 end
-hBar = bar(ax4, 1:4, Ybar, 0.80, 'grouped', 'EdgeColor', [0.2 0.2 0.2], 'LineWidth', 0.55);
-barColors = [P(1, :); P(2, :); P(3, :)];
-for mi = 1:3
+hBar = bar(ax4, 1:4, Ybar, 0.72, 'grouped', 'EdgeColor', [0.2 0.2 0.2], 'LineWidth', 0.55);
+barColors = [P(1, :); P(2, :)];
+for mi = 1:2
     hBar(mi).FaceColor = barColors(mi, :);
     hBar(mi).BaseValue = 0.5;
     check(hBar(mi), {'XData', 'YData'}, {1:4, Ybar(:, mi)});
 end
 set(ax4, 'YScale', 'log', 'YMinorTick', 'off', 'YMinorGrid', 'off');
-xlim(ax4, [0.42 4.58]); xticks(ax4, 1:4); xticklabels(ax4, scenLabels);
+xlim(ax4, [0.45 4.55]); xticks(ax4, 1:4); xticklabels(ax4, scenLabels);
 ax4.XTickLabelRotation = 0;
-ylim(ax4, [0.5 75]);
+ylim(ax4, [0.5 55]);
 yticks(ax4, [0.5 1 2 5 10 25 50]);
 yticklabels(ax4, {'0.5', '1', '2', '5', '10', '25', '50'});
 
-% Tight, non-floating bar labels right above every bar
-xNudge = [-0.045, 0.0, 0.045];
-for mi = 1:3
+% Clean, strictly centered bar value labels right above every bar (no extra % text)
+for mi = 1:2
     yv = hBar(mi).YEndPoints;
     xv = hBar(mi).XEndPoints;
     for si = 1:4
@@ -163,25 +168,14 @@ for mi = 1:3
         else
             lbl = sprintf('%.2f', yv(si));
         end
-        dx = xNudge(mi);
-        if si == 1 && mi == 2, dx = -0.025; end
-        if si == 2 && mi == 1, dx = -0.080; end
-        if si == 2 && mi == 2, dx = -0.015; end
-        if si >= 3 && mi == 2, dx = -0.040; end
-        if si >= 3 && mi == 3, dx =  0.060; end
+        dx = 0.0;
+        if si == 2
+            dx = (2*mi - 3) * 0.025;
+        end
         text(ax4, xv(si) + dx, yv(si) * 1.07, lbl, 'HorizontalAlignment', 'center', ...
-            'VerticalAlignment', 'bottom', 'FontSize', 6.1, 'Color', 'k');
+            'VerticalAlignment', 'bottom', 'FontSize', 6.6, 'Color', 'k');
     end
 end
-plReduction   = 100 * (1 - Ybar(2, 2) / Ybar(2, 3));
-combReduction = 100 * (1 - Ybar(3, 1) / Ybar(3, 2));
-fdiReduction  = 100 * (1 - Ybar(4, 1) / Ybar(4, 2));
-text(ax4, 2.00, 8.2,  sprintf('RAAD -%.0f%%', plReduction), ...
-    'HorizontalAlignment', 'center', 'Color', P(2, :), 'FontSize', 6.6);
-text(ax4, 3.00, 14.5, sprintf('CLGA -%.0f%%', combReduction), ...
-    'HorizontalAlignment', 'center', 'Color', P(1, :), 'FontSize', 6.6);
-text(ax4, 3.92, 46.5, sprintf('CLGA -%.0f%%', fdiReduction), ...
-    'HorizontalAlignment', 'center', 'Color', P(1, :), 'FontSize', 6.6);
 letter(ax4, 4, 0.105, "Overall task loss across 4 regimes");
 
 % Final global typography & legend alignment

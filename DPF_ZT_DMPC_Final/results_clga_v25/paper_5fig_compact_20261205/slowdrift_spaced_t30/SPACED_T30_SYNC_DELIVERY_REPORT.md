@@ -44,7 +44,7 @@ Preserves the exact 4 attacked edges, attack types, intensities, and pulse durat
 ### Key Consistency Highlights
 - **Fig. 1**: Local velocity error $E_{v,\mathrm{loc}}^{\max}$ aligned with $J_{\mathrm{fix20}}$ & Table II; translucent color-coded shading distinguishing `FDI` (soft lavender, combining slow-drift and mixed FDI) and `Packet loss` (warm amber) in a single-row 5-item centered top legend (`CLGA-ZT-DMPC`, `Fixed authorization`, `Original DMPC`, `FDI`, `Packet loss`); wide 7.0 s synchronized middle steady plateau and 7.5 s final plateau inside `T = 30 s`.
 - **Fig. 2 (`6←4`, redesigned `1×3`, `17.6 × 6.1 cm`)**: Sleek left-to-right causal chain `(a)` linear-scale window sensitivity gradient bars (`+0.041`, `+0.025` on FDI waves; `30` windows, `6` updates, `24` dead-zone holds, `0` invalid/frozen) → `(b)` realized authorization (`0.50 → 0.32 → 0.20` vs Fixed `0.50` and No-dir.-grad. `1.00`) → `(c)` absolute V6 spacing error $|e_{d,6}|$ (**-28% vs Fixed**, **-52% vs No-dir.-grad.** on Wave 2), using unified Fig. 1/6 lavender `FDI` shading and single-row top legend.
-- **Fig. 6 (`RAAD-DMPC (adapted)`, redesigned `2×2`, `17.6 × 9.8 cm`)**: Unified 3-controller palette + Fig. 1 `FDI` (lavender) / `Packet loss` (amber) shading with zero extra curve colors or sub-legends; top row gives direct A/B link-weight contrast `(a)` Packet loss `10←9` (both drop to `0`) vs `(b)` Zero-delay FDI `18←17` (`RAAD ≈ 0.56` blind vs `CLGA ≈ 0.03`); bottom row shows `(c)` five-edge mixed FDI tracking (`CLGA 0.65 m` vs `RAAD 3.23 m`) and `(d)` four-regime unified task loss (`RAAD -56%` on PL, `CLGA -87%` on Combined, `CLGA -95%` on Mixed FDI).
+- **Fig. 6 (`CLGA-ZT-DMPC` vs. `RAAD-DMPC (adapted)`, `2×2`, `17.6 × 9.8 cm`)**: Focused 2-method comparison (blue vs. red; `Original DMPC` omitted from visual panels and cited in caption for the `-56.1%` early-PL fairness check) with unified Fig. 1 `FDI` (lavender) / `Packet loss` (amber) shading and objective annotations; `(a)` packet-loss edge `10←9` (`Weight approaches zero`), `(b)` unobservable two-hop FDI edge `6←4` matching Fig. 2 (`g_{6,4}=1`, `RAAD: ≈ 0.43` vs. `CLGA: 0.50 → 0.28`), `(c)` five-edge zero-delay mixed FDI (`RAAD: 3.23 m` vs. `CLGA: 0.65 m`), `(d)` clean 2-bar `J_fix20` across 4 regimes (raw values only, no in-plot `%` clutter; caption states `Combined` `T = 30 s` vs. other regimes `T = 18 s`, `-87.0%` on Combined, `-95.0%` on Mixed FDI).
 - **Table I, Table III, Fig. 3–Fig. 5, and `NoAttack`/`EarlyPacketLoss`/`Formal_FDI_Mixed`**: **100% untouched**.
 
 ---
@@ -56,6 +56,6 @@ Preserves the exact 4 attacked edges, attack types, intensities, and pulse durat
   - Fig. 1: `3,692` pts, `MaxAbsDiff = 0`, `Passed = 1`
   - Fig. 2: `1,858` pts (`3` panels), `MaxAbsDiff = 0`, `Passed = 1`
   - Fig. 3–5: `730 / 47 / 16` pts, `MaxAbsDiff = 0`, `Passed = 1`
-  - Fig. 6: `1,779` pts (`4` panels), `MaxAbsDiff = 0`, `Passed = 1`
+  - Fig. 6: `1,594` pts (`4` panels), `MaxAbsDiff = 0`, `Passed = 1`
 - **MATLAB unit tests**: `TestCLGAV25Round2Regressions` (`*Compact*`) **1/1 passed**; `TestRAADCommonPlatformFig6` **4/4 passed**.
 - **IEEEtran `pdflatex` compilation**: both `check_fig1_ext.pdf` (Figs. 1–5) and `check_fig6_ieee.pdf` (Fig. 6) compiled cleanly with **0 warnings and 0 Overfull/Underfull `\hbox`**.

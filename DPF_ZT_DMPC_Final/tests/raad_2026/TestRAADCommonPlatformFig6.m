@@ -82,6 +82,14 @@ classdef TestRAADCommonPlatformFig6 < matlab.unittest.TestCase
             wClgaPL = wr(46:60, 10, 9) ./ max(wr(46:60, 10, 9) + wr(46:60, 10, 8), 1e-12);
             testCase.verifyLessThan(min(wRaadPL), 0.01);
             testCase.verifyLessThan(min(wClgaPL), 0.01);
+            % Unobservable two-hop slow-drift FDI edge 6<-4 (Fig. 6b, matching Fig. 2)
+            wRaad64 = S_raad.attention_weight_hist(2:end, 6, 4);
+            wClga64 = wr(2:end, 6, 4) ./ max(wr(2:end, 6, 4) + wr(2:end, 6, 5), 1e-12);
+            testCase.verifyTrue(all(S_clga.clga_results.gate_hist(2:end, 6, 4) == 1));
+            testCase.verifyLessThan(max(wRaad64) - min(wRaad64), 0.01);
+            testCase.verifyEqual(mean(wRaad64), 0.431, 'AbsTol', 0.005);
+            testCase.verifyEqual(wClga64(1), 0.50, 'AbsTol', 0.01);
+            testCase.verifyLessThan(wClga64(end), 0.285);
             % Zero-delay Mixed FDI edge 18<-17 during [8.5, 10.5) s (steps 86..105)
             wRaadFDI = S_raad.attention_weight_hist(86:105, 18, 17);
             wClgaFDI = wr(86:105, 18, 17) ./ max(wr(86:105, 18, 17) + wr(86:105, 18, 16), 1e-12);
