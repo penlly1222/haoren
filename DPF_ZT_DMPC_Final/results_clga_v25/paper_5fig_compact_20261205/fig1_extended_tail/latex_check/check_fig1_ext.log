@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.29 (TeX Live 2026) (preloaded format=pdflatex 2026.11.29)  7 DEC 2026 14:30
+This is pdfTeX, Version 3.141592653-2.6-1.40.29 (TeX Live 2026) (preloaded format=pdflatex 2026.11.29)  8 DEC 2026 13:39
 entering extended mode
  restricted \write18 enabled.
  %&-line parsing enabled.
@@ -296,13 +296,13 @@ Package pdftex.def Info: ../../figures/Fig1_Platoon20_TrackingComparison.pdf  u
 sed on input line 3.
 (pdftex.def)             Requested size: 516.0pt x 287.50214pt.
 <../../figures/Fig2_ClosedLoopGradientAuthorization.pdf, id=2, 500.87125pt x 17
-3.64874pt>
+6.66pt>
 File: ../../figures/Fig2_ClosedLoopGradientAuthorization.pdf Graphic file (type
  pdf)
 <use ../../figures/Fig2_ClosedLoopGradientAuthorization.pdf>
 Package pdftex.def Info: ../../figures/Fig2_ClosedLoopGradientAuthorization.pdf
   used on input line 10.
-(pdftex.def)             Requested size: 516.0pt x 178.9132pt.
+(pdftex.def)             Requested size: 516.0pt x 182.01573pt.
 <../../figures/Fig3_TerminalFeasibility_And_Safety.pdf, id=3, 500.87125pt x 165
 .61874pt>
 File: ../../figures/Fig3_TerminalFeasibility_And_Safety.pdf Graphic file (type 
@@ -333,8 +333,8 @@ input line 31.
 
 ] [2 <../../figures/Fig1_Platoon20_TrackingComparison.pdf> <../../figures/Fig2_
 ClosedLoopGradientAuthorization.pdf>] [3 <../../figures/Fig3_TerminalFeasibilit
-y_And_Safety.pdf> <../../figures/Fig4_ClosedLoopGradientVerification.pdf> <../.
-./figures/Fig5_CoreMechanismAblation.pdf>] (./check_fig1_ext.aux)
+y_And_Safety.pdf> <../../figures/Fig4_ClosedLoopGradientVerification.pdf>]
+[4 <../../figures/Fig5_CoreMechanismAblation.pdf>] (./check_fig1_ext.aux)
  ***********
 LaTeX2e <2025-11-01>
 L3 programming layer <2026-01-19>
@@ -343,11 +343,11 @@ L3 programming layer <2026-01-19>
 Here is how much of TeX's memory you used:
  3457 strings out of 469462
  60319 string characters out of 5468723
- 463135 words of memory out of 5000000
+ 468819 words of memory out of 5000000
  32096 multiletter control sequences out of 15000+600000
  657327 words of font info for 95 fonts, out of 8000000 for 9000
  36 hyphenation exceptions out of 8191
- 59i,8n,67p,1004b,264s stack positions out of 10000i,1000n,20000p,200000b,200000s
+ 59i,8n,67p,1501b,264s stack positions out of 10000i,1000n,20000p,200000b,200000s
 <d:/texlive/2026/texmf-dist/fonts/type1/public/amsfonts/cmextra/cmex8.pfb><d:
 /texlive/2026/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi6.pfb><d:/texlive/2
 026/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi8.pfb><d:/texlive/2026/texmf-
@@ -355,10 +355,10 @@ dist/fonts/type1/public/amsfonts/cm/cmr6.pfb><d:/texlive/2026/texmf-dist/fonts/
 type1/public/amsfonts/cm/cmr8.pfb><d:/texlive/2026/texmf-dist/fonts/type1/publi
 c/amsfonts/cm/cmsy6.pfb><d:/texlive/2026/texmf-dist/fonts/type1/public/amsfonts
 /cm/cmsy8.pfb><d:/texlive/2026/texmf-dist/fonts/type1/urw/times/utmr8a.pfb>
-Output written on check_fig1_ext.pdf (3 pages, 268537 bytes).
+Output written on check_fig1_ext.pdf (4 pages, 291200 bytes).
 PDF statistics:
- 272 PDF objects out of 1000 (max. 8388607)
- 166 compressed objects within 2 object streams
+ 311 PDF objects out of 1000 (max. 8388607)
+ 189 compressed objects within 2 object streams
  0 named destinations out of 1000 (max. 500000)
  26 words of extra memory for PDF output out of 10000 (max. 10000000)
 

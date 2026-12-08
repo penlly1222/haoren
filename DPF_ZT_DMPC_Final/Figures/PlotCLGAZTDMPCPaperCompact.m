@@ -18,7 +18,7 @@ assert(isequal(D.selectedGroups,["C","D"]),'CLGA:CompactDesign','This paper layo
 P = [0 82 155;200 55 45;89 89 89;217 217 217;46 139 87;31 90 153;217 107 39]/255;
 names = ["Fig1_Platoon20_TrackingComparison","Fig2_ClosedLoopGradientAuthorization", ...
     "Fig3_TerminalFeasibility_And_Safety","Fig4_ClosedLoopGradientVerification","Fig5_CoreMechanismAblation"];
-sizes = [17.6 9.8;17.6 6.1;17.6 5.8;17.6 6.4;17.6 6.0];
+sizes = [17.6 9.8;17.6 6.2;17.6 5.8;17.6 6.4;17.6 6.0];
 panels = [4,3,3,2,2];
 spacedDir = fullfile(outDir,'slowdrift_spaced_t30');
 build = {@(f) tracking(f,D,P,fullfile(outDir,'original_dmpc_n20'),spacedDir),@(f) authorization(f,spacedDir,P), ...
@@ -153,42 +153,55 @@ assert(nw==30 && max(abs(tw-(1:30)'))<1e-12 && nnz(upd)==6 && nnz(dead)==24 && ~
 
 % Unified Fig. 1 / Fig. 6 FDI lavender shading + sleek 1x3 layout (Cause -> Action -> Effect)
 shadeFDI = [166 94 196]/255; alphaFDI = 0.18;
-xy = [0.080 0.255 0.240 0.605; 0.407 0.255 0.240 0.605; 0.734 0.255 0.240 0.605];
+deadColor = [0.68 0.68 0.68]; deadAlpha = 0.48;
+guideColor = [0.38 0.56 0.74];
+xy = [0.080 0.252 0.240 0.606; 0.407 0.252 0.240 0.606; 0.734 0.252 0.240 0.606];
 labels = {'$\widehat{q}_{6,4}[m]$', '$c_{6,4}$', '$|e_{d,6}|$ (m)'};
 subtitles = ["Closed-loop gradient", "Realized authorization", "V6 spacing error"];
 ax = gobjects(1,3);
 for k = 1:3
     ax(k) = panel(f, xy(k,:), 'Time (s)', labels{k});
     xlim(ax(k), [0 30]); xticks(ax(k), 0:10:30);
-    letter(ax(k), k, 0.160, subtitles(k));
+    letter(ax(k), k, 0.158, subtitles(k));
 end
 
-% (a) Linear-scale window sensitivity gradient (peaks only on FDI waves; flat 0 on quiet cruise)
-ylim(ax(1), [-0.004 0.049]); yticks(ax(1), 0:0.01:0.04);
+% (a) Linear-scale window sensitivity gradient with actual dead-zone band [-tau_q, +tau_q]
+ylim(ax(1), [-0.0035 0.0485]); yticks(ax(1), 0:0.01:0.04);
 shade(ax(1), spans, ylim(ax(1)), shadeFDI, alphaFDI);
-threshold(ax(1), 0, P(3,:), '-', 0.55);
+shade(ax(1), [0 30], [-tau tau], deadColor, deadAlpha);
+threshold(ax(1),  tau, [0.40 0.40 0.40], '--', 0.55);
+threshold(ax(1), -tau, [0.40 0.40 0.40], '--', 0.55);
+causal_guides(ax(1), guideColor);
 hb = bar(ax(1), tw, q, 0.72, 'FaceColor', P(1,:), 'EdgeColor', 'none');
 check(hb, {'XData','YData'}, {tw, q});
-text(ax(1), 6.0,  q(6)  + 0.0015, sprintf('%.3f', q(6)),  'HorizontalAlignment', 'center', ...
-    'VerticalAlignment', 'bottom', 'FontSize', 6.8, 'Color', P(1,:));
-text(ax(1), 20.0, q(20) + 0.0015, sprintf('%.3f', q(20)), 'HorizontalAlignment', 'center', ...
-    'VerticalAlignment', 'bottom', 'FontSize', 6.8, 'Color', P(1,:));
+text(ax(1), 6.0,  q(6)  + 0.0014, sprintf('%.3f', q(6)),  'HorizontalAlignment', 'center', ...
+    'VerticalAlignment', 'bottom', 'FontSize', 6.7, 'Color', P(1,:));
+text(ax(1), 20.0, q(20) + 0.0014, sprintf('%.3f', q(20)), 'HorizontalAlignment', 'center', ...
+    'VerticalAlignment', 'bottom', 'FontSize', 6.7, 'Color', P(1,:));
+text(ax(1), 13.0, 0.0028, '$\pm\tau_q$', 'HorizontalAlignment', 'center', ...
+    'VerticalAlignment', 'bottom', 'FontSize', 6.8, 'Color', [0.30 0.30 0.30], 'Interpreter', 'latex');
 
-% (b) Realized authorization c_{6,4}: CLGA down-weights (0.50->0.32->0.20), Fixed flat, No-dir. climbs to 1.0
-ylim(ax(2), [0.08 1.12]); yticks(ax(2), [0.2 0.5 0.8 1.0]);
+% (b) Realized authorization c_{6,4} on unified [0, 1] scale (g_{6,4} = 1 throughout)
+ylim(ax(2), [0 1.08]); yticks(ax(2), 0:0.2:1.0);
 hFDI = shade(ax(2), spans, ylim(ax(2)), shadeFDI, alphaFDI);
+causal_guides(ax(2), guideColor);
+hDZKey = patch(ax(2), [NaN NaN NaN NaN], [NaN NaN NaN NaN], deadColor, ...
+    'FaceAlpha', deadAlpha, 'EdgeColor', [0.40 0.40 0.40], 'LineStyle', '--', 'LineWidth', 0.55, 'HandleVisibility', 'off');
 G = stairs(ax(2), N.time(2:end), N.clga_results.c_hist(2:end,6,4), ':',  'Color', P(3,:), 'LineWidth', 1.15);
 B = stairs(ax(2), F.time(2:end), F.clga_results.c_hist(2:end,6,4), '--', 'Color', P(2,:), 'LineWidth', 1.20);
 U = stairs(ax(2), tc,            c.c_hist(2:end,6,4),              '-',  'Color', P(1,:), 'LineWidth', 1.30);
 check(U, {'XData','YData'}, {tc, c.c_hist(2:end,6,4)});
 check(B, {'XData','YData'}, {F.time(2:end), F.clga_results.c_hist(2:end,6,4)});
 check(G, {'XData','YData'}, {N.time(2:end), N.clga_results.c_hist(2:end,6,4)});
-text(ax(2), 11.8, 0.355, '0.32', 'HorizontalAlignment', 'center', 'VerticalAlignment', 'bottom', 'FontSize', 6.8, 'Color', P(1,:));
-text(ax(2), 25.5, 0.235, '0.20', 'HorizontalAlignment', 'center', 'VerticalAlignment', 'bottom', 'FontSize', 6.8, 'Color', P(1,:));
+text(ax(2), 12.6, 0.345, '0.32', 'HorizontalAlignment', 'center', 'VerticalAlignment', 'bottom', 'FontSize', 6.7, 'Color', P(1,:));
+text(ax(2), 25.2, 0.225, '0.20', 'HorizontalAlignment', 'center', 'VerticalAlignment', 'bottom', 'FontSize', 6.7, 'Color', P(1,:));
+text(ax(2), 13.0, 0.095, '$g_{6,4}=1$ (gate open)', 'HorizontalAlignment', 'center', ...
+    'VerticalAlignment', 'middle', 'FontSize', 6.6, 'Color', [0.25 0.25 0.25], 'Interpreter', 'latex');
 
-% (c) Absolute V6 spacing error |e_{d,6}| (lower is better, matching Fig. 1 & Fig. 6)
-ylim(ax(3), [0 0.82]); yticks(ax(3), 0:0.2:0.8);
+% (c) Absolute V6 spacing error |e_{d,6}| (rigorous Wave 2 peak reduction annotation)
+ylim(ax(3), [0 0.88]); yticks(ax(3), 0:0.2:0.8);
 shade(ax(3), spans, ylim(ax(3)), shadeFDI, alphaFDI);
+causal_guides(ax(3), guideColor);
 curve(ax(3), N.time, abs(en(:,6)), P(3,:), ':',  1.15);
 curve(ax(3), F.time, abs(e0(:,6)), P(2,:), '--', 1.20);
 curve(ax(3), t,      abs(ed(:,6)), P(1,:), '-',  1.30);
@@ -198,16 +211,24 @@ pkFixed = max(abs(e0(second,6)));
 pkNoDir = max(abs(en(second,6)));
 gainFixed = 100*(1 - pkCLGA/pkFixed);
 gainNoDir = 100*(1 - pkCLGA/pkNoDir);
-text(ax(3), 21.8, 0.61, {sprintf('-%.0f%% vs. Fixed', gainFixed), sprintf('-%.0f%% vs. No-dir.', gainNoDir)}, ...
-    'HorizontalAlignment', 'center', 'VerticalAlignment', 'bottom', 'FontSize', 6.8, 'Color', P(1,:));
+text(ax(3), 20.6, 0.59, {'Wave 2 peak:', sprintf('-%.0f%% vs. Fixed', gainFixed), sprintf('-%.0f%% vs. Heuristic', gainNoDir)}, ...
+    'HorizontalAlignment', 'center', 'VerticalAlignment', 'bottom', 'FontSize', 6.4, 'Color', P(1,:));
 
-key = legend_key(ax(2), [U B G hFDI], {'CLGA-ZT-DMPC', 'Fixed authorization', 'No-dir.-grad.', 'FDI'}, 4, 'north');
+key = legend_key(ax(2), [U B G hFDI hDZKey], ...
+    {'CLGA-ZT-DMPC', 'Fixed authorization', 'Trust heuristic', 'FDI', '$|\widehat{q}|\leq\tau_q$'}, 5, 'north');
 key.Orientation = 'horizontal';
-key.NumColumns = 4;
-key.ItemTokenSize = [12 7];
+key.NumColumns = 5;
+key.ItemTokenSize = [11 7];
 center_key(key, 0.938);
 assert(key.Position(1)>0 && sum(key.Position([1 3]))<1 && sum(key.Position([2 4]))<1 ...
     && key.Position(2) > xy(1,2) + xy(1,4) + 0.008);
+end
+
+function causal_guides(ax, color)
+for tMark = [6 20]
+    h = xline(ax, tMark, ':', 'Color', color, 'LineWidth', 0.75, 'HandleVisibility', 'off');
+    check(h, {'Value'}, {tMark});
+end
 end
 
 function safety(f,aux,formal,P)
@@ -310,18 +331,29 @@ end
 function ablation(f,abl,P)
 topologies=["TPF","TPLF"];
 methods=["DualChannel_Fixed","RunningOnly_Update","DualChannel_NoTermGrad","DualChannel_Update"];
-J=zeros(4,2); U=J;
+J=zeros(4,2); W=J;
 for k=1:2
     for j=1:4
         label=topologies(k)+"_"+methods(j);
-        M=SummarizeCLGAExperimentMetrics(fullfile(abl,label+".mat"),label,NaN);
-        J(j,k)=1e3*M.CommonTaskLoss_Fix20; U(j,k)=M.DeltaU_RMS;
+        matPath=fullfile(abl,label+".mat");
+        M=SummarizeCLGAExperimentMetrics(matPath,label,NaN);
+        J(j,k)=1e3*M.CommonTaskLoss_Fix20;
+        S=load(matPath,'clga_results','clga_options');
+        cnt=0;
+        for grp=S.clga_results.window_records(:)'
+            for entry=grp{1}(:)'
+                fl=CLGA5FigWindowStats(entry{1},S.clga_options.tauQ);
+                cnt=cnt+double(any(fl.updated));
+            end
+        end
+        W(j,k)=cnt;
     end
 end
-data={J,U}; labels={'$J_{\mathrm{fix20}}$ ($\times 10^{-3}$)','$\mathrm{RMS}(\Delta u)$ (N$\cdot$m)'};
+assert(isequal(W,[0 0;0 0;0 0;60 19]),'CLGA:Fig5UpdateCountMismatch','Unexpected ablation update counts.');
+data={J,W}; labels={'$J_{\mathrm{fix20}}$ ($\times 10^{-3}$)','Updated windows'};
 descriptors=["Fixed auth.","Running only","No term. grad.","CLGA (full)"];
-subtitles=["Unified task loss","Control variation"];
-ticks={0:0.5:1.5,[0 50 100 140]}; limits=[1.85 148];
+subtitles=["Unified task loss","Authorization updates"];
+ticks={0:0.4:1.6,0:15:60}; limits=[1.85 72];
 for j=1:2
     a=panel(f,[0.096+(j-1)*0.502 0.273 0.367 0.560],'',labels{j});
     Y=data{j};
@@ -336,12 +368,22 @@ for j=1:2
         'HorizontalAlignment','center','VerticalAlignment','top','Clipping','off','FontSize',7.0);
     for k=1:2
         y=h(k).YEndPoints;
-        offsets=max(0.018*limits(j),ticks{j}(1)-y);
-        near=any(abs(y(:)+offsets(:)-ticks{j})<0.03*limits(j),2)';
-        offsets(near)=offsets(near)+0.035*limits(j);
-        format='%.3f'; if j==2, format='%.1f'; end
+        if j==1
+            offsets=max(0.018*limits(j),ticks{j}(1)-y);
+            near=any(abs(y(:)+offsets(:)-ticks{j})<0.03*limits(j),2)';
+            offsets(near)=offsets(near)+0.035*limits(j);
+            format='%.3f';
+        else
+            offsets=repmat(0.022*limits(j),size(y));
+            format='%.0f';
+        end
         text(a,h(k).XEndPoints,y+offsets,compose(format,y),'HorizontalAlignment','center', ...
             'VerticalAlignment','bottom','FontSize',7.0);
+    end
+    if j==2
+        text(a,2.10,20.0,'M1, M2: $\max|\widehat{q}|\sim 10^{-7}<\tau_q$', ...
+            'HorizontalAlignment','center','VerticalAlignment','middle', ...
+            'FontSize',6.8,'Color',[0.28 0.28 0.28],'Interpreter','latex');
     end
     if j==1, key=legend_key(a,h,{'TPF','TPLF'},2,'north'); end
     letter(a,j,0.205,subtitles(j));
