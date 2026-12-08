@@ -18,7 +18,7 @@ assert(isequal(D.selectedGroups,["C","D"]),'CLGA:CompactDesign','This paper layo
 P = [0 82 155;200 55 45;89 89 89;217 217 217;46 139 87;31 90 153;217 107 39]/255;
 names = ["Fig1_Platoon20_TrackingComparison","Fig2_ClosedLoopGradientAuthorization", ...
     "Fig3_TerminalFeasibility_And_Safety","Fig4_ClosedLoopGradientVerification","Fig5_CoreMechanismAblation"];
-sizes = [17.6 9.8;17.6 6.2;17.6 5.8;17.6 6.4;17.6 6.0];
+sizes = [17.6 9.8;17.6 6.2;17.6 6.7;17.6 6.8;17.6 6.0];
 panels = [4,3,3,2,2];
 spacedDir = fullfile(outDir,'slowdrift_spaced_t30');
 build = {@(f) tracking(f,D,P,fullfile(outDir,'original_dmpc_n20'),spacedDir),@(f) authorization(f,spacedDir,P), ...
@@ -234,38 +234,53 @@ end
 function safety(f,aux,formal,P)
 R=load(fullfile(aux,'ReachableSet_SingleState.mat'));
 Q=load(fullfile(aux,'SafetyInterval_S2.mat'));
-axesPos=[0.080 0.284 0.237 0.623;0.405 0.284 0.236 0.623;0.731 0.284 0.241 0.623];
+axesPos=[0.080 0.242 0.237 0.612;0.405 0.242 0.236 0.612;0.731 0.242 0.241 0.612];
 a=panel(f,axesPos(1,:),'$p_T-p_c$ (m)','$v_T-v_c$ (m/s)');
 b=panel(f,axesPos(2,:),'Time (s)','Torque (kN$\cdot$m)');
 c=panel(f,axesPos(3,:),'Time (s)','Min. spacing (m)');
+
+% (a) Estimated terminal reachable region & target projection
 B=[R.yBoundary;R.yBoundary(1,:)]-R.center;
 assert(size(B,1)==73 && all(R.equilibriumResidual<=1e-4) && all(R.boundResidual<=1e-8));
 pa=R.yBar_unreach-R.center; pb=R.yStar_proj-R.center; pc=R.yBar_reach-R.center;
-fill_polygon(a,B(:,1),B(:,2),P(1,:),0.22,'none');
-hb=curve(a,B(:,1),B(:,2),P(1,:),'-',1.20);
+hf=fill_polygon(a,B(:,1),B(:,2),P(1,:),0.22,P(1,:));
+hf.LineWidth=1.10;
 delta=pb-pa;
-arr=quiver(a,pa(1),pa(2),delta(1),delta(2),0,'Color',P(2,:),'LineWidth',1.05,'MaxHeadSize',0.20);
+arr=quiver(a,pa(1),pa(2),delta(1),delta(2),0,'Color',P(2,:),'LineWidth',1.05,'MaxHeadSize',0.22);
 check(arr,{'XData','YData','UData','VData'},{pa(1),pa(2),delta(1),delta(2)});
-ha=points(a,pa(1),pa(2),23,P(2,:),false);
-hp=points(a,pb(1),pb(2),23,P(2,:),true);
-hi=points(a,pc(1),pc(2),23,P(5,:),true,'d');
-xlim(a,[-8 32]); ylim(a,[-6.7 8.5]); xticks(a,[-5 0 10 20 30]); yticks(a,-6:3:6);
-ka=legend_key(a,[hb ha hp hi],{'$\partial\mathcal{Y}_T(X_0)$ (reachable)', ...
-    '$\bar{y}_T$ (unreachable)','$y_T^\star$ (projected)','Identity (feasible)'},1,'northeast');
-ka.FontSize=7.2; ka.ItemTokenSize=[8 6];
+ha=points(a,pa(1),pa(2),22,P(2,:),false);
+hp=points(a,pb(1),pb(2),22,P(2,:),true);
+hi=points(a,pc(1),pc(2),22,P(5,:),true,'d');
+xlim(a,[-6.5 19.0]); ylim(a,[-6.6 6.8]); xticks(a,-5:5:15); yticks(a,-6:3:6);
+ka=legend_key(a,[hf ha hp hi],{'Estimated reachable region', ...
+    'Uncorrected target','Corrected target','Feasible target'},2,'north');
+ka.Orientation='horizontal'; ka.NumColumns=2; ka.FontSize=6.2; ka.ItemTokenSize=[7 4];
+drawnow;
+paLeg=ka.Position; paLeg(1)=max(0.015, a.Position(1)+(a.Position(3)-paLeg(3))/2);
+paLeg(2)=0.932-paLeg(4)/2; ka.Position=paLeg;
+assert(paLeg(1)>0 && sum(paLeg([1 3]))<0.40 && sum(paLeg([2 4]))<1 && paLeg(2)>a.Position(2)+a.Position(4)+0.004);
 
+% (b) Local 6-step safety-filter torque clamping window (2/6 override steps highlighted)
 xy=[Q.time;flipud(Q.time)];
 bounds=[Q.uSafeLower;flipud(Q.uSafeUpper)]/1e3;
-hs=fill_polygon(b,xy,bounds,P(5,:),0.20,'none');
+hs=fill_polygon(b,xy,bounds,P(5,:),0.18,'none');
 curve(b,Q.time,Q.uSafeLower/1e3,P(5,:),':',0.65);
 curve(b,Q.time,Q.uSafeUpper/1e3,P(5,:),':',0.65);
+ovIdx=find(abs(Q.uCmd-Q.uApplied)>1e-6);
+assert(isequal(ovIdx(:)',[5 6]));
+for ii=ovIdx(:)'
+    curve(b,[Q.time(ii) Q.time(ii)],[Q.uCmd(ii) Q.uApplied(ii)]/1e3,[0.38 0.38 0.38],'-',0.90);
+    points(b,Q.time(ii),0.5*(Q.uCmd(ii)+Q.uApplied(ii))/1e3,18,[0.38 0.38 0.38],true,'v');
+end
 hc=curve(b,Q.time,Q.uCmd/1e3,P(2,:),'--o',1.20,'w');
 hu=curve(b,Q.time,Q.uApplied/1e3,P(1,:),'-s',1.25,P(1,:));
+text(b,0.520,2.78,'Override (2/6)','HorizontalAlignment','center','VerticalAlignment','bottom', ...
+    'FontSize',6.5,'Color',P(2,:));
 xlim(b,[0.08 0.62]); xticks(b,0.1:0.1:0.6); ylim(b,[-4.0 4.2]); yticks(b,-4:2:4);
-kb=legend_key(b,[hs hc hu],{'Safe set','$u_3^{\mathrm{cmd}}$ (nominal)', ...
-    '$u_3^{\mathrm{A}}$ (safe applied)'},1,'southwest');
-kb.FontSize=7.2; kb.ItemTokenSize=[10 6];
+kb=legend_key(b,[hs hc hu],{'Safe torque interval','Commanded torque','Applied torque'},1,'southwest');
+kb.FontSize=6.3; kb.ItemTokenSize=[8 5];
 
+% (c) Minimum inter-vehicle spacing across 3 stress test cases
 files=["N20_TPF_Occlusion_Brake_Disturb","N20_TPLF_Occlusion_Brake_Disturb","N20_TPF_NoAttack_FallbackOnly"]+".mat";
 h=gobjects(1,3); widths=[1.25 1.20 1.15]; styles={'-','--','-.'}; colors=[1 2 5];
 for j=1:3
@@ -275,14 +290,15 @@ for j=1:3
 end
 threshold(c,dmin,P(3,:),'--',0.80);
 text(c,17.7,dmin+0.47,sprintf('$d_{\\min}=%g\\,\\mathrm{m}$',dmin),'Interpreter','latex', ...
-    'HorizontalAlignment','right','VerticalAlignment','bottom','FontSize',7.8);
+    'HorizontalAlignment','right','VerticalAlignment','bottom','FontSize',7.6);
 xlim(c,[0 18]); xticks(c,0:4.5:18); ylim(c,[3.5 21.5]); yticks(c,5:5:20);
 kc=legend_key(c,h,{'TPF hard brake','TPLF hard brake','TPF degraded + auto-CTH'},1,'southwest');
+kc.FontSize=6.8; kc.ItemTokenSize=[10 6];
 drawnow;
-kc.Position(2)=0.406;
-letter(a,1,0.165,"Terminal reachable-set projection");
-letter(b,2,0.165,"Safety-filter torque clamping");
-letter(c,3,0.165,"Collision-free spacing margin");
+kc.Position(2)=0.365;
+letter(a,1,0.148,"Terminal target projection");
+letter(b,2,0.148,"Safety-filter torque clamping");
+letter(c,3,0.148,"Minimum inter-vehicle spacing");
 end
 
 function gradient(f,aux,P)
@@ -292,40 +308,47 @@ mid=abs(T.Eps-1e-4)<1e-12;
 x=T.StrictKKT(mid); y=T.ClosedLoopFD(mid); signOK=sign(x)==sign(y);
 assert(numel(x)==8 && all(signOK) && nnz(x>0)==4 && nnz(x<0)==4 ...
     && all((T.Case(mid)=="S2")==(x>0)));
-a=panel(f,[0.098 0.258 0.370 0.645],'$|q_{\mathrm{KKT}}|$','$|q_{\mathrm{FD}}|$ ($\epsilon=10^{-4}$)');
-b=panel(f,[0.592 0.258 0.374 0.645],'Perturbation step $\epsilon$','Relative error $E_q$');
+a=panel(f,[0.098 0.240 0.370 0.618],'$|q_{\mathrm{KKT}}|$','$|q_{\mathrm{FD}}|$ ($\epsilon=10^{-4}$)');
+b=panel(f,[0.592 0.240 0.374 0.618],'Perturbation step $\epsilon$','Relative error $E_q$');
 span=[3e-3 10]; set(a,'XScale','log','YScale','log');
 xlim(a,span); ylim(a,span); xticks(a,10.^(-2:1)); yticks(a,10.^(-2:1));
 diagLine=curve(a,span,span,[0.65 0.65 0.65],'--',0.85);
 pos=points(a,x(x>0),y(x>0),32,P(1,:),true);
 neg=points(a,abs(x(x<0)),abs(y(x<0)),36,P(2,:),false);
 neg.LineWidth=1.15;
-legend_key(a,[pos neg diagLine],{'S2 ($q>0$)','S1 ($q<0$)','$y=x$'},1,'northwest');
+ka=legend_key(a,[pos neg diagLine],{'S2 ($q>0$, 4 edges)','S1 ($q<0$, 4 edges)','$y=x$'},1,'northwest');
+ka.FontSize=7.1; ka.ItemTokenSize=[10 6];
+text(a,7.2,1.15e-2,'Sign agreement: 8/8','HorizontalAlignment','right','VerticalAlignment','bottom', ...
+    'FontSize',7.4,'Color',[0.20 0.20 0.20]);
 
 valid=T.FDScheme~="both_sides_branch_switched";
 assert(height(T)==24 && nnz(valid)==23 && all(T.Eps(~valid)==1e-3));
-E=[1e-3 1e-4 1e-5];
+E=[1e-5 1e-4 1e-3];
 lo=zeros(1,3); med=lo; hi=lo;
 for i=1:3
     mask=valid & T.Eps==E(i); e=T.StrictRelErrVsFD(mask);
     lo(i)=min(e); med(i)=median(e); hi(i)=max(e);
 end
-set(b,'XScale','log','YScale','log','XDir','reverse');
-xlim(b,[6e-6 1.8e-3]); ylim(b,[1e-7 3e-2]); xticks(b,sort(E)); yticks(b,[1e-7 1e-5 1e-3 1e-1]);
-fill_polygon(b,[E fliplr(E)],[lo fliplr(hi)],P(1,:),0.22,'none');
-points(b,T.Eps(valid),T.StrictRelErrVsFD(valid),12,[0.65 0.65 0.65],true);
+set(b,'XScale','log','YScale','log');
+xlim(b,[6e-6 1.8e-3]); ylim(b,[5e-8 3.5e-2]); xticks(b,E); yticks(b,[1e-7 1e-5 1e-3 1e-1]);
+hr=fill_polygon(b,[E fliplr(E)],[lo fliplr(hi)],P(1,:),0.22,'none');
+hs=points(b,T.Eps(valid),T.StrictRelErrVsFD(valid),12,[0.58 0.58 0.58],true);
 hm=curve(b,E,med,P(1,:),'-o',1.25,P(1,:));
 hx=curve(b,E,hi,P(2,:),'--s',1.20,'w');
 idx=abs(F.Eps-7.8125e-5)<1e-12;
 assert(nnz(idx)==1);
-ref=points(b,F.Eps(idx),F.RelativeError(idx),23,P(3,:),true,'d');
+ref=points(b,F.Eps(idx),F.RelativeError(idx),24,P(3,:),true,'d');
 threshold(b,1e-2,[0.55 0.55 0.55],'--',0.65);
-text(b,3.25e-4,1.15e-2,'1\%','Interpreter','latex','VerticalAlignment','bottom','FontSize',7.8);
-kb=legend_key(b,[hm hx ref],{'Median','Max','Refined S1'},3,'north');
+text(b,1.1e-5,1.15e-2,'1\%','Interpreter','latex','HorizontalAlignment','left','VerticalAlignment','bottom','FontSize',7.4);
+text(b,1e-4,1.05e-7,'Valid: 23/24 (1 switch at $\epsilon=10^{-3}$)','Interpreter','latex', ...
+    'HorizontalAlignment','center','VerticalAlignment','bottom','FontSize',6.6,'Color',[0.25 0.25 0.25]);
+kb=legend_key(b,[hm hx ref hr hs],{'Median','Max','Refined S1','Min--max range','Valid samples'},3,'north');
+kb.Orientation='horizontal'; kb.NumColumns=3; kb.FontSize=6.9; kb.ItemTokenSize=[9 5];
 drawnow;
-p=kb.Position; p(1)=b.Position(1)+(b.Position(3)-p(3))/2; p(2)=0.955-p(4)/2; kb.Position=p;
-letter(a,1,0.154,"KKT vs. FD magnitude and sign");
-letter(b,2,0.154,"Step-size relative error");
+p=kb.Position; p(1)=b.Position(1)+(b.Position(3)-p(3))/2; p(2)=0.935-p(4)/2; kb.Position=p;
+assert(p(1)>0 && sum(p([1 3]))<1 && sum(p([2 4]))<1 && p(2) > b.Position(2)+b.Position(4)+0.004);
+letter(a,1,0.148,"KKT vs. FD magnitude and sign");
+letter(b,2,0.148,"Step-size relative error");
 end
 
 function ablation(f,abl,P)

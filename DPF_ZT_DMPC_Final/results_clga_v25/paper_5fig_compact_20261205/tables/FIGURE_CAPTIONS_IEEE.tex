@@ -15,14 +15,14 @@
 \begin{figure*}[!t]
 \centering
 \includegraphics[width=\textwidth]{Fig3_TerminalFeasibility_And_Safety.pdf}
-\caption{Terminal feasibility and safety. (a) Seventy-two verified radial solutions from a single fixed state, together with the unreachable candidate, its corrected target and a reachable identity case. (b) Certified torque interval, command and executed input in the S2 V3 window. (c) Minimum spacing in the brake and automatic-headway cases. Supplementary residual and fixed-distance checks appear in Table~III.}
+\caption{Terminal feasibility projection and safety-filter checks. (a)~Estimated reachable terminal region from a single fixed state $X_0$ relative to reference center $(p_c,v_c)=(-28.89~\mathrm{m},26.47~\mathrm{m/s})$, formed by connecting 72 radial numerical feasibility solutions (an estimated boundary rather than an analytically certified exact set), together with an uncorrected candidate target, its projected corrected target, and a feasible target. (b)~Local six-step safety-filter verification window ($t=0.1$--$0.6$~s, S2 V3), showing the admissible safe torque interval, commanded torque, and applied torque; safety override activates on 2 of 6 steps ($t=0.5$ and $0.6$~s, vertical markers). (c)~Minimum inter-vehicle spacing $\min_i d_i(k)$ across three distinct safety stress cases (TPF and TPLF hard braking with radar occlusion and disturbance, plus TPF communication-degraded fallback with the adaptive constant-time-headway strategy auto-CTH); all tested cases remain well above $d_{\min}=5$~m (supplementary residual and fixed-distance checks appear in Table~III).}
 \label{fig:clga-compact-3}
 \end{figure*}
 
 \begin{figure*}[!t]
 \centering
 \includegraphics[width=\textwidth]{Fig4_ClosedLoopGradientVerification.pdf}
-\caption{Closed-loop sensitivity verification. (a) Gradient magnitudes on logarithmic axes, with signs matching on 8 of 8 edges at $\epsilon=10^{-4}$. (b) Range, median and maximum of 23 valid differences out of 24; the invalid branch switch occurs at $10^{-3}$. The diamond is the refined one-sided result at $7.8125\times 10^{-5}$ (relative error $6.304\times 10^{-5}$).}
+\caption{Closed-loop KKT sensitivity verification across branch-consistent perturbation checks. (a)~Analytical $|q_{\mathrm{KKT}}|$ versus closed-loop finite-difference $|q_{\mathrm{FD}}|$ at $\epsilon=10^{-4}$ across 8 edges (S1: TPLF negative-gradient case, 4 edges; S2: TPF positive-gradient case, 4 edges), achieving 8/8 sign agreement. (b)~Relative error $E_q$ across perturbation steps $\epsilon\in\{10^{-5},10^{-4},10^{-3}\}$: median, maximum, min--max range, and 23/24 valid branch-consistent samples (1 sample excluded at $\epsilon=10^{-3}$ due to a two-sided branch switch). Refined S1 (diamond) denotes a separate one-sided step refinement at step $7.8125\times 10^{-5}$ (relative error $6.304\times 10^{-5}$) isolating the branch-adjacent S1 edge and is therefore excluded from the three-step summary statistics. While these results verify numerical accuracy under smooth branch-consistent regimes, non-smooth hard-braking stress regimes exhibit lower valid-gradient rates (e.g., 74.3\% under TPF hard braking, Table~III).}
 \label{fig:clga-compact-4}
 \end{figure*}
 
