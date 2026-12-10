@@ -1,6 +1,6 @@
 Name,Panels,Insets,CheckedPoints,MaxAbsDiff,ForbiddenTerms,NonTimesAxes,BoldObjects,BoxedLegends,VerticalGridAxes,OtherStyleFailures,Passed
 Fig1_Platoon20_TrackingComparison,4,0,3692,0,0,0,0,0,0,0,1
-Fig2_ClosedLoopGradientAuthorization,3,0,1869,0,0,0,0,0,0,0,1
+Fig2_ClosedLoopGradientAuthorization,3,0,1875,0,0,0,0,0,0,0,1
 Fig3_TerminalFeasibility_And_Safety,3,0,663,0,0,0,0,0,0,0,1
 Fig4_ClosedLoopGradientVerification,2,0,47,0,0,0,0,0,0,0,1
 Fig5_CoreMechanismAblation,2,0,16,0,0,0,0,0,0,0,1

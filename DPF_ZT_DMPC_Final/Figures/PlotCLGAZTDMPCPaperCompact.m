@@ -165,18 +165,20 @@ for k = 1:3
     letter(ax(k), k, 0.158, subtitles(k));
 end
 
-% (a) Linear-scale window sensitivity gradient with actual dead-zone band [-tau_q, +tau_q]
+% (a) Linear-scale discrete stem plot with actual dead-zone band [-tau_q, +tau_q]
 ylim(ax(1), [-0.0035 0.0485]); yticks(ax(1), 0:0.01:0.04);
 shade(ax(1), spans, ylim(ax(1)), shadeFDI, alphaFDI);
 shade(ax(1), [0 30], [-tau tau], deadColor, deadAlpha);
 threshold(ax(1),  tau, [0.40 0.40 0.40], '--', 0.55);
 threshold(ax(1), -tau, [0.40 0.40 0.40], '--', 0.55);
 causal_guides(ax(1), guideColor);
-hb = bar(ax(1), tw, q, 0.72, 'FaceColor', P(1,:), 'EdgeColor', 'none');
-check(hb, {'XData','YData'}, {tw, q});
-text(ax(1), 6.0,  q(6)  + 0.0014, sprintf('%.3f', q(6)),  'HorizontalAlignment', 'center', ...
+hs = stem(ax(1), tw, q, 'Color', P(1,:), 'LineWidth', 1.35, 'Marker', 'none');
+hs.BaseLine.Visible = 'off';
+check(hs, {'XData','YData'}, {tw, q});
+points(ax(1), tw(upd), q(upd), 20, P(1,:), true);
+text(ax(1), 6.0,  q(6)  + 0.0020, sprintf('%.3f', q(6)),  'HorizontalAlignment', 'center', ...
     'VerticalAlignment', 'bottom', 'FontSize', 6.7, 'Color', P(1,:));
-text(ax(1), 20.0, q(20) + 0.0014, sprintf('%.3f', q(20)), 'HorizontalAlignment', 'center', ...
+text(ax(1), 20.0, q(20) + 0.0020, sprintf('%.3f', q(20)), 'HorizontalAlignment', 'center', ...
     'VerticalAlignment', 'bottom', 'FontSize', 6.7, 'Color', P(1,:));
 text(ax(1), 13.0, 0.0028, '$\pm\tau_q$', 'HorizontalAlignment', 'center', ...
     'VerticalAlignment', 'bottom', 'FontSize', 6.8, 'Color', [0.30 0.30 0.30], 'Interpreter', 'latex');
@@ -211,8 +213,8 @@ pkFixed = max(abs(e0(second,6)));
 pkNoDir = max(abs(en(second,6)));
 gainFixed = 100*(1 - pkCLGA/pkFixed);
 gainNoDir = 100*(1 - pkCLGA/pkNoDir);
-text(ax(3), 20.6, 0.59, {'Wave 2 peak:', sprintf('-%.0f%% vs. Fixed', gainFixed), sprintf('-%.0f%% vs. Heuristic', gainNoDir)}, ...
-    'HorizontalAlignment', 'center', 'VerticalAlignment', 'bottom', 'FontSize', 6.4, 'Color', P(1,:));
+text(ax(3), 29.2, 0.60, {'Wave 2 peak:', sprintf('-%.0f%% vs. Fixed', gainFixed), sprintf('-%.0f%% vs. Heuristic', gainNoDir)}, ...
+    'HorizontalAlignment', 'right', 'VerticalAlignment', 'bottom', 'FontSize', 6.4, 'Color', P(1,:));
 
 key = legend_key(ax(2), [U B G hFDI hDZKey], ...
     {'CLGA-ZT-DMPC', 'Fixed authorization', 'Trust heuristic', 'FDI', '$|\widehat{q}|\leq\tau_q$'}, 5, 'north');
